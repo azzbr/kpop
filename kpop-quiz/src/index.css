@@ -64,9 +64,15 @@
 
   /* Screen height that follows Safari's toolbar (100vh is too tall on iPad). */
   .min-h-screen-d {
-    min-height: 100vh;
-    min-height: 100dvh;
+    min-height: calc(100vh - var(--top-bar, 0px));
+    min-height: calc(100dvh - var(--top-bar, 0px));
   }
+  /* Friends Arena games sit under a fixed bar (🎵, room code, Leave). */
+  .arena-game {
+    --top-bar: calc(56px + env(safe-area-inset-top));
+    padding-top: var(--top-bar);
+  }
+  .arena-bar { height: var(--top-bar); }
 
   /* Wrap real-time game areas in this: no scrolling, zooming, selecting or long-press menu. */
   .game-surface {

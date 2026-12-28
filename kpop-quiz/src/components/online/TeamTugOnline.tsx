@@ -342,7 +342,7 @@ const TeamTugOnline: React.FC<{ room: RoomApi; config?: GameConfig }> = ({ room,
 
   return (
     <div className="min-h-screen-d bg-gradient-to-br from-indigo-950 via-purple-900 to-fuchsia-900 text-white px-4 py-6 select-none"
-      style={{ paddingTop: 'max(1.5rem, env(safe-area-inset-top))', paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}>
+      style={{ paddingTop: '1rem', paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}>
       <div className="max-w-5xl mx-auto pt-6">
         <h1 className="text-center font-fredoka font-bold text-3xl md:text-4xl mb-1">{rocket ? '🚀 Rocket Race' : '🪢 Team Tug-of-War'}</h1>
         <p className="text-center font-nunito text-purple-200 text-lg mb-5">

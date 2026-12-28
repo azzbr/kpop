@@ -6,7 +6,7 @@ import { playClick } from '../../utils/sounds';
 import ConfettiBurst from '../ConfettiBurst';
 import { lookupPlayer, placesOf } from './raceLogic';
 
-// UI bits shared by GuessRace and TapRace: the score list, the end-of-game card and a
+// UI bits shared by the Arena games: the score list, the end-of-game card and a
 // big number pad for maths / memory answers.
 
 export function ScoreList({ players, scores, accent, max = 6 }: { players: RoomPlayer[]; scores: Record<string, number>; accent: string; max?: number }) {

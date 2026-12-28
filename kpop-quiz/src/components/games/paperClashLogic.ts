@@ -45,6 +45,8 @@ export const START_RADIUS = 6.5;
 export const arenaRadius = (size: number) => (size / 2 - 1.5) * ARENA_SCALE;
 const ARENA_SCALE = 1;
 const RESPAWN_TICKS = 3 * TICK_HZ;
+/** The human's round starts with this long when nothing can knock them out. */
+export const SAFE_START_TICKS = 8 * TICK_HZ;
 /** Bots curve their loops at this fraction of the full turn rate (wider petals = more land). */
 export let ARC_RATE = 0.55;
 export function setArcRate(v: number) { ARC_RATE = v; }
@@ -69,6 +71,8 @@ export interface Player {
   trailPath: number[]; // flat x,y pairs
   kills: number;
   respawnAt: number;
+  /** Nothing can knock this player out before this tick (the start of the human's round). */
+  safeUntil: number;
   deathCause?: DeathCause;
   bot: BotBrain;
 }
@@ -155,6 +159,8 @@ export interface WorldOptions {
   humanName?: string;
   humanEmoji?: string;
   humanColor?: string;
+  /** The human can't be knocked out for this many ticks (SAFE_START_TICKS in the game; 0 in tests and the simulator). */
+  safeTicks?: number;
   /** Simulator only: the human player is driven by the bot brain. */
   humanThinks?: boolean;
 }
@@ -201,6 +207,7 @@ export function createWorld(opts: WorldOptions): World {
       trail: [], trailPath: [],
       kills: 0,
       respawnAt: 0,
+      safeUntil: i === 0 ? opts.safeTicks ?? 0 : 0,
       bot: { plan: 'home', ticksLeft: 0, turnDir: 1, arcTurned: 0, arcGoal: 0, exitX: 0, exitY: 0 },
     });
   }
@@ -277,8 +284,10 @@ export function steerDir(p: Player, d: Dir) {
   steerAngle(p, DIR_ANGLE[d]);
 }
 
+export const isSafe = (w: World, p: Player) => w.tick <= p.safeUntil;
+
 function kill(w: World, p: Player, byId: number, cause: DeathCause) {
-  if (!p.alive) return;
+  if (!p.alive || isSafe(w, p)) return;
   p.alive = false;
   p.deathCause = cause;
   for (const c of p.trail) if (w.trail[c] === p.id) w.trail[c] = 0;
@@ -379,7 +388,13 @@ export function step(w: World) {
 
   // 2. Arena edge.
   for (const p of alive) {
-    if (paths.get(p)!.some(c => c < 0 || !w.arena[c])) kill(w, p, 0, 'wall');
+    if (!paths.get(p)!.some(c => c < 0 || !w.arena[c])) continue;
+    if (isSafe(w, p)) {
+      // Still learning: stop at the edge and turn back towards the middle.
+      p.x = p.prevX; p.y = p.prevY;
+      steerAngle(p, Math.atan2(n / 2 - p.y, n / 2 - p.x));
+      paths.set(p, []);
+    } else kill(w, p, 0, 'wall');
   }
 
   // 3. Heads meeting.

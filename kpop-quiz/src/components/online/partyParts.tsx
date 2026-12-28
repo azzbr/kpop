@@ -11,7 +11,7 @@ export function PartyFrame({ board, title, icon, subtitle, right, children, tint
   if (!board) return <ArenaFrame title={title} icon={icon} subtitle={subtitle} right={right} tint={tint}>{children}</ArenaFrame>;
   return (
     <div className={`min-h-screen-d bg-gradient-to-br ${tint ?? 'from-indigo-950 via-violet-900 to-fuchsia-950'} text-white px-6 select-none`}
-      style={{ paddingTop: 'max(4rem, env(safe-area-inset-top))', paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}
+      style={{ paddingTop: '1rem', paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}
       data-testid="party-board">
       <div className="max-w-6xl mx-auto">
         <div className="flex items-start justify-between gap-4 mb-6">

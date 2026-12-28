@@ -27,7 +27,7 @@ describe('Doodle word bank', () => {
     expect(DOODLE_CATEGORIES.find(c => c.category === 'Music & Instruments')).toBeTruthy();
   });
 
-  it('still gives Word Scramble single comfy-length words', () => {
+  it("gives Brain Blitz's Scramble single comfy-length words", () => {
     for (const s of pickScrambleWords(30)) expect(s.word).toMatch(/^[a-z]{4,8}$/);
   });
 });

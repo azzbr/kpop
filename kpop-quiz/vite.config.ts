@@ -2,7 +2,7 @@
 import { defineConfig } from 'vite'
 import type { Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
-import { readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 
 /**
@@ -16,9 +16,16 @@ function serviceWorker(): Plugin {
     generateBundle(_options, bundle) {
       // Fonts too, so they are stored at install and after every update (the app works offline).
       // Plus Blockly's few media files (Robo Quest), which it would otherwise fetch from blockly.com.
-      const blocklyMedia = readdirSync(new URL('./public/blockly-media', import.meta.url)).map(f => `/blockly-media/${f}`);
-      const files = [...Object.keys(bundle).filter(f => /\.(js|css|woff2)$/.test(f)).map(f => `/${f}`), ...blocklyMedia].sort();
-      const version = createHash('sha1').update(files.join('|')).digest('hex').slice(0, 10);
+      // And the 3D models of Rush Runner, so the city works in the car too.
+      const plain = ['blockly-media', 'models/rush'].flatMap(dir => {
+        const at = new URL(`./public/${dir}/`, import.meta.url);
+        return existsSync(at) ? readdirSync(at).map(f => ({ url: `/${dir}/${f}`, file: new URL(f, at) })) : [];
+      });
+      const files = [...Object.keys(bundle).filter(f => /\.(js|css|woff2)$/.test(f)).map(f => `/${f}`), ...plain.map(p => p.url)].sort();
+      // Built files carry a hash in their name; the plain ones don't, so their contents count too.
+      const hash = createHash('sha1').update(files.join('|'));
+      for (const p of plain) hash.update(readFileSync(p.file));
+      const version = hash.digest('hex').slice(0, 10);
       const source = readFileSync(new URL('./sw/sw.js', import.meta.url), 'utf8')
         .replaceAll('__VERSION__', version)
         .replaceAll('__PRECACHE__', JSON.stringify(files));

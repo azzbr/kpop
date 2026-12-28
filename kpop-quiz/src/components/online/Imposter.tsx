@@ -96,7 +96,7 @@ export default function Imposter({ room, config }: { room: RoomApi; config?: Gam
 
   return (
     <div className="arcade-bg min-h-screen-d text-white px-4 pb-8"
-      style={{ paddingTop: 'max(4rem, env(safe-area-inset-top))', paddingBottom: 'max(24px, env(safe-area-inset-bottom))' }}>
+      style={{ paddingTop: '1rem', paddingBottom: 'max(24px, env(safe-area-inset-bottom))' }}>
       <div className={`${board ? 'max-w-5xl' : 'max-w-3xl'} mx-auto`}>
         <header className="flex flex-wrap items-center gap-3 mb-4">
           <h1 className={`flex-1 font-fredoka ${board ? 'text-4xl md:text-5xl' : 'text-2xl md:text-3xl'}`}>🕵️ Imposter</h1>

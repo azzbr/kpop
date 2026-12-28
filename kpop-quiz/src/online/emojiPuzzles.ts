@@ -1,6 +1,6 @@
-// Emoji Detective puzzle bank. Decode the emoji(s) and type the answer.
+// Emoji puzzle bank (Emoji Guess, Brain Blitz's Emoji Detective). Decode the emoji(s) and type the answer.
 // G-rated and guessable for ages 5–12. `alt` lists accepted spellings;
-// matching ignores case, spaces and punctuation (see GuessRace normalize).
+// matching ignores case, spaces and punctuation (checkGuess in raceLogic.ts).
 
 export interface EmojiPuzzle {
   emoji: string;

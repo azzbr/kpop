@@ -15,7 +15,7 @@ describe('checkGuess', () => {
     expect(checkGuess('   ', 'clock')).toBe(false);
   });
 
-  it('is strict for Word Scramble (the letters are on screen)', () => {
+  it('is strict for Scramble (the letters are on screen)', () => {
     expect(checkGuess('TIGER', 'tiger', [], 'words', false)).toBe(true);
     expect(checkGuess('tigre', 'tiger', [], 'words', false)).toBe(false);
     expect(checkGuess('ice cream', 'icecream', [], 'words', false)).toBe(true);

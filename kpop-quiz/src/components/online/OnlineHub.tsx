@@ -17,6 +17,9 @@ import { useClassroom } from '../../online/useClassroom';
 import { GOLD_STAR_MAX } from '../../store';
 import { ClassOverlays, TeacherBar, TeacherPanel, TeamDot, CupBoard } from './Classroom';
 import { GAME_OPTIONS } from './arenaOptions';
+import { arenaGame } from './arenaGames';
+import GamePicker from './GamePicker';
+import { MUSIC_EVENT } from '../../utils/appEvents';
 // Each game is its own download, fetched when the host starts it (the hub stays small).
 // They all take { room, config }.
 type GameComp = React.ComponentType<{ room: RoomApi; config?: GameConfig }>;
@@ -24,11 +27,11 @@ const GAME_SCREENS: Partial<Record<GameId, React.LazyExoticComponent<GameComp>>>
   team_tug: lazy(() => import('./TeamTugOnline') as Promise<{ default: GameComp }>),
   world_tour: lazy(() => import('./WorldTourRace') as Promise<{ default: GameComp }>),
   quiz_party: lazy(() => import('./quiz/QuizParty') as Promise<{ default: GameComp }>),
+  brain_blitz: lazy(() => import('./BrainBlitz') as Promise<{ default: GameComp }>),
   imposter: lazy(() => import('./Imposter') as Promise<{ default: GameComp }>),
   copy_cat: lazy(() => import('./CopyCat') as Promise<{ default: GameComp }>),
   tt_bingo: lazy(() => import('./TimesTableBingo') as Promise<{ default: GameComp }>),
   doodle_dash: lazy(() => import('./DoodleDash') as Promise<{ default: GameComp }>),
-  penalty_duel: lazy(() => import('./PenaltyDuel') as Promise<{ default: GameComp }>),
   monopoly_deal: lazy(() => import('./PropertyDash') as Promise<{ default: GameComp }>),
   bluff_buster: lazy(() => import('./BluffBuster') as Promise<{ default: GameComp }>),
   category_blitz: lazy(() => import('./CategoryBlitz') as Promise<{ default: GameComp }>),
@@ -43,75 +46,14 @@ const GAME_SCREENS: Partial<Record<GameId, React.LazyExoticComponent<GameComp>>>
   heads_up_party: lazy(() => import('./HeadsUpParty') as Promise<{ default: GameComp }>),
   monster_mash: lazy(() => import('./MonsterMash') as Promise<{ default: GameComp }>),
   spy_station: lazy(() => import('./SpyStation') as Promise<{ default: GameComp }>),
-  emoji_detective: lazy(() => import('./EmojiDetective') as Promise<{ default: GameComp }>),
-  word_scramble: lazy(() => import('./WordScramble') as Promise<{ default: GameComp }>),
   riddle_rush: lazy(() => import('./RiddleRush') as Promise<{ default: GameComp }>),
   picture_phone: lazy(() => import('./PictureTelephone') as Promise<{ default: GameComp }>),
-  math_sprint: lazy(() => import('./MathSprint') as Promise<{ default: GameComp }>),
-  code_breaker: lazy(() => import('./CodeBreaker') as Promise<{ default: GameComp }>),
-  odd_one_out: lazy(() => import('./OddOneOut') as Promise<{ default: GameComp }>),
-  whats_missing: lazy(() => import('./WhatsMissing') as Promise<{ default: GameComp }>),
-  pattern_quest: lazy(() => import('./PatternQuest') as Promise<{ default: GameComp }>),
-  memory_digits: lazy(() => import('./MemoryDigits') as Promise<{ default: GameComp }>),
-  sudoku_mini: lazy(() => import('./SudokuMini') as Promise<{ default: GameComp }>),
   connect_four: lazy(() => import('./ConnectFour') as Promise<{ default: GameComp }>),
-  make_24: lazy(() => import('./Make24') as Promise<{ default: GameComp }>),
-  hangman: lazy(() => import('./Hangman') as Promise<{ default: GameComp }>),
-  brain_buzzer: lazy(() => import('./BrainBuzzer') as Promise<{ default: GameComp }>),
   battleship: lazy(() => import('./Battleship') as Promise<{ default: GameComp }>),
-  minesweeper: lazy(() => import('./Minesweeper') as Promise<{ default: GameComp }>),
-  sliding_puzzle: lazy(() => import('./SlidingPuzzle') as Promise<{ default: GameComp }>),
-  colour_clash: lazy(() => import('./ColourClash') as Promise<{ default: GameComp }>),
   dots_boxes: lazy(() => import('./DotsBoxes') as Promise<{ default: GameComp }>),
 };
 
 const EMOJIS = ['🎤', '🎸', '🥁', '🎹', '🎧', '🌟', '💖', '🔥', '🦄', '🐯', '🐰', '🦊'];
-
-const GAMES: { id: GameId; icon: string; title: string; desc: string; min: number; max: number; tag: string; isNew?: boolean }[] = [
-  { id: 'imposter', icon: '🤫', title: 'Imposter', desc: '4 modes — Classic, Undercover, Doodle & Emoji clues. 1–2 imposters, then a drumroll vote!', min: 3, max: 12, tag: 'new! party!', isNew: true },
-  { id: 'quiz_party', icon: '🎉', title: 'Quiz Party', desc: 'A quiz show on a big screen or on everyone\'s iPad — Classic, Gold Rush, Racing & Cash Climb. Topics, school subjects or your own quiz!', min: 2, max: 40, tag: 'whole class!' },
-  { id: 'quip_clash', icon: '🎤', title: 'Quip Clash', desc: 'Two friends answer the same funny prompt — everyone votes for the funniest. Get every vote for a CLEAN SWEEP!', min: 3, max: 12, tag: 'new! party!', isNew: true },
-  { id: 'spy_station', icon: '🕵️', title: 'Spy Station', desc: 'Everyone knows the secret place except the spy. Ask questions, answer carefully, then vote out the spy!', min: 4, max: 10, tag: 'new! party!', isNew: true },
-  { id: 'emoji_charades', icon: '😀', title: 'Emoji Charades', desc: 'Say a secret phrase using only emoji — friends race to guess it. Hints unlock as the clock ticks!', min: 3, max: 20, tag: 'new! party!', isNew: true },
-  { id: 'heads_up_party', icon: '🙆', title: 'Forehead Party', desc: 'One guesser, everyone else acts it out! Tap ✅ or ⏭️ before time runs out. Solo or two teams — great for a classroom.', min: 3, max: 30, tag: 'new! class!', isNew: true },
-  { id: 'doodle_decoy', icon: '🖼️', title: 'Doodle Decoy', desc: 'Draw your secret silly prompt — then everyone writes fake titles. Can you spot the real one?', min: 3, max: 8, tag: 'new! party!', isNew: true },
-  { id: 'monster_mash', icon: '🧟', title: 'Monster Mash', desc: 'Everyone secretly draws one part — head, body, legs… then meet your silly monster and give it a name!', min: 3, max: 6, tag: 'new! draw together!', isNew: true },
-  { id: 'fake_artist', icon: '🖌️', title: 'Fake Artist', desc: 'Everyone adds one line to a secret drawing — but one artist doesn’t know the word! Can you spot the fake?', min: 4, max: 10, tag: 'new! party!', isNew: true },
-  { id: 'bluff_buster', icon: '🤥', title: 'Bluff Buster', desc: 'A weird true fact with a gap — everyone types a fake answer, then spot the real one. Fool your friends for points!', min: 3, max: 12, tag: 'new! party!', isNew: true },
-  { id: 'crowd_pleaser', icon: '🧑‍🤝‍🧑', title: 'Crowd Pleaser', desc: 'Would you rather…? Pick your side AND guess what most of the room picked!', min: 3, max: 30, tag: 'new! whole class!', isNew: true },
-  { id: 'star_grab', icon: '⭐', title: 'Star Grab', desc: 'Musical chairs on screen! When the music stops, grab a star — one too few every round.', min: 3, max: 20, tag: 'new! party!', isNew: true },
-  { id: 'category_blitz', icon: '🔠', title: 'Category Blitz', desc: 'One letter, five categories, 60 seconds. Answers nobody else thought of score double!', min: 2, max: 20, tag: 'new! brain game!', isNew: true },
-  { id: 'word_chain', icon: '⛓️', title: 'Word Chain', desc: 'Take turns: your word must start with the last letter of the one before. Don’t run out of time!', min: 2, max: 10, tag: 'new! brain game!', isNew: true },
-  { id: 'rps_showdown', icon: '✊', title: 'Rock Paper Scissors Showdown', desc: 'Everyone picks at once and plays everyone else. Best of 5 rounds — read the room!', min: 2, max: 30, tag: 'new! quick!', isNew: true },
-  { id: 'doodle_dash', icon: '🎨', title: 'Doodle Dash', desc: 'Pick a word, draw it live — everyone guesses! Letter hints, 👍 likes and save to your Doodle Pad.', min: 2, max: 30, tag: 'new! whole class!', isNew: true },
-  { id: 'tt_bingo', icon: '🎱', title: 'Times-Table Bingo', desc: 'Solve the call, find it on your card — first full line shouts BINGO!', min: 2, max: 30, tag: 'whole class!' },
-  { id: 'copy_cat', icon: '🧠', title: 'Copy Cat', desc: 'Watch the pattern, repeat it perfectly. One slip = out. Last one standing wins!', min: 2, max: 30, tag: 'whole class!' },
-  { id: 'emoji_detective', icon: '🕵️', title: 'Emoji Detective', desc: 'Crack the emoji puzzle — 🦁👑, 🌧️🏹 — and race to type the answer first!', min: 2, max: 30, tag: 'whole class!' },
-  { id: 'word_scramble', icon: '🔤', title: 'Scramble Race', desc: 'The letters are jumbled — unscramble the word fastest to win the round!', min: 2, max: 30, tag: 'whole class!' },
-  { id: 'riddle_rush', icon: '🤔', title: 'Riddle Rush', desc: '400+ riddles (word & emoji) with hints that unlock — fewer points per hint!', min: 2, max: 30, tag: 'new! whole class!', isNew: true },
-  { id: 'picture_phone', icon: '✏️', title: 'Picture Telephone', desc: 'Draw → guess → draw! Turn the pages together, vote for the funniest moment, save your book.', min: 3, max: 12, tag: 'new! pass it on!', isNew: true },
-  { id: 'math_sprint', icon: '➗', title: 'Math Sprint', desc: 'First to solve the sum wins the round! Six levels, from Easy to Legend.', min: 2, max: 30, tag: 'brain game!' },
-  { id: 'code_breaker', icon: '🔢', title: 'Code Breaker', desc: 'Crack the secret colour code with logic clues — everyone races!', min: 2, max: 30, tag: 'brain game!' },
-  { id: 'odd_one_out', icon: '🔎', title: 'Odd One Out', desc: 'Four things appear — tap the one that doesn’t belong. Think fast!', min: 2, max: 30, tag: 'brain game!' },
-  { id: 'whats_missing', icon: '👀', title: 'What’s Missing?', desc: 'Memorise the tray, then spot which object vanished. Sharp eyes win!', min: 2, max: 30, tag: 'brain game!' },
-  { id: 'pattern_quest', icon: '📈', title: 'Pattern Quest', desc: 'What comes next? Spot the number pattern and type the next one. Logic power!', min: 2, max: 30, tag: 'brain game!' },
-  { id: 'memory_digits', icon: '💭', title: 'Memory Digits', desc: 'A number flashes up — memorise it and type it back. It grows every round!', min: 2, max: 30, tag: 'brain game!' },
-  { id: 'sudoku_mini', icon: '🔳', title: 'Sudoku Race', desc: 'Fill the grid with logic — no repeats in a row, column or box. First to solve wins!', min: 2, max: 30, tag: 'brain game!' },
-  { id: 'make_24', icon: '🧮', title: 'Make 24', desc: 'Combine the numbers with + − × ÷ to hit the target. Mega number puzzle!', min: 2, max: 30, tag: 'brain game!' },
-  { id: 'hangman', icon: '🔡', title: 'Hangman', desc: 'Guess the hidden word letter by letter before your lives run out. Race to reveal it!', min: 2, max: 30, tag: 'brain game!' },
-  { id: 'brain_buzzer', icon: '✅', title: 'True or False Race', desc: 'TRUE or FALSE? Tap fast on maths & trivia before the buzzer. Sharp minds win!', min: 2, max: 30, tag: 'brain game!' },
-  { id: 'minesweeper', icon: '💣', title: 'Minesweeper', desc: 'Use the number clues to dodge the hidden mines and clear the field first!', min: 2, max: 30, tag: 'brain game!' },
-  { id: 'sliding_puzzle', icon: '🧩', title: 'Sliding Puzzle', desc: 'Slide the jumbled tiles back into order. First to solve the puzzle wins!', min: 2, max: 30, tag: 'brain game!' },
-  { id: 'colour_clash', icon: '🌈', title: 'Colour Clash', desc: 'Tap the COLOUR of the word, not the word itself! Brain-bending and fast.', min: 2, max: 30, tag: 'brain game!' },
-  { id: 'connect_four', icon: '♟️', title: 'Four in a Row', desc: 'Line up four in a row before your rival blocks you. Classic strategy duel!', min: 2, max: 2, tag: '1 vs 1' },
-  { id: 'battleship', icon: '🚢', title: 'Sea Battle', desc: 'Hide your fleet, then fire on the grid to sink your rival’s ships first. Deduction duel!', min: 2, max: 2, tag: '1 vs 1' },
-  { id: 'dots_boxes', icon: '◻️', title: 'Dots & Boxes', desc: 'Draw lines, complete boxes to claim them and go again. Sneaky strategy!', min: 2, max: 2, tag: '1 vs 1' },
-  { id: 'penalty_duel', icon: '⚽', title: 'Penalty Duel', desc: 'Shooter vs keeper — pick your corner and outsmart your rival in 5 penalties!', min: 2, max: 2, tag: '1 vs 1' },
-  { id: 'team_tug', icon: '🪢', title: 'Team Tug & Rocket Race', desc: 'Mash to win! Team tug-of-war (up to 4 v 4), or everyone races a rocket to the moon.', min: 2, max: 30, tag: 'mash it!' },
-  { id: 'world_tour', icon: '✈️', title: 'World Tour Tycoon', desc: 'Board race from Home Town around the world to London — buy venues, charge rent, dodge traps!', min: 2, max: 4, tag: '2–4 players' },
-  { id: 'monopoly_deal', icon: '🃏', title: 'Property Dash', desc: 'The card game! Collect 3 full street sets — charge rent, pull sneaky swaps and say “No way!”', min: 2, max: 4, tag: '2–4 players' },
-];
-
 
 // Games that can take late joiners and survive a host change (they sync from a snapshot).
 const LATE_JOIN_GAMES: GameId[] = ['quiz_party', 'imposter'];
@@ -329,6 +271,15 @@ const OnlineHub: React.FC = () => {
     prevCount.current = n;
   }, [room.players.length, inRoom]);
 
+  // While a game is on: no floating music button or falling snow over it (🎵 is in the bar), and
+  // every game and lobby starts at the top of the page.
+  const playing = !!activeGame && inRoom;
+  useEffect(() => {
+    useGameStore.getState().setInGame(playing);
+    return () => useGameStore.getState().setInGame(false);
+  }, [playing]);
+  useEffect(() => { window.scrollTo(0, 0); }, [activeGame, screen]);
+
   const reactions = useReactions({ myId: room.myId, players: room.players, send: room.send, onMessage: room.onMessage });
   const cls = useClassroom({ isHost: room.isHost, myId: room.myId, code: room.code || '', players: room.players, send: room.send, onMessage: room.onMessage }, {
     teacher: !!teacher,
@@ -393,12 +344,12 @@ const OnlineHub: React.FC = () => {
 
   const playerCount = room.players.length;
   const canStart = (g: GameId) => {
-    const def = GAMES.find((x) => x.id === g)!;
+    const def = arenaGame(g)!;
     // On a big screen the host only watches.
     const n = g === selGame && buildConfig(g).board === '1' ? playerCount - 1 : playerCount;
     return n >= def.min && n <= def.max;
   };
-  const gameTitle = (id?: string) => GAMES.find(g => g.id === id)?.title;
+  const gameTitle = (id?: string) => arenaGame(id)?.title;
 
   const api: RoomApi = {
     code: room.code || '',
@@ -457,8 +408,24 @@ const OnlineHub: React.FC = () => {
   const GameScreen = activeGame ? GAME_SCREENS[activeGame] : undefined;
   if (activeGame && inRoom) {
     return (
-      <div className="relative">
+      <div className="arena-game relative">
         {statusOverlay}
+        {/* A bar of its own, so Leave never sits on top of a game's round counter or timer. */}
+        <div className="arena-bar fixed top-0 inset-x-0 z-50 flex items-end justify-between gap-2 px-2 pb-1 bg-indigo-950 text-white" data-testid="arena-bar">
+          <button type="button" aria-label="Music" onClick={() => { playClick(); window.dispatchEvent(new Event(MUSIC_EVENT)); }} className="w-12 h-12 rounded-full bg-white/15 text-2xl">🎵</button>
+          <span className="font-fredoka text-lg text-violet-200 self-center truncate">Room {room.code}</span>
+          <button data-back
+            onClick={() => {
+              if (confirmLeave) { setConfirmLeave(false); leaveToMenu(); return; }
+              playClick();
+              setConfirmLeave(true);
+              window.setTimeout(() => setConfirmLeave(false), 3000);
+            }}
+            className={`min-h-[48px] px-4 rounded-full font-fredoka text-base ${confirmLeave ? 'bg-red-600' : 'bg-white/15'}`}
+          >
+            {confirmLeave ? 'Tap again to leave' : '✖ Leave'}
+          </button>
+        </div>
         {GameScreen && (
           <Suspense fallback={<div className="min-h-screen-d arcade-bg flex items-center justify-center text-white font-fredoka text-2xl">Loading the game… 🎮</div>}>
             <GameScreen room={api} config={gameConfig} />
@@ -466,18 +433,6 @@ const OnlineHub: React.FC = () => {
         )}
         <ReactionBar react={reactions.react} compact />
         <TeacherBar cls={cls} />
-        <button data-back
-          onClick={() => {
-            if (confirmLeave) { setConfirmLeave(false); leaveToMenu(); return; }
-            playClick();
-            setConfirmLeave(true);
-            window.setTimeout(() => setConfirmLeave(false), 3000);
-          }}
-          className={`fixed z-50 min-h-[48px] px-4 rounded-full font-fredoka text-base text-white shadow-lg ${confirmLeave ? 'bg-red-600' : 'bg-black/50'}`}
-          style={{ top: 'max(8px, env(safe-area-inset-top))', right: 'max(8px, env(safe-area-inset-right))' }}
-        >
-          {confirmLeave ? 'Tap again to leave' : '✖ Leave'}
-        </button>
       </div>
     );
   }
@@ -572,7 +527,7 @@ const OnlineHub: React.FC = () => {
           <motion.div initial={{ scale: 0.97, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
             {waitingFor && !room.isHost && (
               <div className="rounded-3xl bg-amber-400/90 text-stone-900 p-5 mb-6 text-center font-fredoka text-xl" role="status">
-                👀 A game of {GAMES.find(g => g.id === waitingFor)?.title ?? 'something fun'} is still going — you'll join the next one!
+                👀 A game of {gameTitle(waitingFor) ?? 'something fun'} is still going — you'll join the next one!
               </div>
             )}
             <div className={`${panel} mb-6 text-center`}>
@@ -677,72 +632,8 @@ const OnlineHub: React.FC = () => {
             {!cls.isTeacherHost && cls.state.n > 0 && <div className="mb-6"><CupBoard cls={cls} /></div>}
 
             {room.isHost ? (
-              <>
-                <div className="font-fredoka text-lg mb-3">🎮 Pick a game:</div>
-                <div className="grid md:grid-cols-2 gap-3 mb-6">
-                  {GAMES.map((g) => {
-                    const ok = canStart(g.id);
-                    return (
-                      <button
-                        key={g.id}
-                        onClick={() => selectGame(g.id)}
-                        className={`text-left rounded-3xl p-4 border-2 transition-all ${
-                          selGame === g.id ? 'border-amber-400 bg-amber-400/15 shadow-lg' : 'border-white/15 bg-white/5 hover:bg-white/10'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between mb-1">
-                          <span className="font-fredoka font-bold text-lg">
-                            {g.icon} {g.title}
-                            {g.isNew && <span className="ml-2 align-middle rounded-full bg-fuchsia-500 px-2 py-0.5 font-fredoka text-xs text-white">NEW</span>}
-                          </span>
-                          <span className={`text-sm font-nunito rounded-full px-2 py-0.5 ${ok ? 'bg-emerald-500/30 text-emerald-200' : 'bg-white/10 text-teal-300'}`}>
-                            {g.tag.replace(/^new! /, '')}
-                          </span>
-                        </div>
-                        <div className="font-nunito text-base text-teal-100">{g.desc}</div>
-                        {!ok && (
-                          <div className="font-nunito text-base text-amber-300 mt-1">
-                            Needs {g.min}–{g.max} players (you have {playerCount})
-                          </div>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {(GAME_OPTIONS[selGame] || []).map((grp) => (
-                  <div key={grp.key} className="mb-5">
-                    <div className="font-fredoka text-base text-teal-200 mb-2">⚙️ {grp.label}:</div>
-                    <div className="flex flex-wrap gap-2">
-                      {grp.choices.map((ch) => {
-                        const active = (opts[grp.key] ?? grp.choices[0].value) === ch.value;
-                        return (
-                          <button
-                            key={ch.value}
-                            onClick={() => { playClick(); setOpts((o) => ({ ...o, [grp.key]: ch.value })); }}
-                            className={`px-4 min-h-[44px] rounded-full font-fredoka text-base border-2 transition-all ${
-                              active ? 'bg-amber-400/25 border-amber-400 text-amber-100' : 'bg-white/5 border-white/15 text-teal-100 hover:bg-white/10'
-                            }`}
-                          >
-                            {ch.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ))}
-
-                <motion.button
-                  whileTap={{ scale: canStart(selGame) ? 0.96 : 1 }}
-                  onClick={startGame}
-                  disabled={!canStart(selGame)}
-                  className={`w-full py-4 mb-6 rounded-full font-fredoka font-bold text-xl shadow-xl ${
-                    canStart(selGame) ? 'bg-gradient-to-r from-amber-400 to-pink-500' : 'bg-gray-500/50 text-gray-300 cursor-not-allowed'
-                  }`}
-                >
-                  ⚡ START {GAMES.find((g) => g.id === selGame)!.title.toUpperCase()}! ⚡
-                </motion.button>
-              </>
+              <GamePicker selected={selGame} onSelect={selectGame} options={opts} players={playerCount} canStart={canStart} onStart={startGame}
+                onOption={(key, value) => setOpts(o => ({ ...o, [key]: value }))} />
             ) : (
               <div className={`${panel} text-center mb-6`}>
                 <div className="font-fredoka text-xl">⏳ Waiting for the host to start a game…</div>

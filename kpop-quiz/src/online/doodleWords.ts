@@ -1,4 +1,4 @@
-// Big kid-drawable word bank for Doodle Dash + Word Scramble (also Hangman, Word Chain and
+// Big kid-drawable word bank for Doodle Dash + Brain Blitz's Scramble (also Word Chain and
 // Picture Telephone). ~270 G-rated, picturable words across themed categories so kids can't
 // memorise the list. Every category has at least 20 words, no word appears twice, all lower
 // case (see doodleWords.test.ts).
@@ -119,7 +119,7 @@ export interface ScrambleWord {
 
 const SINGLE_WORD = /^[a-z]+$/;
 
-// Single-word, comfy-length entries for Word Scramble (no spaces, 4–8 letters).
+// Single-word, comfy-length entries for Brain Blitz's Scramble (no spaces, 4–8 letters).
 export function pickScrambleWords(n: number): ScrambleWord[] {
   const pool: ScrambleWord[] = [];
   for (const c of DOODLE_CATEGORIES) {

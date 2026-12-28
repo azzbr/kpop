@@ -276,7 +276,7 @@ const CopyCat: React.FC<{ room: RoomApi }> = ({ room }) => {
 
   return (
     <div className="min-h-screen-d bg-gradient-to-br from-violet-950 via-purple-950 to-slate-950 text-white px-4 py-6 select-none"
-      style={{ paddingTop: 'max(1.5rem, env(safe-area-inset-top))', paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}>
+      style={{ paddingTop: '1rem', paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}>
       <div className="max-w-xl mx-auto pt-6">
         <h1 className="text-center font-fredoka font-bold text-3xl md:text-4xl mb-1">🧠 Copy Cat</h1>
         <p className="text-center font-nunito text-violet-200 text-lg mb-4">

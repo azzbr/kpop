@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { createRng } from '../../games/engine/rng';
-import { createWorld, placeAt, step, steerAngle, steerDir, claim, idx, recount, percentOf, supercover, TICK_HZ, SPEED } from './paperClashLogic';
+import { createWorld, isSafe, placeAt, SAFE_START_TICKS, step, steerAngle, steerDir, claim, idx, recount, percentOf, supercover, TICK_HZ, SPEED } from './paperClashLogic';
 import type { World, Player, Dir } from './paperClashLogic';
 
 /** An empty world with N players placed by hand and nobody thinking (no AI, no respawn). */
@@ -238,5 +238,40 @@ describe('performance (iPad is ~3× slower than this machine)', () => {
     }
     runs.sort((a, b) => a - b);
     expect(runs[2]).toBeLessThan(4);
+  });
+});
+
+describe('safe start', () => {
+  const start = (seed: number, safeTicks?: number) => createWorld({ rng: createRng(seed), difficulty: 'hard', safeTicks });
+
+  it('a player who never steers again lasts at least the safe time, for every seed', () => {
+    for (let seed = 1; seed <= 25; seed++) {
+      const w = start(seed, SAFE_START_TICKS);
+      for (let t = 0; t < SAFE_START_TICKS; t++) step(w);
+      expect(w.players[0].alive, `seed ${seed}`).toBe(true);
+      expect(w.arena[Math.floor(w.players[0].y) * w.size + Math.floor(w.players[0].x)]).toBe(1);
+    }
+  });
+
+  it('turns back at the edge while safe, and is out there afterwards', () => {
+    const w = start(3, 60);
+    const me = w.players[0];
+    placeAt(w, me, w.size - 8, w.size / 2, 3, 0);
+    for (let t = 0; t < 40; t++) step(w);
+    expect(me.alive).toBe(true);
+    expect(isSafe(w, me)).toBe(true);
+    for (let t = 0; t < 30; t++) step(w);
+    expect(isSafe(w, me)).toBe(false);
+    if (me.alive) {
+      placeAt(w, me, w.size - 8, w.size / 2, 3, 0);
+      for (let t = 0; t < 30 && me.alive; t++) { steerDir(me, 1); step(w); }
+    }
+    expect(me.alive).toBe(false);
+  });
+
+  it('bots get no safe time', () => {
+    const w = start(4, SAFE_START_TICKS);
+    expect(w.players.slice(1).some(p => isSafe(w, p) && w.tick > 0)).toBe(false);
+    expect(w.players.slice(1).every(p => p.safeUntil === 0)).toBe(true);
   });
 });

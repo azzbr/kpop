@@ -1,5 +1,5 @@
 // Start-up handshake + ranking helpers shared by host-authoritative Friends Arena games
-// (Doodle Dash, Picture Telephone, Team Tug, Copy Cat, Times-Table Bingo, Penalty Duel).
+// (Doodle Dash, Picture Telephone, Team Tug, Copy Cat, Times-Table Bingo).
 //
 // Games are lazy-loaded, so devices mount at different moments. Every non-host says
 // `<prefix>_hello` when it mounts; the host starts once everyone in the room has said hello

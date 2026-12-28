@@ -624,7 +624,7 @@ function RevealPanel({ room, view, pics, isHost, board, hostName, op }: {
   if (big) {
     return (
       <div className={board ? '' : 'fixed inset-0 z-20 overflow-y-auto bg-gradient-to-br from-violet-950 via-fuchsia-950 to-rose-950 px-4'}
-        style={board ? undefined : { paddingTop: 'max(1rem, env(safe-area-inset-top))', paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
+        style={board ? undefined : { paddingTop: '1rem', paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
         <div className="max-w-4xl mx-auto">
           {header}
           {chips}

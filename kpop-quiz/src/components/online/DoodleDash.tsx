@@ -453,7 +453,7 @@ export default function DoodleDash({ room, config }: { room: RoomApi; config?: G
 function Frame({ children, right }: { children: ReactNode; right?: ReactNode }) {
   return (
     <div className="min-h-screen-d bg-gradient-to-br from-orange-950 via-rose-950 to-purple-950 text-white px-4 select-none"
-      style={{ paddingTop: 'max(4rem, env(safe-area-inset-top))', paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}>
+      style={{ paddingTop: '1rem', paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}>
       <div className="max-w-6xl mx-auto">
         <div className="flex items-start justify-between gap-3 mb-3">
           <div>

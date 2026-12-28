@@ -26,9 +26,15 @@
   for = "/*"
   [headers.values]
     X-Frame-Options = "DENY"
-    X-XSS-Protection = "1; mode=block"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+    Strict-Transport-Security = "max-age=31536000"
+    # Only our own files may load or run. The one other address is Supabase, for Friends Arena rooms
+    # (src/online/supabaseClient.ts): change it here too if the project ever moves.
+    # Inline styles: React and Framer Motion set them. blob: pictures the games make themselves.
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob: https://nldfgfrgmkjifikukbjc.supabase.co wss://nldfgfrgmkjifikukbjc.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    # Forehead Frenzy uses the tilt sensors; nothing uses the camera, microphone or location.
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), accelerometer=(self), gyroscope=(self), magnetometer=(self), fullscreen=(self)"
 
 # Cache static assets
 [[headers]]

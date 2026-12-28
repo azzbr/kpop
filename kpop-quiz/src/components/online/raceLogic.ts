@@ -1,4 +1,4 @@
-// Pure rules shared by the two race engines (GuessRace = type the answer, TapRace = tap the
+// Pure rules shared by the race games (Brain Blitz, Riddle Rush) and the end card (type or tap the
 // answer). No React — tested in raceLogic.test.ts.
 import { matchTyped, normaliseAnswer } from '../../online/quiz/quizLogic';
 import type { RoomPlayer } from '../../online/useRoom';
@@ -7,7 +7,7 @@ import type { RoomPlayer } from '../../online/useRoom';
 export const lookupPlayer = (players: RoomPlayer[], id: string): RoomPlayer =>
   players.find(p => p.id === id) || { id, name: 'A friend', emoji: '🙂', isHost: false, joinedAt: 0 };
 
-/** Which keyboard / matching a GuessRace uses. */
+/** Which keyboard and matching a typed answer uses. */
 export type AnswerKind = 'words' | 'digits';
 
 /**
@@ -17,7 +17,7 @@ export type AnswerKind = 'words' | 'digits';
  * - words, fuzzy: case, punctuation, spaces, "the/a/an" and one small typo on longer words are
  *   forgiven (riddles, emoji puzzles). Any of `alts` is also accepted.
  * - words, strict: case, spaces and punctuation are ignored but the letters must be exact
- *   (Word Scramble — the letters are on screen, so a typo is a different word).
+ *   (Brain Blitz's Scramble: the letters are on screen, so a typo is a different word).
  */
 export function checkGuess(input: string, answer: string, alts: string[] = [], kind: AnswerKind = 'words', fuzzy = true): boolean {
   if (kind === 'digits') {

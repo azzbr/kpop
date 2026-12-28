@@ -7,7 +7,7 @@ import { useSteerInput } from '../../games/engine/useSteerInput';
 import { createRng } from '../../games/engine/rng';
 import { useGameStore } from '../../store';
 import { playCoin, playPop, playWrong } from '../../utils/sounds';
-import { createWorld, step, steerAngle, steerDir, percentOf, arenaRadius, TICK_HZ } from './paperClashLogic';
+import { createWorld, step, steerAngle, steerDir, percentOf, arenaRadius, isSafe, SAFE_START_TICKS, TICK_HZ } from './paperClashLogic';
 import type { World, Dir, Difficulty, Player } from './paperClashLogic';
 import { traceOutlines, smoothLoop } from './paperClashOutline';
 import { drawPixelArt } from '../secret/pixelLogic';
@@ -60,6 +60,11 @@ function PaperClashNew() {
   const zoom = useRef(1);
   const peakPct = useRef(0);
   const holdRef = useRef(false);
+  // The arena waits for her first move, so a round never ends before she has touched the screen.
+  const [waiting, setWaiting] = useState(true);
+  const waitingRef = useRef(true);
+  const go = useCallback(() => { if (waitingRef.current) { waitingRef.current = false; setWaiting(false); } }, []);
+  const [claims, setClaims] = useState(0);
   const lastFrame = useRef(performance.now());
   // Cached smooth land shapes, rebuilt only for players whose land changed.
   const shapes = useRef(new Map<number, Path2D>());
@@ -136,13 +141,16 @@ function PaperClashNew() {
 
   const start = useCallback(() => {
     const seed = SEED ? Number(SEED) : Math.floor(Math.random() * 1e9);
-    const w = createWorld({ rng: createRng(seed), difficulty, humanName: userName || 'You', humanEmoji: equipped.avatar, humanColor: equipped.color });
+    const w = createWorld({ rng: createRng(seed), difficulty, safeTicks: SAFE_START_TICKS, humanName: userName || 'You', humanEmoji: equipped.avatar, humanColor: equipped.color });
     worldRef.current = w;
     floats.current = []; sparks.current = []; feed.current = []; trailFx.current = [];
     shapes.current.clear();
     dirtyShapes.current = new Set(w.players.map(p => p.id));
     rebuildShapes();
     zoom.current = 1;
+    waitingRef.current = true;
+    setWaiting(true);
+    setClaims(0);
     peakPct.current = percentOf(w, 1);
     if (skin && equipped.skin) useGameStore.getState().findSecret('pixel_skin');
     refreshMinimap();
@@ -162,6 +170,7 @@ function PaperClashNew() {
       changed = true;
       for (const id of e.touched ?? []) dirtyShapes.current.add(id);
       if (e.type === 'claim' && e.playerId === 1) {
+        setClaims(c => c + 1);
         const gain = ((e.cells ?? 0) / w.arenaCells) * 100;
         floats.current.push({ x: me.x, y: me.y, text: `+${gain.toFixed(1)}%`, t: now });
         burst(sparks.current, me.x, me.y, me.color, 28, now);
@@ -344,6 +353,15 @@ function PaperClashNew() {
         ctx.fillStyle = '#fff';
         ctx.fillText(p.emoji, pos.x, pos.y + 0.15);
       }
+      if (p.isHuman && isSafe(w, p)) {
+        // Safe start: a bubble that shrinks away as the time runs out.
+        const left = Math.max(0, (p.safeUntil - w.tick) / SAFE_START_TICKS);
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, r + 1.1, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * left);
+        ctx.lineWidth = 0.55;
+        ctx.strokeStyle = '#7dd3fc';
+        ctx.stroke();
+      }
       ctx.font = `700 1.7px Nunito, sans-serif`;
       ctx.textAlign = 'center';
       ctx.fillStyle = 'rgba(255,255,255,0.92)';
@@ -405,16 +423,16 @@ function PaperClashNew() {
   }, [size, equipped.trail, skin, rebuildShapes, minimap]);
 
   const pause = useCallback(() => { if (statusRef.current === 'playing') setStatus('paused'); }, []);
-  useGameLoop({ tickHz: TICK_HZ, update: () => { if (!holdRef.current) tick(); }, draw, running: status === 'playing', onHidden: pause });
+  useGameLoop({ tickHz: TICK_HZ, update: () => { if (!holdRef.current && !waitingRef.current) tick(); }, draw, running: status === 'playing', onHidden: pause });
 
   const aim = useCallback((angle: number) => {
     const w = worldRef.current;
-    if (w && statusRef.current === 'playing') steerAngle(w.players[0], angle);
-  }, []);
+    if (w && statusRef.current === 'playing') { go(); steerAngle(w.players[0], angle); }
+  }, [go]);
   const turn = useCallback((d: Dir) => {
     const w = worldRef.current;
-    if (w && statusRef.current === 'playing') steerDir(w.players[0], d);
-  }, []);
+    if (w && statusRef.current === 'playing') { go(); steerDir(w.players[0], d); }
+  }, [go]);
   const touch = useSteerInput(areaRef, aim, turn);
 
   // Joystick ring under the finger (drawn in the DOM so it costs nothing on the canvas).
@@ -445,13 +463,14 @@ function PaperClashNew() {
       hold: (on = true) => { holdRef.current = on; },
       steerAngle: (rad: number) => aim(rad),
       steerDir: (d: Dir) => turn(d),
-      step: (n = 1) => { for (let i = 0; i < n && statusRef.current === 'playing'; i++) tick(); },
+      step: (n = 1) => { go(); for (let i = 0; i < n && statusRef.current === 'playing'; i++) tick(); },
       percent: () => (worldRef.current ? percentOf(worldRef.current, 1) : 0),
     };
     (window as unknown as { __game: typeof api }).__game = api;
     return () => { delete (window as unknown as { __game?: unknown }).__game; };
-  }, [start, tick, aim, turn]);
+  }, [start, tick, aim, turn, go]);
 
+  const beginner = useGameStore(s => (s.highScores.paper_clash ?? 0) < 50);
   const mins = Math.floor(hud.secondsLeft / 60);
   const secs = String(hud.secondsLeft % 60).padStart(2, '0');
 
@@ -529,6 +548,13 @@ function PaperClashNew() {
               ))}
             </div>
             <FeedList feed={feed} />
+            {status === 'playing' && (waiting || (claims === 0 && beginner)) && (
+              <div className="absolute inset-x-0 top-[26%] px-4 text-center pointer-events-none" role="status">
+                <span className="inline-block rounded-2xl bg-indigo-950/80 px-5 py-3 font-fredoka text-xl md:text-3xl">
+                  {waiting ? '👆 Drag anywhere to start!' : 'Go out, loop round, and come home to claim it!'}
+                </span>
+              </div>
+            )}
           </>
         ) : null}
 

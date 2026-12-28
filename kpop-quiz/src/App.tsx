@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef } from 'react';
 import type { ComponentType, LazyExoticComponent } from 'react';
-import { AnimatePresence } from 'framer-motion';
+import { AnimatePresence, MotionConfig } from 'framer-motion';
 import { useGameStore } from './store';
 import type { GameState } from './store';
 import WelcomeScreen from './components/WelcomeScreen';
@@ -122,10 +122,12 @@ function App() {
   };
 
   return (
+    // Devices set to "reduce motion" get fades instead of slides, spins and bounces, everywhere.
+    <MotionConfig reducedMotion="user">
     <div className="App">
       <ScreenErrorBoundary screen={gameState} onHome={goHome}>
         <Suspense fallback={<Loading />}>
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode="wait" onExitComplete={() => { if (useGameStore.getState().gameState !== 'game_mode') window.scrollTo(0, 0); }}>
             {renderCurrentScreen()}
           </AnimatePresence>
         </Suspense>
@@ -136,6 +138,7 @@ function App() {
       <WinterSnow />
       <PumpkinHunt screen={gameState} />
     </div>
+    </MotionConfig>
   );
 }
 

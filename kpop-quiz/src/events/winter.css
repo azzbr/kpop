@@ -1,11 +1,15 @@
-/* ❄️ Winter Wonderland look. Active while <html data-event="winter"> (useEventTheme), 1 Dec – 6 Jan. */
+/* ❄️ Winter Wonderland look. Active while <html data-event="winter"> (useEventTheme), 5 Nov – 6 Jan. */
 
 /* Deep-blue winter night: soft moon, still stars and snowflakes, a frosty glow on the horizon. */
+/* The moon stays near the top right whatever the page's length, and is left out of games, where it
+   sat behind scores and the pause button (data-ingame is set by useEventTheme). */
+[data-event="winter"] { --winter-moon: radial-gradient(circle at 90% 86px, rgba(241, 245, 255, 0.95) 0 20px, rgba(191, 219, 254, 0.28) 21px, transparent 70px); }
+[data-event="winter"][data-ingame] { --winter-moon: linear-gradient(transparent, transparent); }
 /* Only on the default theme: a theme picked in the Theme Lab wins over the event background. */
 [data-event="winter"]:is([data-theme="default"], :not([data-theme])) .arcade-bg {
   background:
     /* moon */
-    radial-gradient(circle at 87% 9%, rgba(241, 245, 255, 0.95) 0 24px, rgba(191, 219, 254, 0.28) 25px, transparent 80px),
+    var(--winter-moon),
     /* still snowflakes */
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='300' viewBox='0 0 420 300'%3E%3Cg stroke='%23e0f2fe' stroke-opacity='0.22' stroke-width='2' stroke-linecap='round' fill='none'%3E%3Cpath d='M60 50v24M48 56l24 12M48 68l24-12'/%3E%3Cpath d='M300 90v18M291 94.5l18 9M291 103.5l18-9'/%3E%3Cpath d='M190 210v20M180 215l20 10M180 225l20-10'/%3E%3Cpath d='M380 240v14M373 243.5l14 7M373 250.5l14-7'/%3E%3C/g%3E%3C/svg%3E"),
     /* stars */

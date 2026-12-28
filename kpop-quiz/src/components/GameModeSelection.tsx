@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useState, useEffect } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useLayoutEffect } from 'react';
 // The live count loads separately (it brings the realtime client).
 const OnlineCount = lazy(() => import('./ui/OnlineCount'));
 import { motion, AnimatePresence } from 'framer-motion';
@@ -101,7 +101,11 @@ const INSIDE: (Tile & { inside: GameState })[] = [
   { id: 'trivia_battle', inside: 'duels', title: 'Buzzer Battle', description: 'Two players race to tap the right answer.', icon: '🛎️', color: 'from-rose-500 to-pink-600', category: 'party' },
 ];
 
+/** Where the grid was when she opened a game, so Back brings her to the same place. */
+let gridScroll = 0;
+
 const GameModeSelection: React.FC = () => {
+  useLayoutEffect(() => { window.scrollTo(0, gridScroll); gridScroll = 0; }, []);
   const { userName, setGameState, highScores, equipped, dailyDoneDate } = useGameStore();
   const daily = challengeFor();
   const dailyDone = dailyDoneDate === localDateKey();
@@ -150,6 +154,7 @@ const GameModeSelection: React.FC = () => {
 
   const open = (id: GameState) => {
     playClick();
+    gridScroll = window.scrollY;
     // "Jump back in" lists games only (not My Stuff screens or the Grown-ups corner).
     const tile = byId.get(id);
     if (tile && tile.category !== 'me') useGameStore.getState().noteOpened(id);
