@@ -317,10 +317,11 @@ export class RushScene {
 
   /** A slower device gets fewer pixels first, then a simple round shadow instead of real ones. */
   private tune(dt: number) {
-    if (dt > 0.2) return;
+    if (dt > 1) return; // just back from the background
     this.frames++;
     this.slow += (dt - this.slow) * 0.03;
-    if (this.frames < 120 || this.slow < 1 / 48) return;
+    // About two seconds of slow frames (fewer when they are very slow).
+    if (this.frames < (this.slow > 0.1 ? 12 : 120) || this.slow < 1 / 48) return;
     this.frames = 0;
     this.slow = 1 / 60;
     const dpr = this.gl.getPixelRatio();
@@ -341,7 +342,8 @@ export class RushScene {
     const dt = Math.min(0.05, Math.max(0, raw));
     this.last = now;
     this.time += dt;
-    if (pose === 'play' && !still) this.tune(raw);
+    // Behind a card only every second frame is drawn.
+    if (!still) this.tune(pose === 'play' ? raw : raw / 2);
     bend.value = this.calm ? 0 : Math.sin(view.dist / 210) * 0.0005;
     for (const k in this.flocks) this.flocks[k].begin();
     this.light(view.dist);
