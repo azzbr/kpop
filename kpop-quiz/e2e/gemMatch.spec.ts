@@ -94,8 +94,10 @@ test('Gem Match 60 seconds: the choice stays, points count, the clock ends the r
   await page.getByRole('button', { name: '▶ Start the clock!' }).click();
   await settle(page);
   await playOn(page, 12);
-  const score = Number((await page.getByTestId('gem-score').innerText()).replace(/\D/g, ''));
-  expect(score).toBeGreaterThan(300);
+  // The page redraws the points a moment after the moves.
+  const points = async () => Number((await page.getByTestId('gem-score').innerText()).replace(/\D/g, ''));
+  await expect.poll(points).toBeGreaterThan(300);
+  const score = await points();
   // Now nobody plays: the clock runs out.
   await page.evaluate(() => window.__gems!.wait(60 * 60));
   await expect(page.getByText("Time's up!")).toBeVisible();
