@@ -28,7 +28,7 @@ const CHALLENGES: DailyChallenge[] = [
   { gameId: 'real_or_fake', screen: 'real_or_fake', icon: '🤔', label: 'Get a streak of 7 in Real or Fake', target: 7 },
   { gameId: 'emoji_guess', screen: 'emoji_guess', icon: '🕵️', label: 'Get 8 right in Emoji Guess', target: 8 },
   { gameId: 'ninja_slice', screen: 'ninja_slice', icon: '🥷', label: 'Score 150 in Ninja Slice', target: 150 },
-  { gameId: 'sparkle_match', screen: 'sparkle_match', icon: '💎', label: 'Score 800 in Gem Match', target: 800 },
+  { gameId: 'sparkle_match', screen: 'sparkle_match', icon: '💎', label: 'Score 800 in 60 seconds of Gem Match', target: 800 },
   { gameId: 'mini_sudoku', screen: 'mini_sudoku', icon: '🔢', label: 'Score 300 in Mini Sudoku', target: 300 },
   { gameId: 'word_ladder', screen: 'word_ladder', icon: '🪜', label: 'Climb a Word Ladder in the fewest steps', target: 100 },
   { gameId: 'crossword_mini', screen: 'crossword_mini', icon: '📰', label: 'Score 600 in Crossword Mini', target: 600 },

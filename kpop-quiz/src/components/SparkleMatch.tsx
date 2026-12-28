@@ -1,7 +1,12 @@
 // 💎 The Gem Match tile (screen sparkle_match): thirty levels with goals, or 60 seconds for points.
-// The choice is remembered.
+// The choice is remembered; on a day when Gem Match is the daily challenge it opens on the 60 seconds,
+// because that is the score the challenge (and the game of the week) counts.
 import { useState } from 'react';
+import { useGameStore } from '../store';
+import { challengeFor } from '../utils/dailyChallenge';
+import { localDateKey } from '../utils/dates';
 import { playClick } from '../utils/sounds';
+import { gameOfTheWeek } from '../utils/weeklyGame';
 import GemQuest from './games/GemQuest';
 import GemRush from './games/GemRush';
 import { gemIcon } from './games/gems/gemArt';
@@ -11,13 +16,16 @@ const MODE_KEY = 'gem_mode';
 const saved = (): Mode => { try { return localStorage.getItem(MODE_KEY) === 'rush' ? 'rush' : 'levels'; } catch { return 'levels'; } };
 
 export default function SparkleMatch() {
-  const [mode, setMode] = useState<Mode>(saved);
+  const today = localDateKey();
+  const [daily] = useState(() => challengeFor(today).gameId === 'sparkle_match' && useGameStore.getState().dailyDoneDate !== today);
+  const chip = daily ? '🎯 Today' : gameOfTheWeek(today) === 'sparkle_match' ? '🌟 2× XP' : '';
+  const [mode, setMode] = useState<Mode>(() => (daily ? 'rush' : saved()));
   const pick = (m: Mode) => { playClick(); setMode(m); try { localStorage.setItem(MODE_KEY, m); } catch { /* private mode */ } };
   const modes = (
     <div className="grid grid-cols-2 gap-2 mb-3" role="group" aria-label="Way to play">
       {([['levels', '🗺️ Levels'], ['rush', '⏱️ 60 seconds']] as const).map(([m, label]) => (
         <button key={m} onClick={() => pick(m)} aria-pressed={mode === m}
-          className={`min-h-[48px] rounded-xl font-fredoka text-lg ${mode === m ? 'bg-yellow-300 text-indigo-950' : 'bg-white/10'}`}>{label}</button>
+          className={`min-h-[48px] rounded-xl font-fredoka text-lg ${mode === m ? 'bg-yellow-300 text-indigo-950' : 'bg-white/10'}`}>{label}{m === 'rush' && chip && <span className="block font-nunito font-bold text-base leading-tight">{chip}</span>}</button>
       ))}
     </div>
   );

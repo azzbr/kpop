@@ -101,3 +101,19 @@ test('Gem Match 60 seconds: the choice stays, points count, the clock ends the r
   await expect(page.getByText("Time's up!")).toBeVisible();
   expect((await readSave(page))?.state.highScores?.sparkle_match).toBe(score);
 });
+
+test('on a Gem Match challenge day the card opens the 60-second game, and a good score completes it', async ({ page }) => {
+  await page.clock.install({ time: new Date(2027, 0, 27, 17, 0) });
+  await openApp(page, '/?debug&seed=3&nosw', { seed: { gem_mode: 'levels' } });
+  await enterName(page, 'Mia');
+  await page.getByRole('button', { name: /Score 800 in 60 seconds of Gem Match/ }).click();
+  await expect(page.getByRole('button', { name: /60 seconds/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: /60 seconds/ })).toContainText('Today');
+  await page.getByRole('button', { name: '▶ Start the clock!' }).click();
+  await settle(page);
+  await playOn(page, 30);
+  await page.evaluate(() => window.__gems!.wait(61 * 60));
+  await expect(page.getByText("Time's up!")).toBeVisible();
+  expect((await readSave(page))?.state.highScores?.sparkle_match ?? 0).toBeGreaterThan(800);
+  expect((await readSave(page))?.state.dailyDoneDate).toBe('2027-01-27');
+});
