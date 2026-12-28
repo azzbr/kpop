@@ -128,6 +128,10 @@ export const GAME_BADGES: GameBadge[] = [
   // 💎 Gem Match
   best('sm_200', 'sparkle_match', 'Gem Collector', '💎', 200, 'Score 200 in Gem Match'),
   best('sm_800', 'sparkle_match', 'Jewel Genius', '💍', 800, 'Score 800 in Gem Match'),
+  best('sm_3000', 'sparkle_match', 'Chain Master', '🔗', 3000, 'Score 3,000 in 60 seconds of Gem Match'),
+  best('gq_100', 'gem_quest', 'Cave Explorer', '🔦', 100, 'Finish a level in Gem Match'),
+  best('gq_600', 'gem_quest', 'Frost Melter', '🧊', 600, 'Get 3 stars on a Frost Falls level in Gem Match'),
+  best('gq_900', 'gem_quest', 'Key Keeper', '🗝️', 900, 'Get 3 stars on a Key Castle level in Gem Match'),
 
   // 🏰 Tower Defense — waves × 100 + enemies stopped
   best('td_300', 'tower_defense', 'Castle Guard', '🏰', 300, 'Survive 3 waves in Tower Defense'),

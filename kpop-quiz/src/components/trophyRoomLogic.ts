@@ -31,6 +31,7 @@ export const GAME_NAMES: Record<string, { icon: string; name: string }> = {
   word_ladder: { icon: '🪜', name: 'Word Ladder' },
   crossword_mini: { icon: '📰', name: 'Crossword Mini' },
   sparkle_match: { icon: '💎', name: 'Gem Match' },
+  gem_quest: { icon: '🗝️', name: 'Gem Match levels' },
   quiz_arena: { icon: '❓', name: 'Quiz Arena' },
   real_or_fake: { icon: '🤔', name: 'Real or Fake?' },
   emoji_guess: { icon: '🕵️', name: 'Emoji Guess' },

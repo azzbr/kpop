@@ -44,6 +44,9 @@ export const MASTERY: Record<string, Mastery> = {
   word_ladder: { stars: [40, 80, 100], max: 100 },
   crossword_mini: { stars: [400, 600, 800], max: 1000 },
   sparkle_match: { stars: [400, 800, 1300] },
+  // Gem Match's levels: world × 100 per star — 1★ any level, 2★ ⭐⭐⭐ in Frost Falls (or ⭐⭐ in Key
+  // Castle), 3★ a Key Castle level with ⭐⭐⭐. The 60-second game is the one that can be game of the week.
+  gem_quest: { stars: [100, 600, 900], max: 900, screen: 'sparkle_match', weekly: false },
   quiz_arena: { stars: [3000, 6000, 9000], max: 16500 },
   real_or_fake: { stars: [3, 7, 10], max: 15 },
   emoji_guess: { stars: [5, 8, 10], max: 10 },

@@ -201,3 +201,13 @@
   .rush-toast { animation: rushToastCalm 1.1s linear both; }
   @keyframes rushToastCalm { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
 }
+
+/* 💎 Gem Match: the HUD above the board, or beside it when the screen is wide. */
+.gem-layout { flex-direction: column; }
+.gem-tray { width: min(calc(100vw - 32px), calc(100dvh - 300px), 760px); aspect-ratio: 1; }
+.gem-hud { width: min(calc(100vw - 24px), calc(100dvh - 292px), 768px); min-width: min(100%, 340px); }
+@media (orientation: landscape) {
+  .gem-layout { flex-direction: row; gap: 28px; }
+  .gem-tray { width: min(calc(100dvh - 116px), calc(100vw - 300px), 760px); }
+  .gem-hud { width: 240px; min-width: 0; }
+}
