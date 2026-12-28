@@ -1,4 +1,4 @@
-// Block Blast — pure rules, no React.
+// Cube Crunch — pure rules, no React.
 //
 // Rules:
 // - 8×8 board. You get 3 pieces at a time; drag each one onto the board (no rotating).

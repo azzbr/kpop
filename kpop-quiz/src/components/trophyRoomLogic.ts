@@ -1,19 +1,19 @@
 // Pure helpers for the Trophy Room (achievement_showcase): friendly game names, best-score
 // formatting, badge grouping and the streak calendar grid. No React here — see trophyRoomLogic.test.ts.
 import type { GameBadge } from '../data/gameBadges';
+import { RETIRED_GAMES } from '../data/retiredGames';
 
 /** Friendly names for game ids passed to finishRound / submitScore (titles match the game grid tiles). */
 export const GAME_NAMES: Record<string, { icon: string; name: string }> = {
   paper_clash: { icon: '🗺️', name: 'Paper Clash' },
   snake_arena: { icon: '🐍', name: 'Snake Arena' },
-  kpop_rush: { icon: '🏃', name: 'Rush Runner' },
+  rush_3d: { icon: '🏃', name: 'Rush Runner' },
+  kpop_rush: { icon: '🦖', name: 'Rush Runner Classic' },
   ninja_slice: { icon: '🥷', name: 'Ninja Slice' },
-  rocket_launch: { icon: '🚀', name: 'Rocket Launch' },
   tower_defense: { icon: '🏰', name: 'Tower Defense' },
-  battle_arena: { icon: '⚔️', name: 'Battle Arena' },
   word_guess: { icon: '🟩', name: 'Word Guess' },
   game_2048: { icon: '🧮', name: '2048' },
-  block_blast: { icon: '🧱', name: 'Block Blast' },
+  block_blast: { icon: '🧱', name: 'Cube Crunch' },
   mini_sudoku: { icon: '🔢', name: 'Mini Sudoku' },
   zip_game: { icon: '🔗', name: 'Zip' },
   picture_puzzle: { icon: '🖼️', name: 'Picture Puzzles' },
@@ -30,9 +30,6 @@ export const GAME_NAMES: Record<string, { icon: string; name: string }> = {
   flight_compass: { icon: '✈️', name: 'Flight Compass' },
   word_ladder: { icon: '🪜', name: 'Word Ladder' },
   crossword_mini: { icon: '📰', name: 'Crossword Mini' },
-  word_scramble: { icon: '🔤', name: 'Word Scramble' },
-  pattern_memory: { icon: '🧠', name: 'Pattern Memory' },
-  memory_speed: { icon: '🃏', name: 'Speed Memory' },
   sparkle_match: { icon: '💎', name: 'Gem Match' },
   quiz_arena: { icon: '❓', name: 'Quiz Arena' },
   real_or_fake: { icon: '🤔', name: 'Real or Fake?' },
@@ -40,22 +37,19 @@ export const GAME_NAMES: Record<string, { icon: string; name: string }> = {
   quiz_party: { icon: '🎉', name: 'Quiz Party' },
   imposter: { icon: '🤫', name: 'Imposter' },
   tug_of_war: { icon: '🪢', name: 'Tug-of-War' },
-  heads_up: { icon: '🙆', name: 'Heads Up' },
+  heads_up: { icon: '🙆', name: 'Forehead Frenzy' },
   would_you_rather: { icon: '🤷', name: 'Would You Rather' },
   truth_or_dare: { icon: '🎯', name: 'Truth or Dare' },
   trivia_battle: { icon: '🛎️', name: 'Buzzer Battle' },
   reaction_duel: { icon: '👆', name: 'Reaction Duel' },
-  talent_show: { icon: '🎭', name: 'Talent Show' },
   beat_maker: { icon: '🎛️', name: 'Beat Maker' },
-  guess_intro: { icon: '🎧', name: 'Guess the Intro' },
   agent_hq: { icon: '🕶️', name: 'Agent HQ' },
-  idol_personality_quiz: { icon: '🦸', name: 'Which Arcade Hero?' },
   idol_profile: { icon: '🎴', name: 'Player Card' },
   idol_diary: { icon: '📖', name: 'Adventure Diary' },
-  style_studio: { icon: '👗', name: 'Style Studio' },
   friends_arena: { icon: '🌐', name: 'Friends Arena' },
   freeze_dance: { icon: '❄️', name: 'Freeze Dance' },
   any: { icon: '🌍', name: 'All games' },
+  ...RETIRED_GAMES,
 };
 
 /** Unknown ids still read nicely: "guess_race" → 🎮 "Guess Race". */

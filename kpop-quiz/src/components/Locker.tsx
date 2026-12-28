@@ -69,6 +69,13 @@ export default function Locker() {
           <p className="hidden sm:block font-nunito text-sm text-violet-300 max-w-[200px]">Your look shows up in Paper Clash, Snake Arena and Friends Arena.</p>
         </div>
 
+        <button onClick={() => { playClick(); setGameState('idol_profile'); }}
+          className="w-full mb-4 rounded-2xl bg-gradient-to-r from-pink-500/40 to-purple-600/40 border border-white/15 p-3 flex items-center gap-4 text-left min-h-[64px]">
+          <span className="text-4xl">🎴</span>
+          <span className="flex-1"><span className="block font-fredoka text-xl">Player Card</span><span className="block font-nunito text-base text-violet-100">Make your own trading card: title, superpower and motto.</span></span>
+          <span className="font-fredoka text-lg">Open ▶</span>
+        </button>
+
         <div className="flex flex-wrap gap-2 mb-4">
           {TABS.map(t => (
             <button key={t.id} onClick={() => { playClick(); setTab(t.id); }}

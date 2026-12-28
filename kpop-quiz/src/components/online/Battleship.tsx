@@ -8,7 +8,7 @@ import type { Ship } from '../../online/battleshipLogic';
 import { playClick, playWin, playPop, playCorrect } from '../../utils/sounds';
 import ConfettiBurst from '../ConfettiBurst';
 
-// 1-vs-1 Battleship. Fleets are auto-placed (re-shuffle until you like it),
+// 1-vs-1 Sea Battle. Fleets are auto-placed (re-shuffle until you like it),
 // then players alternate firing on the opponent's grid. Host owns both fleets,
 // validates every shot and sends each player their own masked view (an enemy
 // ship only shows once it's sunk).
@@ -222,7 +222,7 @@ const Battleship: React.FC<{ room: RoomApi }> = ({ room }) => {
   return (
     <div className="min-h-screen-d bg-gradient-to-br from-blue-950 via-cyan-950 to-slate-950 text-white px-4 py-6">
       <div className="max-w-5xl mx-auto pt-8">
-        <h1 className="text-center font-fredoka font-bold text-3xl md:text-4xl mb-2">🚢 Battleship</h1>
+        <h1 className="text-center font-fredoka font-bold text-3xl md:text-4xl mb-2">🚢 Sea Battle</h1>
 
         {!inGame && (
           <p className="text-center font-nunito text-lg text-cyan-200 mb-3">👀 {byId(seats.p0).name} vs {byId(seats.p1).name} — you're watching this one!</p>

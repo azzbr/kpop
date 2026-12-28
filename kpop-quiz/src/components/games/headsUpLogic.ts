@@ -1,4 +1,4 @@
-// Heads Up rules — pure functions (no React, no DOM), so the tilt detection can be unit-tested.
+// Forehead Frenzy rules — pure functions (no React, no DOM), so the tilt detection can be unit-tested.
 //
 // Tilt maths: DeviceOrientationEvent gives beta/gamma as Euler angles, which flip (beta jumps by
 // 180°, gamma changes sign) right where a landscape iPad held upright sits. So instead of using

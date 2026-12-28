@@ -103,7 +103,7 @@ export function isCorrect(q: QuizQuestion, a: PlayerAnswer | undefined): boolean
   }
 }
 
-// ------------------------------------------------------------------ classic (Kahoot-style)
+// ------------------------------------------------------------------ classic
 
 export const STREAK_STEP = 100;
 export const STREAK_CAP = 500;
@@ -142,7 +142,7 @@ export function racingMove(correct: boolean, ms: number, limitMs: number): numbe
   return ms < limitMs / 3 ? 2 : 1;
 }
 
-// ------------------------------------------------------------------ gold quest (Blooket-style)
+// ------------------------------------------------------------------ gold rush
 
 export type ChestKind = 'gold' | 'double' | 'triple' | 'lose' | 'steal' | 'swap' | 'nothing';
 export interface Chest { kind: ChestKind; amount: number; label: string; emoji: string }
@@ -222,7 +222,7 @@ export function openChest(players: Record<string, QPlayer>, meId: string, chest:
   return out;
 }
 
-// ------------------------------------------------------------------ cash climb (Gimkit-style)
+// ------------------------------------------------------------------ cash climb
 
 export type UpgradeKind = keyof Upgrades;
 
@@ -266,7 +266,7 @@ export function buyUpgrade(p: QPlayer, kind: UpgradeKind): QPlayer | null {
 // ------------------------------------------------------------------ applying a whole question
 
 /**
- * Scores one question for one player in any mode (except the Gold Quest chest step, which
+ * Scores one question for one player in any mode (except the Gold Rush chest step, which
  * happens after the reveal). `ms` is the host-measured answer time.
  */
 export function scoreAnswer(mode: QuizMode, p: QPlayer, q: QuizQuestion, a: PlayerAnswer | undefined, ms: number, limitMs: number, questionNo: number, total: number): QPlayer {

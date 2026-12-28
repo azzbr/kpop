@@ -6,7 +6,7 @@ import type { QuestState } from './quests';
 
 const KNOWN_GAMES = [
   'paper_clash', 'snake_arena', 'game_2048', 'block_blast', 'word_guess', 'quiz_arena', 'quiz_party',
-  'real_or_fake', 'emoji_guess', 'would_you_rather', 'kpop_rush', 'ninja_slice', 'rocket_launch',
+  'real_or_fake', 'emoji_guess', 'would_you_rather', 'rush_3d', 'kpop_rush', 'ninja_slice', 'rocket_launch',
   'battle_arena', 'pattern_memory', 'sparkle_match', 'tower_defense', 'heads_up', 'imposter', 'truth_or_dare',
   'crossword_mini', 'zip_game', 'mini_sudoku', 'word_ladder', 'word_scramble', 'memory_speed', 'guess_intro',
   'trivia_battle', 'reaction_duel', 'tug_of_war', 'talent_show', 'friends_arena',
@@ -16,7 +16,7 @@ const KNOWN_GAMES = [
 /** A plausible good-but-not-amazing score per game, in finishRound units. */
 const PLAUSIBLE: Record<string, number> = {
   paper_clash: 120, snake_arena: 60, game_2048: 2500, block_blast: 400, word_guess: 1, quiz_arena: 4000,
-  quiz_party: 3000, real_or_fake: 5, emoji_guess: 6, would_you_rather: 6, kpop_rush: 800, ninja_slice: 150,
+  quiz_party: 3000, real_or_fake: 5, emoji_guess: 6, would_you_rather: 6, rush_3d: 700, kpop_rush: 800, ninja_slice: 150,
   rocket_launch: 200, battle_arena: 300, pattern_memory: 6, sparkle_match: 300, tower_defense: 400, heads_up: 7, imposter: 2,
   crossword_mini: 700, zip_game: 200, mini_sudoku: 300, word_ladder: 80, word_scramble: 900, memory_speed: 260,
   guess_intro: 3, trivia_battle: 6, reaction_duel: 6, tug_of_war: 200, talent_show: 20, friends_arena: 60, truth_or_dare: 15,
@@ -129,7 +129,7 @@ describe('quests', () => {
       ...fresh, userName: 'Mia', xp: 5000, level: 6, rounds, datesPlayed: Array.from({ length: 8 }, (_, i) => `d${i}`),
       gameBadges: Array.from({ length: 20 }, (_, i) => `b${i}`), pet, myQuizzes: [{ id: '1', title: 't', emoji: '❓', questions: [], updatedAt: 0 }],
       equipped: { ...eq, avatar: '🦄' }, dailyDoneDate: '2026-10-01',
-      highScores: { word_guess: 1, game_2048: 1000, paper_clash: 100, snake_arena: 50, real_or_fake: 5, emoji_guess: 7, block_blast: 500, pattern_memory: 8, quiz_arena: 6000 },
+      highScores: { word_guess: 1, game_2048: 1000, paper_clash: 100, snake_arena: 50, real_or_fake: 5, emoji_guess: 7, block_blast: 500, stack_lab: 100, quiz_arena: 6000 },
     };
     for (const q of QUESTS) expect(q.check(all), q.id).toBe(true);
   });

@@ -30,17 +30,17 @@ test('games she opens show up in Jump back in, newest first', async ({ page }) =
   await openApp(page, '/?nosw');
   await enterName(page, 'Mia');
   await expect(section(page, 'Jump back in')).toHaveCount(0);
-  for (const title of [/^2048$/, /^Block Blast$/]) {
+  for (const title of [/^2048$/, /^Cube Crunch$/]) {
     await openTile(page, title);
     await page.getByRole('button', { name: '← Back' }).first().click();
     await expect(grid(page)).toBeVisible();
   }
   const titles = await section(page, 'Jump back in').locator('h3').allTextContents();
-  expect(titles).toEqual(['Block Blast', '2048']);
+  expect(titles).toEqual(['Cube Crunch', '2048']);
   // My Stuff screens are not games, so they stay out.
   await openTile(page, /^Locker$/);
   await page.getByRole('button', { name: '← Back' }).click();
-  await expect(section(page, 'Jump back in').locator('h3')).toHaveText(['Block Blast', '2048']);
+  await expect(section(page, 'Jump back in').locator('h3')).toHaveText(['Cube Crunch', '2048']);
 });
 
 test('best scores from an older save light up mastery stars and the star total', async ({ page }) => {

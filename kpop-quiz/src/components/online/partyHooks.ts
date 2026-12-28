@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { GameConfig, GameMsg, RoomApi } from '../../online/useRoom';
 
-// Hooks shared by Quip Clash, Emoji Charades, Spy Station and Heads Up Party.
+// Hooks shared by Quip Clash, Emoji Charades, Spy Station and Forehead Party.
 
 /** Board mode: `boardMode` for everyone, `isBoard` only on the host's big-screen device. */
 export function useBoard(room: RoomApi, config?: GameConfig) {

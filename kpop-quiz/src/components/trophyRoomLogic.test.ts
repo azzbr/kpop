@@ -15,7 +15,8 @@ describe('trophyRoomLogic', () => {
 
   it('formats plain scores with separators', () => {
     expect(formatBest('game_2048', 12345)).toBe((12345).toLocaleString());
-    expect(gameName('kpop_rush').name).toBe('Rush Runner');
+    expect(gameName('rush_3d').name).toBe('Rush Runner');
+    expect(gameName('kpop_rush').name).toBe('Rush Runner Classic');
   });
 
   it('groups every badge exactly once, with "All games" last', () => {

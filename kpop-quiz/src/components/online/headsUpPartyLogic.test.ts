@@ -3,7 +3,7 @@ import { createRng } from '../../games/engine/rng';
 import { deckCards, makeTeams, turnCount, guesserOrder, rankHeadsUp, teamTotals, teamOf } from './headsUpPartyLogic';
 import { HEADS_UP_CATEGORIES } from '../../data/headsUpCards';
 
-describe('Heads Up Party', () => {
+describe('Forehead Party', () => {
   it('builds decks without duplicates', () => {
     expect(deckCards('animals')).toEqual(HEADS_UP_CATEGORIES.find(c => c.id === 'animals')!.cards);
     const mix = deckCards('mix');

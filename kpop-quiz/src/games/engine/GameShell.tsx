@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useGameStore } from '../../store';
 import type { RoundResult } from '../../store';
 import ConfettiBurst from '../../components/ConfettiBurst';
-import { playClick, playNote, playWin, playWrong } from '../../utils/sounds';
+import { playClick, playCoin, playNote, playWin, playWrong } from '../../utils/sounds';
 import { BACK_EVENT } from '../../utils/backGuard';
 import { buzz } from '../../utils/haptics';
 import { MUSIC_EVENT } from '../../utils/appEvents';
@@ -63,9 +63,9 @@ export default function GameShell(props: GameShellProps) {
     rewarded.current = round;
     const res = useGameStore.getState().finishRound(gameId, score, xpScale);
     setResult(res);
-    if ((res.isBest && score > 0) || props.celebrateEnd) playWin(); else playWrong();
+    if (res.celebrate || props.celebrateEnd) playWin(); else if (res.isBest && score > 0) playCoin(); else playWrong();
     // Vibrate (Android) for happy moments only — never for a plain loss.
-    const great = (res.isBest && score > 0) || (res.starsAfter ?? 0) > (res.starsBefore ?? 0) || res.dailyDone || !!res.newBadges?.length;
+    const great = res.celebrate || (res.starsAfter ?? 0) > (res.starsBefore ?? 0) || res.dailyDone || !!res.newBadges?.length;
     if (great) buzz('great'); else if (props.celebrateEnd) buzz('good');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status, round, score, gameId, xpScale]);
@@ -135,7 +135,7 @@ export default function GameShell(props: GameShellProps) {
   return (
     <div className="arcade-bg game-surface fixed inset-0 z-40 flex flex-col text-white"
       style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}>
-      {result?.isBest && score > 0 && <ConfettiBurst count={80} durationMs={3000} />}
+      {result?.celebrate && <ConfettiBurst count={80} durationMs={3000} />}
 
       <header className="flex items-center gap-3 px-3 py-2 bg-black/30">
         <button data-back onClick={back} className="min-h-[48px] px-4 rounded-full bg-white/15 font-fredoka text-lg">← Back</button>
@@ -187,9 +187,9 @@ export default function GameShell(props: GameShellProps) {
 
                 {status === 'over' && (
                   <>
-                    <div className="text-6xl mb-1">{result?.isBest && score > 0 ? '🏆' : '💥'}</div>
-                    <h2 className="font-fredoka text-3xl mb-1">{result?.isBest && score > 0 ? 'New best!' : props.overTitle ?? 'Game over'}</h2>
-                    {result?.isBest && score > 0 && props.overTitle && <p className="font-nunito text-violet-200 mb-1">{props.overTitle}</p>}
+                    <div className="text-6xl mb-1">{result?.celebrate ? '🏆' : result?.isBest && score > 0 ? '👍' : '💥'}</div>
+                    <h2 className="font-fredoka text-3xl mb-1">{result?.celebrate ? 'New best!' : props.overTitle ?? 'Game over'}</h2>
+                    {result?.celebrate && props.overTitle && <p className="font-nunito text-violet-200 mb-1">{props.overTitle}</p>}
                     <div className="font-fredoka text-5xl text-yellow-300 my-2">{formatScore(score)}</div>
                     <p className="font-nunito text-violet-200 mb-3">Best: {formatScore(Math.max(best, score))}</p>
                     {props.overStats && (

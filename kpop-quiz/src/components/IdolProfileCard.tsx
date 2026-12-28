@@ -30,6 +30,7 @@ const SECTIONS: { id: Section; label: string }[] = [
 
 export default function IdolProfileCard() {
   const userName = useGameStore(s => s.userName);
+  const setGameState = useGameStore(s => s.setGameState);
   const xp = useGameStore(s => s.xp);
   const days = useGameStore(s => s.datesPlayed.length);
   const badges = useGameStore(s => s.gameBadges.length);
@@ -64,7 +65,7 @@ export default function IdolProfileCard() {
     `min-h-[52px] rounded-2xl px-3 font-fredoka text-lg transition-colors ${active ? 'bg-yellow-300 text-stone-900 ring-4 ring-yellow-100' : 'bg-white/15 active:bg-white/25'}`;
 
   return (
-    <ScreenFrame title="Player Card" icon="🎴" width="max-w-5xl">
+    <ScreenFrame title="Player Card" icon="🎴" width="max-w-5xl" onBack={() => setGameState('locker')}>
       {confetti && <ConfettiBurst count={90} durationMs={2500} />}
       <div className="grid md:grid-cols-2 gap-5 items-start">
         <div className="md:sticky md:top-4">

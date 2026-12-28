@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { gameName as trophyName } from '../trophyRoomLogic';
 import { useGameStore, getLevel, xpToNextLevel, LEVEL_NAMES, LEVEL_THRESHOLDS } from '../../store';
-import { GAME_BADGES } from '../../data/gameBadges';
+import { GAME_BADGES, visibleBadges } from '../../data/gameBadges';
 import { SECRETS } from '../../data/secrets';
 import { localDateKey } from '../../utils/dates';
 import { playClick } from '../../utils/sounds';
@@ -54,7 +54,7 @@ export default function MyStats() {
   const tiles: Tile[] = [
     { icon: '🎮', label: 'Rounds played', value: stats.totalRounds.toLocaleString(), tint: 'from-fuchsia-500/40 to-purple-600/40' },
     { icon: '🧭', label: 'Different games', value: String(stats.different), tint: 'from-sky-500/40 to-indigo-600/40' },
-    { icon: '🏅', label: 'Badges', value: `${stats.badges} / ${GAME_BADGES.length}`, tint: 'from-amber-400/40 to-orange-600/40' },
+    { icon: '🏅', label: 'Badges', value: `${stats.badges} / ${visibleBadges(gameBadges).length}`, tint: 'from-amber-400/40 to-orange-600/40' },
     { icon: '📅', label: 'Days played', value: String(datesPlayed.length), tint: 'from-emerald-500/40 to-teal-600/40' },
     { icon: '⏱️', label: 'Minutes this week', value: String(stats.minutes), tint: 'from-cyan-500/40 to-sky-600/40' },
     { icon: '🔍', label: 'Secrets found', value: `${stats.secrets} / ${SECRETS.length}`, tint: 'from-violet-500/40 to-fuchsia-600/40' },

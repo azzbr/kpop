@@ -1,4 +1,4 @@
-// Heads Up Party rules (pure). One guesser can't see the word; everyone else in the room acts
+// Forehead Party rules (pure). One guesser can't see the word; everyone else in the room acts
 // or explains it out loud. The guesser taps ✅ Got it or ⏭️ Pass. Solo: personal points (one per
 // word guessed on your turn). Teams: two teams take turns, team points.
 import { HEADS_UP_CATEGORIES } from '../../data/headsUpCards';

@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import fixture from './__fixtures__/save-v3.json';
 import fixture4 from './__fixtures__/save-v4.json';
 import fixture5 from './__fixtures__/save-v5.json';
+import fixture6 from './__fixtures__/save-v6.json';
 import { migrateSave, partializeSave, useGameStore, SAVE_VERSION, DEFAULT_EQUIPPED, DEFAULT_PARENT } from './store';
 
 // A real save captured from the v3 build (src/__fixtures__/save-v3.json).
@@ -42,7 +43,7 @@ describe('save migration v3 → v4', () => {
     expect(saved).not.toHaveProperty('gameState');
     for (const k of ['todCustom', 'pixelArt', 'agent', 'secretsFound', 'paperClash', 'clubs', 'teacher', 'goldStars']) expect(saved).toHaveProperty(k);
     expect(saved).not.toHaveProperty('teacherOn');
-    expect(SAVE_VERSION).toBe(6);
+    expect(SAVE_VERSION).toBe(7);
     expect(saved).toHaveProperty('favourites');
     expect(saved).toHaveProperty('recent');
     expect(saved).not.toHaveProperty('inGame');
@@ -147,5 +148,24 @@ describe('save migration v5 → v6', () => {
     expect(useGameStore.getState().favourites).toEqual(['game_2048']);
     for (const id of ['paper_clash', 'game_2048', 'quiz_arena', 'paper_clash'] as const) s.noteOpened(id);
     expect(useGameStore.getState().recent).toEqual(['paper_clash', 'quiz_arena', 'game_2048']);
+  });
+});
+
+// A real save captured from the v6 build (src/__fixtures__/save-v6.json), with favourites and
+// recent games that have since left the arcade or moved inside another tile.
+describe('save migration v6 → v7', () => {
+  it('keeps every v6 field except the retired games in favourites and recent', () => {
+    expect(fixture6.version).toBe(6);
+    const before = structuredClone(fixture6.state) as Record<string, unknown>;
+    expect(before.favourites).toContain('rocket_launch');
+    expect(before.recent).toContain('battle_arena');
+    const after = migrateSave(structuredClone(fixture6.state) as never, 6) as Record<string, unknown>;
+    for (const [k, v] of Object.entries(before)) {
+      if (k === 'favourites' || k === 'recent') continue;
+      expect(after[k], k).toEqual(v);
+    }
+    // Games that only moved inside Quiz Arena or Duels stay.
+    expect(after.favourites).toEqual(['paper_clash', 'real_or_fake', 'sparkle_match']);
+    expect(after.recent).toEqual(['tug_of_war', 'snake_arena']);
   });
 });

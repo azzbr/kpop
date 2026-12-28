@@ -1,4 +1,4 @@
-// Connect 4 rules (pure). The board is a flat array, row 0 at the top: 0 empty, 1 red, 2 yellow.
+// Four in a Row rules (pure). The board is a flat array, row 0 at the top: 0 empty, 1 red, 2 yellow.
 export const C4_ROWS = 6;
 export const C4_COLS = 7;
 

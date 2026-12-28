@@ -125,12 +125,12 @@ export const MOOD_FACE: Record<Mood, string> = { happy: '😄', okay: '🙂', sl
 
 /** Friendly names for speech bubbles. */
 export const GAME_LABELS: Record<string, string> = {
-  paper_clash: 'Paper Clash 🗺️', snake_arena: 'Snake Arena 🐍', game_2048: '2048 🔢', block_blast: 'Block Blast 🧱',
+  paper_clash: 'Paper Clash 🗺️', snake_arena: 'Snake Arena 🐍', game_2048: '2048 🔢', block_blast: 'Cube Crunch 🧱',
   word_guess: 'Word Guess 🟩', quiz_arena: 'Quiz Arena ❓', quiz_party: 'Quiz Party 🎉', real_or_fake: 'Real or Fake 🤔',
-  emoji_guess: 'Emoji Guess 🕵️', would_you_rather: 'Would You Rather 🤷', kpop_rush: 'Rush Runner 🏃',
-  ninja_slice: 'Ninja Slice 🥷', rocket_launch: 'Rocket Launch 🚀', battle_arena: 'Battle Arena ⚔️',
-  pattern_memory: 'Pattern Memory 🧠', sparkle_match: 'Gem Match 💎', tower_defense: 'Tower Defense 🏰',
-  heads_up: 'Heads Up 🙆', imposter: 'Imposter 🎭',
+  emoji_guess: 'Emoji Guess 🕵️', would_you_rather: 'Would You Rather 🤷', rush_3d: 'Rush Runner 🏃', kpop_rush: 'classic Rush Runner 🦖',
+  ninja_slice: 'Ninja Slice 🥷', stack_lab: 'Stack Lab 🏗️', robo_quest: 'Robo Quest 🤖', flight_compass: 'Flight Compass ✈️',
+  chess_puzzles: 'Chess puzzles ♟️', sparkle_match: 'Gem Match 💎', tower_defense: 'Tower Defense 🏰',
+  heads_up: 'Forehead Frenzy 🙆', imposter: 'Imposter 🎭',
 };
 
 /** What the pet says today, based on what she played (playLog) and how it feels. Always kind. */

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { ArenaFrame } from './ArenaParts';
 
-// Shared bits for Quip Clash, Emoji Charades, Spy Station and Heads Up Party: the big-screen
+// Shared bits for Quip Clash, Emoji Charades, Spy Station and Forehead Party: the big-screen
 // (board) frame, a timer bar, a paused note and the host's Next button. Hooks: partyHooks.ts.
 
 /** ArenaFrame on players' devices; a wide frame with huge text on the board. */

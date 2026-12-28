@@ -1,5 +1,7 @@
 // Per-game badges, checked inside store.finishRound after every round.
-// Add new badges here; never rename an id (it's saved in gameBadges).
+// Add new badges here; never rename an id (it's saved in gameBadges). Badges of games that left the
+// arcade stay in this list for the players who earned them (visibleBadges hides them for everyone else).
+import { isRetired } from './retiredGames';
 
 export interface BadgeCheck {
   gameId: string;
@@ -58,10 +60,10 @@ export const GAME_BADGES: GameBadge[] = [
   best('g2048_5k', 'game_2048', 'Number Ninja', '🧮', 5000, 'Score 5,000 in 2048'),
   best('g2048_20k', 'game_2048', 'Tile Tycoon', '💰', 20000, 'Score 20,000 in 2048'),
 
-  // 🧱 Block Blast — points
-  best('bb_200', 'block_blast', 'Block Builder', '🧱', 200, 'Score 200 in Block Blast'),
-  best('bb_1000', 'block_blast', 'Line Blaster', '💥', 1000, 'Score 1,000 in Block Blast'),
-  best('bb_3000', 'block_blast', 'Blast Master', '🏗️', 3000, 'Score 3,000 in Block Blast'),
+  // 🧱 Cube Crunch — points
+  best('bb_200', 'block_blast', 'Block Builder', '🧱', 200, 'Score 200 in Cube Crunch'),
+  best('bb_1000', 'block_blast', 'Line Blaster', '💥', 1000, 'Score 1,000 in Cube Crunch'),
+  best('bb_3000', 'block_blast', 'Blast Master', '🏗️', 3000, 'Score 3,000 in Cube Crunch'),
 
   // 🟩 Word Guess — score 1 = solved
   best('wg_solve', 'word_guess', 'First Word', '🟩', 1, 'Solve a Word Guess'),
@@ -96,10 +98,13 @@ export const GAME_BADGES: GameBadge[] = [
   { id: 'tod_dares_10', name: 'Daredevil', icon: '⚡', description: 'Do 10 dares in Truth or Dare', game: 'truth_or_dare', test: c => (c.highScores.truth_or_dare_dares ?? 0) >= 10 },
   { id: 'tod_super_brave', name: 'Super Brave', icon: '🤯', description: 'Finish a Super brave game of Truth or Dare', game: 'truth_or_dare', test: c => (c.highScores.truth_or_dare_super ?? 0) >= 1 },
 
-  // 🏃 Rush Runner
-  best('kr_300', 'kpop_rush', 'Quick Feet', '👟', 300, 'Score 300 in Rush Runner'),
-  best('kr_1500', 'kpop_rush', 'Speed Star', '🏃', 1500, 'Score 1,500 in Rush Runner'),
-  best('kr_4000', 'kpop_rush', 'Rush Legend', '⚡', 4000, 'Score 4,000 in Rush Runner'),
+  // 🏃 Rush Runner — the 3D city, then the classic side-on runner
+  plays('r3_first', 'rush_3d', 'City Sprinter', '🏙️', 1, 'Run through the 3D city in Rush Runner'),
+  best('r3_1000', 'rush_3d', 'Street Star', '🚦', 1000, 'Score 1,000 in Rush Runner'),
+  best('r3_2500', 'rush_3d', 'Night Runner', '🌙', 2500, 'Score 2,500 in Rush Runner'),
+  best('kr_300', 'kpop_rush', 'Quick Feet', '👟', 300, 'Score 300 in classic Rush Runner'),
+  best('kr_1500', 'kpop_rush', 'Speed Star', '🏃', 1500, 'Score 1,500 in classic Rush Runner'),
+  best('kr_4000', 'kpop_rush', 'Rush Legend', '⚡', 4000, 'Score 4,000 in classic Rush Runner'),
 
   // 🥷 Ninja Slice
   best('ns_100', 'ninja_slice', 'Fruit Chopper', '🍉', 100, 'Score 100 in Ninja Slice'),
@@ -126,9 +131,9 @@ export const GAME_BADGES: GameBadge[] = [
   best('td_300', 'tower_defense', 'Castle Guard', '🏰', 300, 'Survive 3 waves in Tower Defense'),
   best('td_1000', 'tower_defense', 'Fortress Hero', '🛡️', 1000, 'Survive 10 waves in Tower Defense'),
 
-  // 🙆 Heads Up — cards guessed
-  best('hu_5', 'heads_up', 'Good Guesser', '🙆', 5, 'Guess 5 cards in one round of Heads Up'),
-  best('hu_12', 'heads_up', 'Mind Reader', '🔮', 12, 'Guess 12 cards in one round of Heads Up'),
+  // 🙆 Forehead Frenzy — cards guessed
+  best('hu_5', 'heads_up', 'Good Guesser', '🙆', 5, 'Guess 5 cards in one round of Forehead Frenzy'),
+  best('hu_12', 'heads_up', 'Mind Reader', '🔮', 12, 'Guess 12 cards in one round of Forehead Frenzy'),
 
   // 🕵️ Imposter
   plays('im_first', 'imposter', 'Sneaky Start', '🎭', 1, 'Play a round of Imposter'),
@@ -223,3 +228,9 @@ export const GAME_BADGES: GameBadge[] = [
 
 /** Badge by id (for toasts and the Trophy Room). */
 export const gameBadgeById = (id: string): GameBadge | undefined => GAME_BADGES.find(b => b.id === id);
+
+/** The badges to show: every game in the arcade, plus earned ones from games that have left. */
+export function visibleBadges(earnedIds: string[]): GameBadge[] {
+  const earned = new Set(earnedIds);
+  return GAME_BADGES.filter(b => !isRetired(b.game) || earned.has(b.id));
+}

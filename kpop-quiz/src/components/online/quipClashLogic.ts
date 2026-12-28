@@ -2,7 +2,7 @@
 // the count is odd; with 3 players everyone answers two prompts). Both/all authors answer the
 // same prompt; everyone else votes for the funniest answer.
 //   +100 per vote (round 3 counts double)
-//   QUIPLASH! +200 bonus when one answer gets every vote (at least 2 votes, nobody timed out)
+//   CLEAN SWEEP! +200 bonus when one answer gets every vote (at least 2 votes, nobody timed out)
 import { isRude } from '../../online/rudeWords';
 import { QUIP_PROMPTS } from '../../online/quipPrompts';
 
@@ -15,7 +15,7 @@ export const RESULT_MS = 6500;
 export const SCORES_MS = 6000;
 export const MAX_QUIP = 40;
 export const VOTE_POINTS = 100;
-export const QUIPLASH_BONUS = 200;
+export const SWEEP_BONUS = 200;
 export const TIMEOUT_TEXT = '(ran out of time!)';
 export const HIDDEN_TEXT = '(a secret silly answer 🤐)';
 
@@ -99,13 +99,13 @@ export interface MatchupResult {
   /** Votes per author. */
   counts: Record<string, number>;
   points: Record<string, number>;
-  /** The author who got every vote, if it's a QUIPLASH. */
-  quiplash: string | null;
+  /** The author who got every vote, if it's a CLEAN SWEEP. */
+  sweep: string | null;
 }
 
 /**
  * Scores one matchup. `votes` maps voter → author voted for (authors' own votes are ignored).
- * `timedOut` lists authors who didn't answer (no QUIPLASH against a time-out).
+ * `timedOut` lists authors who didn't answer (no CLEAN SWEEP against a time-out).
  */
 export function scoreMatchup(authors: string[], votes: Record<string, string>, mult: number, timedOut: string[] = []): MatchupResult {
   const counts: Record<string, number> = Object.fromEntries(authors.map(a => [a, 0]));
@@ -117,12 +117,12 @@ export function scoreMatchup(authors: string[], votes: Record<string, string>, m
   }
   const points: Record<string, number> = {};
   for (const a of authors) points[a] = counts[a] * VOTE_POINTS * mult;
-  let quiplash: string | null = null;
+  let sweep: string | null = null;
   if (total >= 2 && timedOut.length === 0) {
     const winner = authors.find(a => counts[a] === total);
-    if (winner) { quiplash = winner; points[winner] += QUIPLASH_BONUS * mult; }
+    if (winner) { sweep = winner; points[winner] += SWEEP_BONUS * mult; }
   }
-  return { counts, points, quiplash };
+  return { counts, points, sweep };
 }
 
 /** Prompts for the whole game, all different. */

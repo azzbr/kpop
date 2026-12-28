@@ -48,6 +48,17 @@ describe('finishRound rewards', () => {
     expect(useGameStore.getState().userCurrency).toBe(6 + 2 * STAR_COINS + 1);
   });
 
+  it('celebrates a new best from the first star up, so a round that ends at once does not count as one', () => {
+    const id = ordinaryGame();
+    const oneStar = MASTERY[id]!.stars[0];
+    const tiny = useGameStore.getState().finishRound(id, 1, 1e9);
+    expect(tiny).toMatchObject({ isBest: true, celebrate: false, xp: 5 });
+    const good = useGameStore.getState().finishRound(id, oneStar, 1e9);
+    expect(good).toMatchObject({ isBest: true, celebrate: true, xp: 30 });
+    // Games without stars celebrate any new best.
+    expect(useGameStore.getState().finishRound('truth_or_dare', 3, 1e9).celebrate).toBe(true);
+  });
+
   it('games without mastery stars report 0 stars', () => {
     const r = useGameStore.getState().finishRound('truth_or_dare', 50, 1);
     expect([r.starsBefore, r.starsAfter]).toEqual([0, 0]);

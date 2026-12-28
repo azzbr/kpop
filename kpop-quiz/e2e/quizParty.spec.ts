@@ -11,7 +11,7 @@ import type { QuizQuestion } from '../src/data/quiz/types';
 const QUESTIONS = 5;
 
 // Every question the host could pick, by text, so players can answer correctly
-// (Gold Quest chests only open after a right answer).
+// (Gold Rush chests only open after a right answer).
 const BANK = new Map<string, QuizQuestion>();
 for (const src of quizSources()) for (const q of src.questions()) if (!BANK.has(q.text)) BANK.set(q.text, q);
 
@@ -133,9 +133,9 @@ test.describe('Quiz Party (local rooms)', () => {
     expect(await coinsAfterLeaving(room)).toBeGreaterThan(coinsBefore);
   });
 
-  test('Gold Quest: right answers open chests', async ({ context, page }) => {
+  test('Gold Rush: right answers open chests', async ({ context, page }) => {
     const room = await setUpRoom(context, page);
-    await startQuiz(room.host, /Gold Quest/);
+    await startQuiz(room.host, /Gold Rush/);
     let chestsOpened = 0;
     let targetsPicked = 0;
 

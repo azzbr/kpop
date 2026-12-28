@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useGameStore, getLevel, xpToNextLevel, LEVEL_NAMES } from '../store';
-import { GAME_BADGES } from '../data/gameBadges';
+import { visibleBadges } from '../data/gameBadges';
 import { getStreak, localDateKey } from '../utils/dates';
 import { playClick } from '../utils/sounds';
 import ScreenFrame from './ui/ScreenFrame';
@@ -61,8 +61,9 @@ function BadgesTab() {
   const earnedIds = useGameStore(s => s.gameBadges);
   const classic = useGameStore(s => s.badges);
   const classicEarned = useGameStore(s => s.earnedBadges);
-  const groups = useMemo(() => badgeGroups(GAME_BADGES, earnedIds), [earnedIds]);
-  const total = GAME_BADGES.length;
+  const badges = useMemo(() => visibleBadges(earnedIds), [earnedIds]);
+  const groups = useMemo(() => badgeGroups(badges, earnedIds), [badges, earnedIds]);
+  const total = badges.length;
   const have = groups.reduce((n, g) => n + g.earned, 0);
 
   return (

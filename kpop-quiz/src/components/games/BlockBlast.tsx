@@ -211,7 +211,7 @@ export default function BlockBlast() {
   return (
     <GameShell
       gameId="block_blast"
-      title="Block Blast"
+      title="Cube Crunch"
       icon="🧱"
       xpScale={12}
       status={status}

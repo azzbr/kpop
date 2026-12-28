@@ -9,10 +9,9 @@ const EPOCH_MONDAY = Date.UTC(2024, 0, 1) / DAY_MS;
 
 /** gameIds, interleaved arcade / puzzle / quiz so neighbouring weeks feel different. New games go at the end. */
 export const WEEKLY_ROTATION: string[] = [
-  'snake_arena', 'game_2048', 'quiz_arena', 'ninja_slice', 'block_blast', 'emoji_guess', 'picture_puzzle',
-  'paper_clash', 'word_scramble', 'real_or_fake', 'kpop_rush', 'sparkle_match', 'guess_intro', 'bridges',
-  'rocket_launch', 'mini_sudoku', 'tower_defense', 'pattern_memory', 'battle_arena', 'light_up', 'crossword_mini',
-  'memory_speed', 'zip_game', 'word_ladder', 'untangle', 'chess_puzzles', 'stack_lab', 'robo_quest', 'flight_compass',
+  'real_or_fake', 'rush_3d', 'sparkle_match', 'bridges', 'mini_sudoku', 'tower_defense', 'light_up', 'crossword_mini',
+  'zip_game', 'word_ladder', 'untangle', 'chess_puzzles', 'stack_lab', 'robo_quest', 'flight_compass', 'snake_arena',
+  'game_2048', 'quiz_arena', 'ninja_slice', 'block_blast', 'emoji_guess', 'picture_puzzle', 'paper_clash',
 ].filter(id => id in MASTERY);
 
 function dayNumber(dateKey: string): number {
@@ -36,11 +35,11 @@ export function weekStart(dateKey: string): string {
 }
 
 /**
- * The rotation counts from the week of 26 Oct 2026 (Snake Arena), so adding games to the list on
- * 3 Nov 2026 didn't change that week's game (2048). When adding more games mid-week, move this
- * start so the current week keeps its game (weeklyGame.test.ts pins it).
+ * The rotation counts from the week of 28 Dec 2026 (Real or Fake?), so taking games out that week
+ * didn't change its game. When the list changes mid-week, move this start so the current week keeps
+ * its game (weeklyGame.test.ts pins it).
  */
-const ROTATION_START = '2026-10-26';
+const ROTATION_START = '2026-12-28';
 
 /** The gameId of the week (open it through the tile whose score key it is). */
 export function gameOfTheWeek(dateKey: string): string {

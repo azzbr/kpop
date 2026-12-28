@@ -17,7 +17,8 @@ const SLOTS: Slot[] = [
 ];
 const PAD = ['from-rose-500 to-red-600', 'from-sky-500 to-indigo-600'];
 
-export default function TugOfWar() {
+/** `onBack`: opened from a menu (Back goes there); without it, Back goes to the game grid. */
+export default function TugOfWar({ onBack }: { onBack?: () => void }) {
   const [status, setStatus] = useState<ShellStatus>('ready');
   const [game, setGame] = useState(0);
   const [phase, setPhase] = useState<Phase>('setup');
@@ -106,6 +107,7 @@ export default function TugOfWar() {
   return (
     <GameShell
       celebrateEnd
+      onBack={onBack}
       gameId="tug_of_war"
       title="Tug-of-War"
       icon="🪢"

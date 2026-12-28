@@ -4,7 +4,8 @@ import { localDateKey, getStreak } from './utils/dates';
 import { challengeFor, DAILY_REWARD } from './utils/dailyChallenge';
 import type { QuizQuestion } from './data/quiz/types';
 import { GAME_BADGES } from './data/gameBadges';
-import { starsFor } from './data/mastery';
+import { MASTERY, starsFor } from './data/mastery';
+import { isRetired } from './data/retiredGames';
 import { gameOfTheWeek } from './utils/weeklyGame';
 import { pushRecent, toggleIn } from './components/home/homeLogic';
 import { ADVENT_KEY, adventOpen, checkAdventChallenges } from './events/advent';
@@ -12,13 +13,13 @@ import { ADVENT_KEY, adventOpen, checkAdventChallenges } from './events/advent';
 export type GameState =
   | 'welcome' | 'game_mode'
   | 'team_maker' | 'secret_menu' | 'doodle_pad' | 'sticker_board' | 'pixel_studio' | 'theme_lab' | 'my_stats' | 'agent_hq' | 'kpop_rush'
-  | 'word_scramble' | 'idol_personality_quiz' | 'beat_maker'
-  | 'huntrx_splash' | 'truth_or_dare' | 'trivia_battle' | 'talent_show' | 'zip_game' | 'mini_sudoku'
+  | 'beat_maker'
+  | 'huntrx_splash' | 'truth_or_dare' | 'trivia_battle' | 'zip_game' | 'mini_sudoku'
   | 'picture_puzzle' | 'bridges' | 'light_up' | 'untangle' | 'chess_academy' | 'stack_lab' | 'robo_quest' | 'flight_compass' | 'advent_calendar' | 'snow_catch'
-  | 'crossword_mini' | 'word_ladder' | 'memory_speed' | 'reaction_duel'
-  | 'achievement_showcase' | 'pattern_memory' | 'ninja_slice' | 'battle_arena' | 'rocket_launch'
-  | 'style_studio' | 'sparkle_match' | 'idol_diary' | 'jarvis_hq' | 'guess_intro' | 'idol_profile'
-  | 'freeze_dance' | 'chaotic_backstage' | 'paper_clash' | 'tug_of_war' | 'online_hub'
+  | 'crossword_mini' | 'word_ladder' | 'reaction_duel'
+  | 'achievement_showcase' | 'ninja_slice'
+  | 'sparkle_match' | 'idol_diary' | 'jarvis_hq' | 'idol_profile'
+  | 'freeze_dance' | 'chaotic_backstage' | 'paper_clash' | 'duels' | 'tug_of_war' | 'online_hub'
   | 'snake_arena' | 'game_2048' | 'block_blast' | 'word_guess' | 'quiz_arena' | 'would_you_rather'
   | 'real_or_fake' | 'emoji_guess' | 'quiz_maker' | 'locker'
   | 'tower_defense' | 'pet_pal' | 'quest_map' | 'parent_corner' | 'heads_up';
@@ -70,7 +71,10 @@ export interface Badge {
 }
 
 export interface RoundResult {
-  isBest: boolean; best: number; xp: number; coins: number; dailyDone?: boolean; newBadges?: string[];
+  isBest: boolean;
+  /** A new best worth a trophy and confetti: at least one star (or a game without stars). */
+  celebrate: boolean;
+  best: number; xp: number; coins: number; dailyDone?: boolean; newBadges?: string[];
   /** 2× XP and coins: this is the game of the week (utils/weeklyGame.ts). */
   weekly?: boolean;
   /** Mastery stars (data/mastery.ts) before and after this round; each new star pays STAR_COINS. */
@@ -310,7 +314,7 @@ interface GameStore {
 
 const SAVE_KEY = 'funquest-save';
 
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 
 /** What gets saved: progress only — never the current screen, an in-progress game or secretReturn. */
 export function partializeSave(s: GameStore) {
@@ -380,6 +384,12 @@ export function migrateSave(persisted: unknown, version: number): Partial<GameSt
     s.favourites = s.favourites ?? [];
     s.recent = s.recent ?? [];
     s.parent = { ...DEFAULT_PARENT, ...(s.parent ?? {}) };
+  }
+  // v6 → v7: games that left the arcade no longer take up places in favourites and Jump back in.
+  // (Their scores, badges and stars stay: data/retiredGames.ts.)
+  if (version < 7) {
+    s.favourites = (s.favourites ?? []).filter(id => !isRetired(id));
+    s.recent = (s.recent ?? []).filter(id => !isRetired(id));
   }
   s.equipped = { ...DEFAULT_EQUIPPED, ...(s.equipped ?? {}) };
   return s;
@@ -558,7 +568,10 @@ export const useGameStore = create<GameStore>()(
         const base = Math.min(50, Math.max(5, Math.round(score / Math.max(xpScale, 0.0001))));
         // Game of the week doubles the round's XP (and so its coins); the daily bonus is added on top.
         const weekly = gameOfTheWeek(today) === gameId;
-        const xp = (base + (isBest && score > 0 ? 25 : 0)) * (weekly ? 2 : 1);
+        // A new best is a celebration from the first star up, so a round that ends after three
+        // seconds isn't one. Games without stars celebrate any new best above 0.
+        const celebrate = isBest && score > 0 && (!(gameId in MASTERY) || starsAfter > 0);
+        const xp = (base + (celebrate ? 25 : 0)) * (weekly ? 2 : 1);
         let coins = Math.floor(xp / 5) + Math.max(0, starsAfter - starsBefore) * STAR_COINS;
         let bonusXp = 0;
         // Daily challenge: first time today this game hits its target.
@@ -594,7 +607,7 @@ export const useGameStore = create<GameStore>()(
           playLog: log,
           gameBadges: newBadges.length ? [...get().gameBadges, ...newBadges] : get().gameBadges,
         });
-        return { isBest, best, xp: xp + bonusXp, coins: coins + newBadges.length * 10, dailyDone, newBadges, weekly, starsBefore, starsAfter, ...(adventBonus ? { adventBonus } : {}) };
+        return { isBest, celebrate, best, xp: xp + bonusXp, coins: coins + newBadges.length * 10, dailyDone, newBadges, weekly, starsBefore, starsAfter, ...(adventBonus ? { adventBonus } : {}) };
       },
 
       recordPlay: () => {

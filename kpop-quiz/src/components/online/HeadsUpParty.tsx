@@ -17,7 +17,7 @@ import {
   deckCards, deckName, deckHint, makeTeams, turnCount, guesserOrder, rankHeadsUp, teamOf, teamTotals,
 } from './headsUpPartyLogic';
 
-// Heads Up Party: one guesser sees only "GUESS!"; everyone else in the room sees the word and
+// Forehead Party: one guesser sees only "GUESS!"; everyone else in the room sees the word and
 // acts or explains it out loud. The current word is never in the view: the host sends it in
 // `hp_word` with `hide: <guesser>` (and answers a device's `{ kind: 'word' }` ask the same way),
 // and the guesser's device never shows it.
@@ -173,7 +173,7 @@ export default function HeadsUpParty({ room, config }: { room: RoomApi; config?:
     if (view?.phase === 'final' && view.ranked) { playCorrect(); if (!isBoard) finish(view.ranked); }
   }, [view?.phase, view?.ranked, finish, isBoard]);
 
-  if (!view) return <PartyFrame board={isBoard} title="Heads Up Party" icon="🙆"><Waiting /></PartyFrame>;
+  if (!view) return <PartyFrame board={isBoard} title="Forehead Party" icon="🙆"><Waiting /></PartyFrame>;
 
   const g = who(room.players, view.guesser);
   const team = teamOf(view.teams, view.guesser);
@@ -181,7 +181,7 @@ export default function HeadsUpParty({ room, config }: { room: RoomApi; config?:
   const send = (kind: 'got' | 'pass' | 'start') => { playClick(); input({ kind, turn: view.turn, wi: view.wi }); };
 
   return (
-    <PartyFrame board={isBoard} title="Heads Up Party" icon="🙆" subtitle={`${deckName(config?.deck)} · ${deckHint(config?.deck)}`}
+    <PartyFrame board={isBoard} title="Forehead Party" icon="🙆" subtitle={`${deckName(config?.deck)} · ${deckHint(config?.deck)}`}
       tint="from-fuchsia-950 via-purple-900 to-indigo-950"
       right={<div className="shrink-0 rounded-2xl bg-black/30 px-4 py-2 font-fredoka text-lg text-right">
         <div>Turn {Math.min(view.turn + 1, view.of)}/{view.of}</div>

@@ -18,7 +18,8 @@ const seenPuzzles = new Set<number>();
 
 interface Feedback { ok: boolean; timeUp: boolean; picked?: string; stars: number }
 
-export default function EmojiGuess() {
+/** `onBack`: opened from a menu (Back goes there); without it, Back goes to the game grid. */
+export default function EmojiGuess({ onBack }: { onBack?: () => void }) {
   const [mode, setMode] = useState<Mode>('choice');
   const [playMode, setPlayMode] = useState<Mode>('choice');
   const [status, setStatus] = useState<ShellStatus>('ready');
@@ -120,9 +121,10 @@ export default function EmojiGuess() {
 
   return (
     <GameShell
+      onBack={onBack}
       gameId="emoji_guess"
       title="Emoji Guess"
-      icon="🧩"
+      icon="🕵️"
       xpScale={0.25}
       status={status}
       score={correct}

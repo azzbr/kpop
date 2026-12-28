@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { createRng } from '../../games/engine/rng';
 import {
   makeGroups, makeMatchups, tasksOf, answersEach, scoreMatchup, shownQuip, checkQuip, tidyQuip, pairKey,
-  roundMult, pickQuipPrompts, TIMEOUT_TEXT, HIDDEN_TEXT, VOTE_POINTS, QUIPLASH_BONUS, MAX_QUIP,
+  roundMult, pickQuipPrompts, TIMEOUT_TEXT, HIDDEN_TEXT, VOTE_POINTS, SWEEP_BONUS, MAX_QUIP,
 } from './quipClashLogic';
 
 const ids = (n: number) => Array.from({ length: n }, (_, i) => `p${i}`);
@@ -42,21 +42,21 @@ describe('Quip Clash scoring', () => {
     const r = scoreMatchup(['a', 'b'], { c: 'a', d: 'b', e: 'a', a: 'a' }, 1);
     expect(r.counts).toEqual({ a: 2, b: 1 });
     expect(r.points).toEqual({ a: 2 * VOTE_POINTS, b: VOTE_POINTS });
-    expect(r.quiplash).toBeNull();
+    expect(r.sweep).toBeNull();
   });
-  it('awards a QUIPLASH when one answer gets every vote', () => {
+  it('awards a CLEAN SWEEP when one answer gets every vote', () => {
     const r = scoreMatchup(['a', 'b'], { c: 'a', d: 'a' }, 2);
-    expect(r.quiplash).toBe('a');
-    expect(r.points.a).toBe(2 * (2 * VOTE_POINTS + QUIPLASH_BONUS));
+    expect(r.sweep).toBe('a');
+    expect(r.points.a).toBe(2 * (2 * VOTE_POINTS + SWEEP_BONUS));
     expect(r.points.b).toBe(0);
   });
-  it('no QUIPLASH with a single vote or against a time-out', () => {
-    expect(scoreMatchup(['a', 'b'], { c: 'a' }, 1).quiplash).toBeNull();
-    expect(scoreMatchup(['a', 'b'], { c: 'a', d: 'a' }, 1, ['b']).quiplash).toBeNull();
+  it('no CLEAN SWEEP with a single vote or against a time-out', () => {
+    expect(scoreMatchup(['a', 'b'], { c: 'a' }, 1).sweep).toBeNull();
+    expect(scoreMatchup(['a', 'b'], { c: 'a', d: 'a' }, 1, ['b']).sweep).toBeNull();
   });
   it('works for trios', () => {
     const r = scoreMatchup(['a', 'b', 'c'], { d: 'c', e: 'c' }, 1);
-    expect(r.quiplash).toBe('c');
+    expect(r.sweep).toBe('c');
     expect(r.counts).toEqual({ a: 0, b: 0, c: 2 });
   });
   it('makes the last round double', () => {

@@ -27,7 +27,8 @@ const SIDE = [
 const LETTERS = ['A', 'B', 'C', 'D'];
 const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
 
-export default function TriviaBattle() {
+/** `onBack`: opened from a menu (Back goes there); without it, Back goes to the game grid. */
+export default function TriviaBattle({ onBack }: { onBack?: () => void }) {
   const myQuizzes = useGameStore(s => s.myQuizzes);
   const sources = useMemo(() => battleSources(quizSources(myQuizzes)), [myQuizzes]);
   const later = useSafeTimeout();
@@ -176,6 +177,7 @@ export default function TriviaBattle() {
   return (
     <GameShell
       celebrateEnd
+      onBack={onBack}
       gameId="trivia_battle"
       title="Buzzer Battle"
       icon="🛎️"

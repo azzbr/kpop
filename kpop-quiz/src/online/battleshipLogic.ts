@@ -1,4 +1,4 @@
-// Battleship rules (pure). A 7×7 grid, cells numbered row * N + col.
+// Sea Battle rules (pure). A 7×7 grid, cells numbered row * N + col.
 export const BS_N = 7;
 export const BS_SHIPS = [4, 3, 2, 2];
 

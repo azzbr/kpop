@@ -18,7 +18,7 @@ import { playClick, playCorrect, playWrong, playWin, playTick, playCoin, startQu
 
 const MODES: { id: QuizMode; name: string; emoji: string; blurb: string }[] = [
   { id: 'classic', name: 'Classic', emoji: '🏆', blurb: 'Fast answers score more. Keep a streak going!' },
-  { id: 'gold', name: 'Gold Quest', emoji: '🪙', blurb: 'Right answers open treasure chests — gold, double… or steal!' },
+  { id: 'gold', name: 'Gold Rush', emoji: '🪙', blurb: 'Right answers open treasure chests — gold, double… or steal!' },
   { id: 'racing', name: 'Racing', emoji: '🏎️', blurb: 'Every right answer moves your car. First to the flag wins!' },
   { id: 'cash', name: 'Cash Climb', emoji: '💵', blurb: 'Earn money and buy upgrades between questions.' },
 ];

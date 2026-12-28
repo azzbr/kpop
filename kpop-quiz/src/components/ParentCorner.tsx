@@ -7,22 +7,9 @@ import ClubSetup from './grownups/ClubSetup';
 import TeacherSetup from './grownups/TeacherSetup';
 import AppSetup from './grownups/AppSetup';
 import { useInstallState } from '../utils/appInstall';
+import { gameName } from './trophyRoomLogic';
 
-// Friendly names for the play log (fall back to the id).
-const NAMES: Record<string, string> = {
-  paper_clash: '🗺️ Paper Clash', snake_arena: '🐍 Snake Arena', kpop_rush: '🏃 Rush Runner', ninja_slice: '🥷 Ninja Slice',
-  rocket_launch: '🚀 Rocket Launch', battle_arena: '⚔️ Battle Arena', game_2048: '🧮 2048', block_blast: '🧱 Block Blast',
-  word_guess: '🟩 Word Guess', quiz_arena: '❓ Quiz Arena', quiz_party: '🎉 Quiz Party', real_or_fake: '🤔 Real or Fake',
-  emoji_guess: '🕵️ Emoji Guess', would_you_rather: '🤷 Would You Rather', pattern_memory: '🧠 Pattern Memory',
-  sparkle_match: '💎 Gem Match', tower_defense: '🏰 Tower Defense', heads_up: '🙆 Heads Up', imposter: '🤫 Imposter', truth_or_dare: '🎭 Truth or Dare',
-  battle_arena_losses: '⚔️ Battle Arena',
-  picture_puzzle: '🖼️ Picture Puzzles', bridges: '🌉 Bridges', light_up: '💡 Light Up', untangle: '🕸️ Untangle',
-  chess_puzzles: '♟️ Chess puzzles', chess_bot: '🤖 Chess vs bots', chess_learn: '🎓 Chess lessons', chess_duo: '👫 Chess for two',
-  stack_lab: '🏗️ Stack Lab',
-  snow_catch: '❄️ Snow Catch',
-  robo_quest: '🤖 Robo Quest',
-  flight_compass: '✈️ Flight Compass',
-};
+const nameOf = (id: string) => { const g = gameName(id.replace(/_losses$/, '')); return `${g.icon} ${g.name}`; };
 const BREAKS = [0, 20, 30, 45, 60];
 
 // The one link to another website (CLAUDE.md content rule 1): Chrome's T-Rex runner, as published
@@ -73,7 +60,7 @@ export default function ParentCorner() {
     });
     const games: Record<string, number> = {};
     for (const d of days) for (const [g, n] of Object.entries(playLog[d.key]?.games ?? {})) {
-      const name = NAMES[g] ?? g;
+      const name = nameOf(g);
       games[name] = (games[name] ?? 0) + n;
     }
     const top = Object.entries(games).sort((a, b) => b[1] - a[1]).slice(0, 5);
@@ -178,6 +165,7 @@ export default function ParentCorner() {
                 <li>Chess puzzles: the <b>Lichess</b> puzzle database (public domain, CC0).</li>
                 <li>Stack Lab physics: <b>matter-js</b> by Liam Brummitt (MIT licence).</li>
                 <li>Robo Quest code blocks: <b>Blockly</b> by Google and the Raspberry Pi Foundation (Apache licence 2.0).</li>
+                <li>Rush Runner's 3D city: drawn with <b>three.js</b> (MIT licence), with runners, cars and buildings by <b>Kay Lousberg</b> (kaylousberg.com, public domain, CC0).</li>
                 <li>Flight Compass: made by our family. Its globe uses <b>d3-geo</b>, <b>d3-array</b> and <b>topojson-client</b> by Mike Bostock (ISC licence), with map and city data from <b>Natural Earth</b> (public domain).</li>
                 <li>Fonts: <b>Fredoka One</b>, <b>Nunito</b> and <b>Oswald</b> (SIL Open Font Licence).</li>
               </ul>

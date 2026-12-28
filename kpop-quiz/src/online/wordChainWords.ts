@@ -1,6 +1,6 @@
 // Word Chain dictionary: every word list the site already has, combined — the Word Guess lists
 // (ALLOWED_5 + ANSWERS_5), Word Ladder's 3–4 letter words, single-word Doodle Dash words and
-// single-word Heads Up cards. Words not in here aren't wrong: the other players vote on them.
+// single-word Forehead Frenzy cards. Words not in here aren't wrong: the other players vote on them.
 // Rude words (the big 5-letter list has some) are removed. Only the lazy Word Chain chunk imports this.
 import { ALLOWED_5 } from '../data/words5Allowed';
 import { ANSWERS_5, BLOCKLIST } from '../data/words5Answers';

@@ -1,6 +1,8 @@
 // "Player Card" (screen id idol_profile): a trading card built from tap choices only.
 // Saved in localStorage 'funquest-player-card' and shown on the card screen and in My Stats.
 
+import { isRetired } from './retiredGames';
+
 export interface CardOption { id: string; label: string; emoji: string }
 export interface CardColor { id: string; name: string; grad: string }
 
@@ -53,20 +55,19 @@ export const CARD_GAMES: CardOption[] = [
   { id: 'snake_arena', label: 'Snake Arena', emoji: '🐍' },
   { id: 'kpop_rush', label: 'Rush Runner', emoji: '🏃' },
   { id: 'ninja_slice', label: 'Ninja Slice', emoji: '🥷' },
-  { id: 'rocket_launch', label: 'Rocket Launch', emoji: '🚀' },
+  { id: 'stack_lab', label: 'Stack Lab', emoji: '🏗️' },
   { id: 'tower_defense', label: 'Tower Defense', emoji: '🏰' },
   { id: 'word_guess', label: 'Word Guess', emoji: '🟩' },
   { id: 'game_2048', label: '2048', emoji: '🧮' },
-  { id: 'block_blast', label: 'Block Blast', emoji: '🧱' },
+  { id: 'block_blast', label: 'Cube Crunch', emoji: '🧱' },
   { id: 'mini_sudoku', label: 'Mini Sudoku', emoji: '🔢' },
   { id: 'sparkle_match', label: 'Gem Match', emoji: '💎' },
   { id: 'quiz_arena', label: 'Quiz Arena', emoji: '❓' },
   { id: 'online_hub', label: 'Friends Arena', emoji: '🌐' },
   { id: 'truth_or_dare', label: 'Truth or Dare', emoji: '🎯' },
-  { id: 'heads_up', label: 'Heads Up', emoji: '🙆' },
+  { id: 'heads_up', label: 'Forehead Frenzy', emoji: '🙆' },
   { id: 'beat_maker', label: 'Beat Maker', emoji: '🎛️' },
   { id: 'pet_pal', label: 'Pet Pal', emoji: '🐾' },
-  { id: 'style_studio', label: 'Style Studio', emoji: '👗' },
 ];
 
 export const CARD_MOTTOS: string[] = [
@@ -117,7 +118,9 @@ export function defaultCard(created: string): PlayerCard {
 /** Accepts only a card whose every field is a known option (anything else → null). */
 export function parseCard(raw: unknown): PlayerCard | null {
   if (!raw || typeof raw !== 'object') return null;
-  const c = raw as Record<string, unknown>;
+  const c = { ...(raw as Record<string, unknown>) };
+  // A favourite that has left the arcade: keep the rest of her card.
+  if (typeof c.game === 'string' && isRetired(c.game)) c.game = CARD_GAMES[0].id;
   const ok =
     typeof c.avatar === 'string' && CARD_AVATARS.includes(c.avatar) &&
     CARD_COLORS.some(o => o.id === c.color) &&

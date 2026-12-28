@@ -48,7 +48,7 @@ interface View {
   round: number; phase: State['phase']; ms: number; ids: string[];
   done: string[]; writers: number; total: number;
   vote?: { mi: number; n: number; of: number; prompt: string; options: string[]; voted: number; need: number };
-  result?: { mi: number; n: number; of: number; prompt: string; options: ResultOption[]; quiplash: string | null; mult: number };
+  result?: { mi: number; n: number; of: number; prompt: string; options: ResultOption[]; sweep: string | null; mult: number };
   gain?: Record<string, number>;
   scores: Record<string, number>;
   ranked?: (string | string[])[];
@@ -189,7 +189,7 @@ export default function QuipClash({ room, config }: { room: RoomApi; config?: Ga
       if (s.phase === 'result' && s.result) {
         const r = s.result;
         v.result = {
-          mi: s.mi, n: order.indexOf(s.mi) + 1, of: order.length, prompt, quiplash: r.quiplash, mult: roundMult(s.round),
+          mi: s.mi, n: order.indexOf(s.mi) + 1, of: order.length, prompt, sweep: r.sweep, mult: roundMult(s.round),
           options: s.slots.map(a => ({
             author: a, text: shownQuip(s.answers[answerKey(s.mi, a)]), votes: r.counts[a] ?? 0, gain: r.points[a] ?? 0,
             voters: Object.keys(s.votes).filter(id => s.votes[id] === a),
@@ -221,7 +221,7 @@ export default function QuipClash({ room, config }: { room: RoomApi; config?: Ga
 
   const seconds = useCountdown(view && view.phase !== 'final' ? view.ms : undefined, `${view?.round}-${view?.phase}-${view?.vote?.mi ?? view?.result?.mi}`);
   useEffect(() => { if (view?.phase === 'vote' || view?.phase === 'scores') playPop(); }, [view?.phase, view?.vote?.mi]);
-  useEffect(() => { if (view?.result?.quiplash) playWin(); }, [view?.result?.quiplash, view?.result?.mi]);
+  useEffect(() => { if (view?.result?.sweep) playWin(); }, [view?.result?.sweep, view?.result?.mi]);
   useEffect(() => {
     if (view?.phase === 'final' && view.ranked) { playCorrect(); if (!isBoard) finish(view.ranked); }
   }, [view?.phase, view?.ranked, finish, isBoard]);
@@ -388,11 +388,11 @@ function ResultPhase({ room, view, big, onNext }: { room: RoomApi; view: View; b
   return (
     <div className="mb-4" aria-label="Result">
       <PromptCard text={r.prompt} big={big} label={`Matchup ${r.n} of ${r.of}`} />
-      {r.quiplash && (
+      {r.sweep && (
         <motion.div initial={{ scale: 0.2, rotate: -10 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 220 }}
           className={`text-center font-fredoka text-amber-300 drop-shadow-[0_0_20px_rgba(252,211,77,0.8)] mb-3 ${big ? 'text-7xl' : 'text-5xl'}`}>
-          💥 QUIPLASH! 💥
-          <div className={`font-nunito text-white ${big ? 'text-3xl' : 'text-lg'}`}>{who(room.players, r.quiplash).name} got every vote!</div>
+          💥 CLEAN SWEEP! 💥
+          <div className={`font-nunito text-white ${big ? 'text-3xl' : 'text-lg'}`}>{who(room.players, r.sweep).name} got every vote!</div>
         </motion.div>
       )}
       <div className={`grid gap-4 ${r.options.length === 3 ? 'grid-cols-1 md:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2'}`}>

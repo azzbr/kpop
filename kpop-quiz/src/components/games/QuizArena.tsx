@@ -8,6 +8,10 @@ import { quizSources, pickFrom } from '../../online/quiz/sources';
 import { prepare, publicQuestion, toOriginal, isCorrect, classicPoints, correctText } from '../../online/quiz/quizLogic';
 import type { PreparedQuestion } from '../../online/quiz/quizLogic';
 import AnswerPad from '../quiz/AnswerPad';
+import GameMenu from '../ui/GameMenu';
+import type { MenuRoom } from '../ui/GameMenu';
+import RealOrFake from './RealOrFake';
+import EmojiGuess from './EmojiGuess';
 import type { PadAnswer } from '../quiz/AnswerPad';
 import { playCorrect, playWrong, startQuizMusic } from '../../utils/sounds';
 import { useSafeTimeout } from '../../utils/useSafeTimeout';
@@ -19,12 +23,32 @@ const MODES: Record<ArenaMode, { label: string; emoji: string; secs: number; cou
   lightning: { label: 'Lightning', emoji: '⚡', secs: 8, count: 12, blurb: '12 questions, 8 s each — think fast!' },
 };
 
+type Room = ArenaMode | 'real' | 'emoji';
+const ROOMS: MenuRoom<Room>[] = [
+  { id: 'classic', icon: '🏆', title: 'Classic', text: '10 questions, 20 seconds each. Pick any topic.', colour: 'from-violet-500/40 to-purple-700/40', scoreKey: 'quiz_arena' },
+  { id: 'lightning', icon: '⚡', title: 'Lightning', text: '12 questions, 8 seconds each. Think fast!', colour: 'from-amber-500/40 to-orange-600/40' },
+  { id: 'real', icon: '🤔', title: 'Real or Fake?', text: "Weird facts: swipe right if it's real, left if it's fake.", colour: 'from-teal-500/40 to-cyan-600/40', scoreKey: 'real_or_fake', best: n => `streak of ${n}` },
+  { id: 'emoji', icon: '🕵️', title: 'Emoji Guess', text: '🦁👑 = ? Crack the emoji clues.', colour: 'from-pink-500/40 to-rose-600/40', scoreKey: 'emoji_guess', best: n => `${n} / 10` },
+];
+
+/** ❓ Quiz Arena (screen quiz_arena): four quiz games behind one tile. */
 export default function QuizArena() {
+  // Quiz Maker's "Play" comes with a quiz already picked, so it goes straight to the questions.
+  const [source] = useState(takeArenaSource);
+  const [room, setRoom] = useState<Room | null>(source ? 'classic' : null);
+  const back = () => setRoom(null);
+  if (room === 'real') return <RealOrFake onBack={back} />;
+  if (room === 'emoji') return <EmojiGuess onBack={back} />;
+  if (room) return <QuizRounds first={source} startMode={room} onBack={back} />;
+  return <GameMenu title="Quiz Arena" icon="❓" intro="How much do you know? Pick a way to play." rooms={ROOMS} onPick={setRoom} />;
+}
+
+function QuizRounds({ first, startMode, onBack }: { first: string | null; startMode: ArenaMode; onBack: () => void }) {
   const myQuizzes = useGameStore(s => s.myQuizzes);
   const setIsPlaying = useGameStore(s => s.setIsPlaying);
   const sources = useMemo(() => quizSources(myQuizzes), [myQuizzes]);
-  const [sourceId, setSourceId] = useState(() => takeArenaSource() ?? sources[0].id);
-  const [mode, setMode] = useState<ArenaMode>('classic');
+  const [sourceId, setSourceId] = useState(first ?? sources[0].id);
+  const [mode, setMode] = useState<ArenaMode>(startMode);
   const [status, setStatus] = useState<ShellStatus>('ready');
   const [round, setRound] = useState(0);
   const [qs, setQs] = useState<PreparedQuestion[]>([]);
@@ -116,6 +140,7 @@ export default function QuizArena() {
 
   return (
     <GameShell
+      onBack={onBack}
       gameId="quiz_arena"
       title="Quiz Arena"
       icon="❓"

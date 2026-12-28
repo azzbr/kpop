@@ -239,7 +239,7 @@ export default function HeadsUp() {
 
   return (
     <GameShell
-      gameId="heads_up" title="Heads Up" icon="🙆" xpScale={0.3}
+      gameId="heads_up" title="Forehead Frenzy" icon="🙆" xpScale={0.3}
       status={status} score={score} round={round}
       formatScore={s => `${s} ✅`}
       overTitle={score > 0 ? `${score} card${score === 1 ? '' : 's'} guessed!` : 'Good try!'}

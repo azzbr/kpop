@@ -63,8 +63,9 @@ export const QUESTS: Quest[] = [
   { id: 'q_5badges', title: 'Collect 5 game badges', icon: '🎖️', reward: 30, check: s => s.gameBadges.length >= 5, screen: 'achievement_showcase' },
   { id: 'q_emoji', title: 'Get 7 right in Emoji Guess', icon: '🕵️', reward: 25, check: s => best(s, 'emoji_guess') >= 7, screen: 'emoji_guess' },
   { id: 'q_level3', title: 'Reach level 3 (Pro)', icon: '🚀', reward: 30, check: s => s.level >= 2, screen: 'game_mode' },
-  { id: 'q_block', title: 'Score 500 in Block Blast', icon: '🧱', reward: 25, check: s => best(s, 'block_blast') >= 500, screen: 'block_blast' },
-  { id: 'q_pattern', title: 'Reach round 8 in Pattern Memory', icon: '🧠', reward: 25, check: s => best(s, 'pattern_memory') >= 8, screen: 'pattern_memory' },
+  { id: 'q_block', title: 'Score 500 in Cube Crunch', icon: '🧱', reward: 25, check: s => best(s, 'block_blast') >= 500, screen: 'block_blast' },
+  // Was "Reach round 8 in Pattern Memory" until that game left: done then still counts.
+  { id: 'q_pattern', title: 'Build a 100 cm tower in Stack Lab', icon: '🏗️', reward: 25, check: s => best(s, 'stack_lab') >= 100 || best(s, 'pattern_memory') >= 8, screen: 'stack_lab' },
   { id: 'q_25rounds', title: 'Finish 25 rounds in total', icon: '🏃', reward: 35, check: s => totalRounds(s) >= 25, screen: 'game_mode' },
   { id: 'q_7days', title: 'Play on 7 different days', icon: '🔥', reward: 40, check: s => s.datesPlayed.length >= 7, screen: 'achievement_showcase' },
   { id: 'q_quiz_arena', title: 'Score 6,000 in Quiz Arena', icon: '❓', reward: 35, check: s => best(s, 'quiz_arena') >= 6000, screen: 'quiz_arena' },

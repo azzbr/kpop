@@ -1,4 +1,4 @@
-// Heads Up card decks — kid-friendly, well known, easy to act out or describe.
+// Forehead Frenzy card decks — kid-friendly, well known, easy to act out or describe.
 // Movies & TV are titles only (G/PG, widely known by 8–12 year olds).
 
 export type HeadsUpCategoryId =

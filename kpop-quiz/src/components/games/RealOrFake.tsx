@@ -19,7 +19,8 @@ const seenFacts = new Set<number>();
 const RIGHT_CHEERS = ['You got it! 🎯', 'Super sleuth! 🕵️', 'Nailed it! 🔨', 'Brain power! 🧠', 'Correct! 🌟'];
 const WRONG_CHEERS = ['Tricky one! 🤔', 'Sneaky fact! 🦊', 'Now you know! 💡', 'Good try! 💪'];
 
-export default function RealOrFake() {
+/** `onBack`: opened from a menu (Back goes there); without it, Back goes to the game grid. */
+export default function RealOrFake({ onBack }: { onBack?: () => void }) {
   const [status, setStatus] = useState<ShellStatus>('ready');
   const [round, setRound] = useState(0);
   const [facts, setFacts] = useState<RofFact[]>([]);
@@ -106,9 +107,10 @@ export default function RealOrFake() {
 
   return (
     <GameShell
+      onBack={onBack}
       gameId="real_or_fake"
       title="Real or Fake?"
-      icon="🕵️"
+      icon="🤔"
       xpScale={0.2}
       status={status}
       score={st.bestStreak}

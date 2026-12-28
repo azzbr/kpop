@@ -21,7 +21,8 @@ const SIGNALS = ['⚡', '🌟', '🚀', '🔥', '💥'];
 const DECOYS = ['🐢', '🍌', '🧦', '🐌'];
 const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
 
-export default function ReactionDuel() {
+/** `onBack`: opened from a menu (Back goes there); without it, Back goes to the game grid. */
+export default function ReactionDuel({ onBack }: { onBack?: () => void }) {
   const [status, setStatus] = useState<ShellStatus>('ready');
   const [game, setGame] = useState(0);
   const [phase, setPhase] = useState<Phase>('setup');
@@ -179,6 +180,7 @@ export default function ReactionDuel() {
   return (
     <GameShell
       celebrateEnd
+      onBack={onBack}
       gameId="reaction_duel"
       title="Reaction Duel"
       icon="👆"

@@ -1,5 +1,5 @@
 // Start-up / resync helper for host-authoritative Friends Arena board games
-// (Connect 4, Battleship, Dots & Boxes, World Tour Tycoon, Property Dash).
+// (Four in a Row, Sea Battle, Dots & Boxes, World Tour Tycoon, Property Dash).
 //
 // Games are lazy-loaded, so a device can mount its game a moment after the host. On mount a
 // non-host says `<prefix>_hello` (and repeats it until it has the game state); the host starts

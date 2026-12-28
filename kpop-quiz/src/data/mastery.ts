@@ -4,6 +4,7 @@
 // great round and never above the game's maximum. These are first guesses: tune them after
 // watching her play. A new solo game needs an entry here (data/mastery.test.ts checks).
 import type { GameState } from '../store';
+import { retiredStars } from './retiredGames';
 
 export interface Mastery {
   /** Scores for 1★, 2★ and 3★. */
@@ -21,11 +22,12 @@ export const MASTERY: Record<string, Mastery> = {
   paper_clash: { stars: [50, 100, 150], max: 1000 },
   snake_arena: { stars: [30, 60, 120] },
   tower_defense: { stars: [500, 1000, 1500], max: 1809 },
-  kpop_rush: { stars: [500, 1500, 3000] },
+  // Rush Runner's 3D city (metres + 10 a coin). scripts/rushSim.ts: a player who misses one row in
+  // four ends near 670, one in seven near 1,200, one in twelve near 2,500.
+  rush_3d: { stars: [400, 1200, 2500], screen: 'kpop_rush' },
+  // Its classic side-on version keeps its own stars, but the 3D one is the game of the week.
+  kpop_rush: { stars: [500, 1500, 3000], weekly: false },
   ninja_slice: { stars: [100, 250, 600] },
-  rocket_launch: { stars: [300, 500, 650], max: 800 },
-  // A win scores HP left × 10, a loss 0 — so 1★ is any win.
-  battle_arena: { stars: [10, 200, 450], max: 1100 },
   game_2048: { stars: [1000, 2000, 5000] },
   block_blast: { stars: [200, 500, 1000] },
   // Easy tops out at 300: 3★ needs Medium or Hard.
@@ -41,14 +43,10 @@ export const MASTERY: Record<string, Mastery> = {
   untangle: { stars: [90, 250, 400], max: 700 },
   word_ladder: { stars: [40, 80, 100], max: 100 },
   crossword_mini: { stars: [400, 600, 800], max: 1000 },
-  word_scramble: { stars: [600, 1200, 1800], max: 2650 },
-  pattern_memory: { stars: [4, 8, 12], max: 20 },
-  memory_speed: { stars: [150, 300, 500], max: 1290 },
   sparkle_match: { stars: [400, 800, 1300] },
   quiz_arena: { stars: [3000, 6000, 9000], max: 16500 },
   real_or_fake: { stars: [3, 7, 10], max: 15 },
   emoji_guess: { stars: [5, 8, 10], max: 10 },
-  guess_intro: { stars: [2, 4, 5], max: 5 },
   // Chess Academy: puzzle streak score = Σ puzzle rating / 10; bot game = 100 / 250 / 450 for a win
   // against Biscuit / Fox / Professor Hoot (draws 30 / 60 / 90, never a "win" star).
   chess_puzzles: { stars: [300, 800, 1500], screen: 'chess_academy' },
@@ -87,9 +85,10 @@ export function prevStarAt(gameId: string, best: number): number {
 }
 
 export function totalStars(highScores: Record<string, number>): { have: number; of: number } {
+  const old = retiredStars(highScores);
   return {
-    have: MASTERY_IDS.reduce((n, id) => n + starsFor(id, highScores[id] ?? 0), 0),
-    of: MASTERY_IDS.length * 3,
+    have: MASTERY_IDS.reduce((n, id) => n + starsFor(id, highScores[id] ?? 0), 0) + old,
+    of: MASTERY_IDS.length * 3 + old,
   };
 }
 

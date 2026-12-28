@@ -18,7 +18,7 @@ describe('board sync helpers', () => {
   });
 });
 
-describe('Connect 4', () => {
+describe('Four in a Row', () => {
   it('stacks discs, finds a vertical win and rejects full columns', () => {
     let b = emptyBoard();
     let turn = 1;
@@ -55,7 +55,7 @@ describe('Connect 4', () => {
   });
 });
 
-describe('Battleship', () => {
+describe('Sea Battle', () => {
   it('random fleets are always valid', () => {
     const rng = createRng(3);
     for (let i = 0; i < 200; i++) expect(validFleet(randomFleet(rng))).toBe(true);

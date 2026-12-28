@@ -7,7 +7,7 @@ import { C4_ROWS as ROWS, C4_COLS as COLS, emptyBoard, playMove } from '../../on
 import { playClick, playWin } from '../../utils/sounds';
 import ConfettiBurst from '../ConfettiBurst';
 
-// 1-vs-1 Connect 4. Host owns the board; both players send column drops and the
+// 1-vs-1 Four in a Row. Host owns the board; both players send column drops and the
 // host validates turns, applies the move, checks for a win and broadcasts state.
 
 const DISC_COLOR = ['transparent', '#ef4444', '#f4c20d']; // 0 empty, 1 red, 2 yellow
@@ -130,7 +130,7 @@ const ConnectFour: React.FC<{ room: RoomApi }> = ({ room }) => {
   return (
     <div className="min-h-screen-d bg-gradient-to-br from-blue-950 via-indigo-950 to-slate-950 text-white px-4 py-6">
       <div className="max-w-xl mx-auto pt-8">
-        <h1 className="text-center font-fredoka font-bold text-3xl md:text-4xl mb-1">♟️ Connect 4</h1>
+        <h1 className="text-center font-fredoka font-bold text-3xl md:text-4xl mb-1">♟️ Four in a Row</h1>
         <p className="text-center font-nunito text-lg mb-3 min-h-[1.75rem]">
           {!started ? (
             <span className="text-white/70">Getting the board ready…</span>

@@ -4,6 +4,7 @@ import { useGameStore, getLevel, LEVEL_NAMES } from '../store';
 import { useSafeTimeout } from '../utils/useSafeTimeout';
 import { playClick, playPop, playWin, playWrong, playUnlock, playCoin } from '../utils/sounds';
 import ConfettiBurst from './ConfettiBurst';
+import { loadCard } from '../data/playerCard';
 import OnScreenKeyboard from './ui/OnScreenKeyboard';
 import {
   CODE_INFO, EMOJI_KEY, GRID, checkAnswer, hintFor, pickNext, shiftKey, type Puzzle,
@@ -220,8 +221,9 @@ const AgentHQ: React.FC = () => {
 
   const missions = useMemo(() => {
     const { highScores, datesPlayed } = useGameStore.getState();
-    const arenaWins = highScores.battle_arena ?? 0;
-    const styleSaves = readNumber('style_saves');
+    const run = Math.max(highScores.rush_3d ?? 0, highScores.kpop_rush ?? 0);
+    const hasCard = loadCard() !== null || readNumber('style_saves') >= 1;
+    const wonArena = (highScores.battle_arena ?? 0) >= 1; // a mission done before that game left
     const ninjaBest = highScores.ninja_slice ?? 0;
     const days = datesPlayed.length;
     const solved = agent.solved;
@@ -229,8 +231,8 @@ const AgentHQ: React.FC = () => {
       { id: 'dec3', emoji: '🔓', label: 'Crack 3 secret codes', done: solved >= 3, prog: `${Math.min(solved, 3)}/3` },
       { id: 'dec10', emoji: '🗝️', label: 'Crack 10 secret codes', done: solved >= 10, prog: `${Math.min(solved, 10)}/10` },
       { id: 'lvl1', emoji: '⭐', label: `Reach ${LEVEL_NAMES[1]} rank`, done: level >= 1, prog: `${xp} XP` },
-      { id: 'win1', emoji: '🏆', label: 'Win 1 Arena battle', done: arenaWins >= 1, prog: arenaWins >= 1 ? '✓' : '0/1' },
-      { id: 'sty1', emoji: '🎨', label: 'Save a Style Studio look', done: styleSaves >= 1, prog: `${styleSaves} saved` },
+      { id: 'win1', emoji: '🏃', label: 'Score 400+ in Rush Runner', done: run >= 400 || wonArena, prog: `Best: ${run}` },
+      { id: 'sty1', emoji: '🎴', label: 'Make your Player Card', done: hasCard, prog: hasCard ? '✓' : 'In the Locker' },
       { id: 'nin1', emoji: '🥷', label: 'Score 100+ in Ninja Slice', done: ninjaBest >= 100, prog: `Best: ${ninjaBest}` },
       { id: 'day3', emoji: '🔥', label: 'Play on 3 different days', done: days >= 3, prog: `${days} ${days === 1 ? 'day' : 'days'}` },
     ];
