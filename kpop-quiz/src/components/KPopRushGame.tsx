@@ -113,7 +113,7 @@ function mixC(a: number[], b: number[], t: number) {
 
 interface Engine { update: () => void; draw: () => void; start: () => void; jump: () => void; duckFor: (ticks: number) => void; duckHold: (on: boolean) => void; preview: () => void }
 
-export default function KPopRushGame() {
+export default function KPopRushGame({ onCity }: { onCity?: () => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const areaRef = useRef<HTMLDivElement>(null);
   const gameRef = useRef<GameData | null>(null);
@@ -875,6 +875,11 @@ export default function KPopRushGame() {
               </div>
             ))}
           </div>
+          {onCity && (
+            <button onClick={() => { playClick(); onCity(); }} className="w-full min-h-[44px] rounded-xl bg-white/10 font-nunito text-base px-3 mt-3">
+              ✨ Try the new 3D city
+            </button>
+          )}
         </div>
       }
     >
