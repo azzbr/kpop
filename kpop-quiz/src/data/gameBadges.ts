@@ -109,6 +109,8 @@ export const GAME_BADGES: GameBadge[] = [
   // 🥷 Ninja Slice
   best('ns_100', 'ninja_slice', 'Fruit Chopper', '🍉', 100, 'Score 100 in Ninja Slice'),
   best('ns_400', 'ninja_slice', 'Slice Master', '🥷', 400, 'Score 400 in Ninja Slice'),
+  best('ns_5000', 'ninja_slice', 'Combo Ninja', '🌪️', 5000, 'Score 5,000 in Ninja Slice'),
+  best('ns_12000', 'ninja_slice', 'Blade Legend', '🌟', 12000, 'Score 12,000 in Ninja Slice'),
 
   // 🚀 Rocket Launch
   best('rl_100', 'rocket_launch', 'Lift Off', '🚀', 100, 'Score 100 in Rocket Launch'),

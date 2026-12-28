@@ -200,3 +200,39 @@ export function startQuizMusic(urgent: () => boolean = () => false): () => void 
 export function playNote(freq: number, durSec: number, type: OscillatorType = 'triangle', vol = 0.1): void {
   schedule([{ freq, dur: durSec, type, vol }], 0);
 }
+
+let _hiss: AudioBuffer | null = null;
+
+/** A short breath of filtered noise that slides from one pitch to another: swishes and splashes. */
+function hiss(from: number, to: number, durSec: number, vol: number, q: number): void {
+  if (_sfxVolume <= 0) return;
+  const ctx = ac();
+  if (!ctx) return;
+  if (!_hiss) {
+    _hiss = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 0.5), ctx.sampleRate);
+    const d = _hiss.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const now = ctx.currentTime + 0.005;
+  const src = ctx.createBufferSource();
+  src.buffer = _hiss;
+  const band = ctx.createBiquadFilter();
+  band.type = 'bandpass';
+  band.Q.value = q;
+  band.frequency.setValueAtTime(from, now);
+  band.frequency.exponentialRampToValueAtTime(to, now + durSec);
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.linearRampToValueAtTime(vol * _sfxVolume, now + durSec * 0.25);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + durSec);
+  src.connect(band).connect(gain).connect(ctx.destination);
+  src.start(now, Math.random() * 0.2);
+  src.stop(now + durSec + 0.02);
+}
+
+/** A blade through the air. */
+export const playSwish = () => hiss(900, 4200, 0.13, 0.16, 1.1);
+/** Juicy: fruit cut, a splash. */
+export const playSquish = () => hiss(1500, 320, 0.15, 0.5, 0.8);
+/** A big wet splash (ink). */
+export const playSplash = () => { hiss(700, 120, 0.42, 0.7, 0.6); schedule([{ freq: 130, dur: 0.22, type: 'sine', vol: 0.3 }], 0); };
