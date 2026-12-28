@@ -109,6 +109,9 @@ export async function teacherOn(page: Page) {
   await page.getByRole('button', { name: '🍎 Teacher' }).click();
   for (const d of TEACHER_PIN) await page.getByRole('button', { name: `Digit ${d}` }).click();
   await page.getByRole('button', { name: 'OK', exact: true }).click();
-  await page.getByRole('dialog', { name: 'Teacher mode' }).click();
+  // The splash closes on a tap, or by itself after a moment: on a slow machine it may go first.
+  const splash = page.getByRole('dialog', { name: 'Teacher mode' });
+  await splash.click({ timeout: 5_000 }).catch(() => { /* already gone */ });
+  await expect(splash).toBeHidden();
   await expect(page.getByRole('button', { name: '🍎 End lesson' })).toBeVisible();
 }
