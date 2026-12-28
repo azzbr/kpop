@@ -52,12 +52,13 @@ test('best scores from an older save light up mastery stars and the star total',
   const clash = section(page, '🕹️ Arcade').locator('div', { has: page.locator('h3', { hasText: /^Paper Clash$/ }) }).last();
   await expect(clash.getByLabel('1 of 3 stars')).toBeVisible();
   await expect(clash).toContainText('Best: 60');
-  await expect(page.getByTestId('today-strip')).toContainText('4 / 90 stars');
-  // The save is upgraded to v6 with the new fields.
-  await expect.poll(async () => (await readSave(page))?.version).toBe(6);
+  await expect(page.getByTestId('today-strip')).toContainText('4 / 75 stars');
+  // The save is upgraded to the newest version.
+  await expect.poll(async () => (await readSave(page))?.version).toBe(7);
 });
 
 test('the game of the week card opens that game, which shows the 2× XP chip', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2027, 0, 5, 17, 0)); // Rush Runner's week
   await openApp(page, '/?nosw');
   await enterName(page, 'Mia');
   const card = page.getByTestId('weekly-card');
@@ -121,4 +122,45 @@ test('the game-over card shows the stars and how far it is to the next one', asy
   await expect(stars.getByRole('img')).toHaveAttribute('aria-label', /^[0-3] of 3 stars$/);
   await expect(stars).toContainText(/Next star at|So close|New star/);
   await expect(page.getByText(/\+\d+ XP · \+\d+ 🪙/)).toBeVisible();
+});
+
+test('a game of the week inside Quiz Arena: the card opens it and the Quiz Arena tile shows the chip', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 30, 17, 0)); // Real or Fake?'s week
+  await openApp(page, '/?nosw');
+  await enterName(page, 'Mia');
+  const card = page.getByTestId('weekly-card');
+  await expect(card).toContainText('Real or Fake?');
+  await expect(section(page, '❓ Quiz').locator('div.relative', { has: page.locator('h3', { hasText: /^Quiz Arena$/ }) }).getByText('🌟 2× XP').first()).toBeVisible();
+  await card.click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Real or Fake?');
+  await page.getByRole('button', { name: '← Back' }).click();
+  await expect(grid(page)).toBeVisible();
+});
+
+test('Quiz Arena and Duels are menus: each game goes back to the menu, then to the grid', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openApp(page, '/?nosw');
+  await enterName(page, 'Mia');
+  for (const [tile, games] of [['Quiz Arena', ['Classic', 'Lightning', 'Real or Fake?', 'Emoji Guess']], ['Duels', ['Tug-of-War', 'Reaction Duel', 'Buzzer Battle']]] as const) {
+    await openTile(page, tile);
+    for (const game of games) {
+      await page.getByRole('button').filter({ has: page.getByRole('heading', { level: 2, name: game, exact: true }) }).click();
+      await expect(page.getByRole('button', { name: /▶/ }).first()).toBeVisible();
+      await page.getByRole('button', { name: '← Back' }).click();
+      await expect(page.getByRole('heading', { level: 1 })).toContainText(tile);
+    }
+    await page.getByRole('button', { name: '← Back' }).click();
+    await expect(grid(page)).toBeVisible();
+  }
+  expect(errors).toEqual([]);
+});
+
+test('the Player Card opens from the Locker and goes back there', async ({ page }) => {
+  await openApp(page, '/?nosw');
+  await enterName(page, 'Mia');
+  await openTile(page, 'Locker');
+  await page.getByRole('button', { name: /Player Card/ }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Player Card');
+  await page.getByRole('button', { name: '← Back' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Locker');
 });

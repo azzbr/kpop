@@ -34,11 +34,21 @@ function serviceWorker(): Plugin {
   };
 }
 
+/** The live site's headers (netlify.toml), so the end-to-end tests run under the same security rules. */
+function liveHeaders(): Record<string, string> {
+  const file = new URL('../netlify.toml', import.meta.url);
+  if (!existsSync(file)) return {};
+  const block = /for = "\/\*"\s*\[headers\.values\]([\s\S]*?)\n\[/.exec(readFileSync(file, 'utf8'))?.[1] ?? '';
+  return Object.fromEntries([...block.matchAll(/^\s*([\w-]+) = "(.*)"$/gm)].map(m => [m[1], m[2]]));
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), serviceWorker()],
+  preview: { headers: liveHeaders() },
   build: {
-    chunkSizeWarningLimit: 600,
+    // Three.js, Blockly and the detailed coastline are big, but each loads only with its own game.
+    chunkSizeWarningLimit: 900,
   },
   test: {
     environment: 'node',

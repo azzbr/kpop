@@ -39,11 +39,11 @@ export default function QuizArena() {
   const back = () => setRoom(null);
   if (room === 'real') return <RealOrFake onBack={back} />;
   if (room === 'emoji') return <EmojiGuess onBack={back} />;
-  if (room) return <QuizRounds first={source} startMode={room} onBack={back} />;
+  if (room) return <QuizRounds first={source} startMode={room} onBack={source ? undefined : back} />;
   return <GameMenu title="Quiz Arena" icon="❓" intro="How much do you know? Pick a way to play." rooms={ROOMS} onPick={setRoom} />;
 }
 
-function QuizRounds({ first, startMode, onBack }: { first: string | null; startMode: ArenaMode; onBack: () => void }) {
+function QuizRounds({ first, startMode, onBack }: { first: string | null; startMode: ArenaMode; onBack?: () => void }) {
   const myQuizzes = useGameStore(s => s.myQuizzes);
   const setIsPlaying = useGameStore(s => s.setIsPlaying);
   const sources = useMemo(() => quizSources(myQuizzes), [myQuizzes]);

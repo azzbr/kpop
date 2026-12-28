@@ -65,9 +65,9 @@ test('Beat Maker: a tune on the melody grid is saved with the beat', async ({ pa
   expect(errors).toEqual([]);
 });
 
-test('Rush Runner: Dino Valley stays picked and runs', async ({ page }) => {
+test('classic Rush Runner: Dino Valley stays picked and runs', async ({ page }) => {
   const errors = watchErrors(page);
-  await openApp(page, '/?nosw');
+  await openApp(page, '/?nosw', { seed: { rush_style: 'classic' } });
   await enterName(page, 'Mia');
   await openTile(page, /^Rush Runner$/);
   await page.getByRole('button', { name: '🦖 Dino Valley' }).click();
