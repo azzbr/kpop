@@ -130,7 +130,7 @@ const ConnectFour: React.FC<{ room: RoomApi }> = ({ room }) => {
   return (
     <div className="min-h-screen-d bg-gradient-to-br from-blue-950 via-indigo-950 to-slate-950 text-white px-4 py-6">
       <div className="max-w-xl mx-auto pt-8">
-        <h1 className="text-center font-fredoka font-bold text-3xl md:text-4xl mb-1">♟️ Four in a Row</h1>
+        <h1 className="text-center font-fredoka font-bold text-3xl md:text-4xl mb-1">🔴 Four in a Row</h1>
         <p className="text-center font-nunito text-lg mb-3 min-h-[1.75rem]">
           {!started ? (
             <span className="text-white/70">Getting the board ready…</span>

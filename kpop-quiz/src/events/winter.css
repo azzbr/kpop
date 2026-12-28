@@ -1,10 +1,10 @@
 /* ❄️ Winter Wonderland look. Active while <html data-event="winter"> (useEventTheme), 5 Nov – 6 Jan. */
 
 /* Deep-blue winter night: soft moon, still stars and snowflakes, a frosty glow on the horizon. */
-/* The moon stays near the top right whatever the page's length, and is left out of games, where it
-   sat behind scores and the pause button (data-ingame is set by useEventTheme). */
-[data-event="winter"] { --winter-moon: radial-gradient(circle at 90% 86px, rgba(241, 245, 255, 0.95) 0 20px, rgba(191, 219, 254, 0.28) 21px, transparent 70px); }
-[data-event="winter"][data-ingame] { --winter-moon: linear-gradient(transparent, transparent); }
+/* The moon is only on the Welcome screen and the game grid (.event-moon), at the top right whatever
+   the page's length. Everywhere else it sat behind scores, coins and the pause button. */
+[data-event="winter"] .arcade-bg { --winter-moon: linear-gradient(transparent, transparent); }
+[data-event="winter"] .arcade-bg.event-moon { --winter-moon: radial-gradient(circle at 90% 86px, rgba(241, 245, 255, 0.95) 0 20px, rgba(191, 219, 254, 0.28) 21px, transparent 70px); }
 /* Only on the default theme: a theme picked in the Theme Lab wins over the event background. */
 [data-event="winter"]:is([data-theme="default"], :not([data-theme])) .arcade-bg {
   background:

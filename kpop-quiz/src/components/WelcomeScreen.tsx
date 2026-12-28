@@ -152,7 +152,7 @@ const WelcomeScreen: React.FC = () => {
       }
       exit={{ opacity: 0, y: -20 }}
       transition={{ duration: djMode ? 5 : opening === 'F' ? 0.6 : 0.5, repeat: djMode ? Infinity : 0 }}
-      className="flex flex-col items-center justify-center min-h-screen-d px-4 text-center arcade-bg text-white"
+      className="flex flex-col items-center justify-center min-h-screen-d px-4 text-center arcade-bg event-moon text-white"
     >
       {huntrxMode && <ConfettiBurst count={50} durationMs={3000} />}
 

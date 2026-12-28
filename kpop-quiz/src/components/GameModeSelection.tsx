@@ -66,7 +66,7 @@ const TILES: Tile[] = [
   { id: 'quiz_maker', title: 'Quiz Maker', description: 'Write your own quiz — then host it for friends in Quiz Party!', icon: '🛠️', color: 'from-fuchsia-500 to-pink-600', category: 'quiz' },
 
   // Party
-  { id: 'online_hub', title: 'Friends Arena — Online', description: 'Share a 4-letter code and play on different devices: Quiz Party (Kahoot-style, Gold Rush, Racing, Cash Climb), doodles, Monopoly Deal & 30 more.', icon: '🌐', color: 'from-emerald-500 to-cyan-600', category: 'party' },
+  { id: 'online_hub', title: 'Friends Arena — Online', description: 'Share a 4-letter code and play on your own devices: quizzes, doodles, bluffing games, Brain Blitz and 23 more.', icon: '🌐', color: 'from-emerald-500 to-cyan-600', category: 'party', isNew: true },
   { id: 'duels', title: 'Duels', description: 'Two players, one screen: Tug-of-War, Reaction Duel or Buzzer Battle!', icon: '🤼', color: 'from-amber-500 to-pink-600', category: 'party', isNew: true },
   { id: 'heads_up', title: 'Forehead Frenzy', description: 'Hold the iPad on your forehead, friends act it out — tilt down if you get it!', icon: '🙆', color: 'from-sky-500 to-pink-500', category: 'party' },
   { id: 'would_you_rather', title: 'Would You Rather', description: 'Silly choices — see what everyone else picked. Pass the iPad!', icon: '🤷', color: 'from-pink-500 to-orange-500', category: 'party' },
@@ -78,7 +78,7 @@ const TILES: Tile[] = [
 
   // Me
   { id: 'pet_pal', title: 'Pet Pal', description: 'Adopt a pet that grows every day you play. Feed it, decorate its room!', icon: '🐾', color: 'from-pink-500 to-amber-500', category: 'me' },
-  { id: 'quest_map', title: 'Quest Map', description: '30 quests to complete — claim coins along the trail.', icon: '🧭', color: 'from-teal-500 to-indigo-600', category: 'me' },
+  { id: 'quest_map', title: 'Quest Map', description: 'Finish quests and claim coins along the trail.', icon: '🧭', color: 'from-teal-500 to-indigo-600', category: 'me' },
   { id: 'locker', title: 'Locker', description: 'Spend coins on avatars, trails and titles, and make your Player Card.', icon: '🎒', color: 'from-yellow-500 to-fuchsia-600', category: 'me' },
   { id: 'achievement_showcase', title: 'Trophy Room', description: 'Your badges, best scores and daily streak.', icon: '🏆', color: 'from-yellow-500 to-amber-600', category: 'me' },
 
@@ -182,7 +182,7 @@ const GameModeSelection: React.FC = () => {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -20 }}
       transition={{ duration: 0.3 }}
-      className="arcade-bg min-h-screen-d px-4 pt-6 text-white"
+      className="arcade-bg event-moon min-h-screen-d px-4 pt-6 text-white"
       style={discoMode ? { animation: 'discoSpin 0.8s linear infinite' } : {}}
     >
       {discoMode && <ConfettiBurst count={80} durationMs={4000} />}

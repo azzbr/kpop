@@ -17,6 +17,7 @@ import { POWER_COLOR } from './rush/shapes';
 const params = new URLSearchParams(window.location.search);
 const DEBUG = params.has('debug');
 const SEED = params.get('seed');
+const FPS = params.has('fps');
 const RUNNER_KEY = 'rush_runner';
 const TAP_MS = 260;
 /** Frames the world holds still after a bonk, so it is felt. */
@@ -202,6 +203,23 @@ export default function RushRunner3D({ onClassic }: { onClassic: (why?: 'broken'
     return () => { delete (window as unknown as Record<string, unknown>).__rush; };
   }, [step, showHud]);
 
+  // ?fps: a small meter for checking the speed on a real iPad.
+  const [meter, setMeter] = useState('');
+  useEffect(() => {
+    if (!FPS) return;
+    let raf = 0, n = 0, from = performance.now(), worst = 0, last = from;
+    const loop = (now: number) => {
+      raf = requestAnimationFrame(loop);
+      n++; worst = Math.max(worst, now - last); last = now;
+      if (now - from < 1000) return;
+      const i = scene.current?.info();
+      setMeter(`${Math.round((n * 1000) / (now - from))} fps · slowest ${Math.round(worst)} ms · ×${i?.dpr.toFixed(2)} pixels · shadows ${i?.shadows ? 'on' : 'off'}`);
+      n = 0; worst = 0; from = now;
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
   const me = runnerById(runner);
   return (
     <GameShell
@@ -243,6 +261,7 @@ export default function RushRunner3D({ onClassic }: { onClassic: (why?: 'broken'
       <div ref={areaRef} className="absolute inset-0 game-surface overflow-hidden" style={{ touchAction: 'none' }} data-testid="rush-3d"
         onPointerDown={e => { swiped.current = false; down.current = { x: e.clientX, t: performance.now() }; }} onPointerUp={tap}>
         <div ref={boxRef} className="absolute inset-0" />
+        {FPS && <div className="absolute bottom-2 left-2 z-10 rounded bg-black/70 px-2 py-1 font-mono text-sm pointer-events-none">{meter}</div>}
         {status !== 'ready' && (
           <div className="absolute inset-x-0 top-0 p-3 pointer-events-none flex items-start justify-between gap-3 font-fredoka">
             <div className="flex flex-col gap-2 items-start">

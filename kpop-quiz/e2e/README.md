@@ -34,7 +34,11 @@ the HTML report when something fails.
 - `paperClash.spec.ts` — uses the `?debug&seed=42` hook (`window.__game`) to play a loop and a crash.
 - `wordGuess.spec.ts` — a daily guess is restored after a reload.
 - `quizParty.spec.ts` — Friends Arena with `?localroom` (BroadcastChannel between pages of one
-  browser context): a host and two players play Classic and Gold Quest.
+  browser context): a host and two players play Classic and Gold Rush.
+- `brainBlitz.spec.ts` — two players through five mixed Brain Blitz rounds (`window.__blitz` on the host gives the answers).
+- `rushRunner.spec.ts` — the 3D city through its `?debug` hook (`window.__rush`); skipped in browsers without WebGL 2, which get the classic runner.
+
+The preview server sends the live site's security headers (from `netlify.toml`), so a blocked file shows up here first.
 
 Each test starts with empty localStorage (`openApp` in `helpers.ts`). Prefer waiting on
 locators/`expect.poll` over fixed sleeps.

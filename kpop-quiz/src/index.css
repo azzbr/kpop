@@ -179,7 +179,7 @@
 }
 
 /* A little breathing room under every screen (the music player floats at the right edge). */
-.App > div:not(.fixed) {
+.App > div:not(.fixed):not(.arena-game):not(.winter-snow) {
   padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
 }
 
