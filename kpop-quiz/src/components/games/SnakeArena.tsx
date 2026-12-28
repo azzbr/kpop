@@ -347,6 +347,7 @@ export default function SnakeArena() {
 
   return (
     <GameShell
+      swipeGame
       gameId="snake_arena"
       title="Snake Arena"
       icon="🐍"

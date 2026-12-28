@@ -476,6 +476,7 @@ function PaperClashNew() {
 
   return (
     <GameShell
+      swipeGame
       gameId="paper_clash"
       title="Paper Clash"
       icon="🗺️"

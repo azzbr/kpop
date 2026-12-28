@@ -320,6 +320,7 @@ export default function PaperClashClassic() {
 
   return (
     <GameShell
+      swipeGame
       gameId="paper_clash"
       title="Paper Clash"
       icon="🗺️"

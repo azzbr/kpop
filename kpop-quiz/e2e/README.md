@@ -37,6 +37,7 @@ the HTML report when something fails.
   browser context): a host and two players play Classic and Gold Rush.
 - `brainBlitz.spec.ts` — two players through five mixed Brain Blitz rounds (`window.__blitz` on the host gives the answers).
 - `rushRunner.spec.ts` — the 3D city through its `?debug` hook (`window.__rush`); skipped in browsers without WebGL 2, which get the classic runner.
+- `firstSwipe.spec.ts` — the first swipe after Start reaches a swipe game, and a double tap on Start is not a move in a tap game.
 
 The preview server sends the live site's security headers (from `netlify.toml`), so a blocked file shows up here first.
 

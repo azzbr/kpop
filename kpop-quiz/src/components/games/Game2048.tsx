@@ -127,6 +127,7 @@ export default function Game2048() {
 
   return (
     <GameShell
+      swipeGame
       gameId="game_2048"
       title="2048"
       icon="🔢"

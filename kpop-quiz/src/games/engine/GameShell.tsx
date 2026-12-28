@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useIsPresent } from 'framer-motion';
 import { useGameStore } from '../../store';
 import type { RoundResult } from '../../store';
 import ConfettiBurst from '../../components/ConfettiBurst';
@@ -45,10 +45,30 @@ interface GameShellProps {
   leaveLabel?: string;
   /** Extra content on the over card, above its buttons (e.g. Robo Quest's "Try for ⭐⭐⭐"). */
   overExtra?: ReactNode;
+  /**
+   * For games played by swiping or dragging: a finger reaches the game as soon as the card starts to
+   * fade, so the first swipe after Start or Carry on isn't lost. Games played by tapping leave it off,
+   * or the second tap of a double tap on Start would already be a move.
+   */
+  swipeGame?: boolean;
   onStart: () => void;
   onPause: () => void;
   onResume: () => void;
   children: ReactNode;
+}
+
+/** The dimmed layer behind a card. While it fades away it can let fingers through to the game. */
+function CardLayer({ letThrough, children }: { letThrough: boolean; children: ReactNode }) {
+  const leaving = !useIsPresent();
+  return (
+    <motion.div
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+      data-testid="game-card"
+      className={`absolute inset-0 bg-black/55 flex justify-center p-4 overflow-y-auto ${leaving && letThrough ? 'pointer-events-none' : ''}`}
+    >
+      {children}
+    </motion.div>
+  );
 }
 
 export default function GameShell(props: GameShellProps) {
@@ -152,10 +172,7 @@ export default function GameShell(props: GameShellProps) {
 
         <AnimatePresence>
           {status !== 'playing' && (
-            <motion.div
-              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              className="absolute inset-0 bg-black/55 flex justify-center p-4 overflow-y-auto"
-            >
+            <CardLayer letThrough={!!props.swipeGame}>
               <motion.div
                 initial={{ scale: 0.85, y: 20 }} animate={{ scale: 1, y: 0 }}
                 transition={{ type: 'spring', stiffness: 260, damping: 20 }}
@@ -216,7 +233,7 @@ export default function GameShell(props: GameShellProps) {
                   </>
                 )}
               </motion.div>
-            </motion.div>
+            </CardLayer>
           )}
         </AnimatePresence>
       </div>

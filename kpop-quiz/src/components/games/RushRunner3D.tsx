@@ -223,6 +223,7 @@ export default function RushRunner3D({ onClassic }: { onClassic: (why?: 'broken'
   const me = runnerById(runner);
   return (
     <GameShell
+      swipeGame
       gameId="rush_3d" title="Rush Runner" icon="🏃" xpScale={30}
       status={status} score={over.score} round={round}
       overTitle={over.score > 0 ? `Great run, ${me.name}!` : 'Bonk! Have another go!'}

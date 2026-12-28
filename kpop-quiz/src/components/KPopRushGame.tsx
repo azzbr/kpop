@@ -818,6 +818,7 @@ export default function KPopRushGame({ onCity }: { onCity?: () => void }) {
 
   return (
     <GameShell
+      swipeGame
       gameId="kpop_rush"
       title="Rush Runner Classic"
       icon="🏃"

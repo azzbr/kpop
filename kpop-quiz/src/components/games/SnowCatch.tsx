@@ -260,6 +260,7 @@ export default function SnowCatch() {
 
   return (
     <GameShell
+      swipeGame
       gameId="snow_catch"
       title="Snow Catch"
       icon="❄️"

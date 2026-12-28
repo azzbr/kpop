@@ -279,6 +279,7 @@ export default function NinjaSlice() {
 
   return (
     <GameShell
+      swipeGame
       gameId="ninja_slice"
       title="Ninja Slice"
       icon="🥷"
