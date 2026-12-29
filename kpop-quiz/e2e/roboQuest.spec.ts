@@ -10,7 +10,19 @@ declare global { interface Window { __robo?: RoboHook } }
 
 /** Taps a block in the flyout by its label (the label text, not the middle of a C-shaped block).
  *  Blockly draws spaces as non-breaking spaces, so match them with \s. */
-const tapBlock = (page: Page, label: RegExp) => page.locator('.blocklyFlyout .blocklyText').filter({ hasText: label }).first().click();
+const tapBlock = async (page: Page, label: RegExp) => {
+  const block = page.locator('.blocklyFlyout .blocklyText').filter({ hasText: label }).first();
+  // In a full run this step was once stuck in Safari's engine (never when repeated alone, 40 of 40): say what was on the screen.
+  await block.waitFor({ timeout: 20_000 }).catch(async () => {
+    const seen = await page.evaluate(() => ({
+      level: window.__robo?.levelId ?? 'no Robo Quest on the page',
+      shelf: [...document.querySelectorAll('.blocklyFlyout .blocklyText')].map(t => t.textContent),
+      page: document.body.innerText.replace(/\s+/g, ' ').slice(0, 300),
+    }));
+    throw new Error(`No block ${label} on the shelf. ${JSON.stringify(seen)}`);
+  });
+  await block.click();
+};
 const counter = (page: Page) => page.getByTestId('robo-blocks');
 const message = (page: Page) => page.getByTestId('robo-message');
 
