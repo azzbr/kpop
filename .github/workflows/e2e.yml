@@ -71,7 +71,7 @@ jobs:
           key: ${{ steps.pw-cache.outputs.cache-primary-key }}
 
       - name: End-to-end tests (ipad-webkit, ipad-chromium, desktop-chromium)
-        run: npx playwright test robo-debug --project=ipad-webkit --repeat-each=40 --retries=0
+        run: npx playwright test roboQuest tabletop looks -g "kind feedback|shows her things|Space level" --project=ipad-webkit --repeat-each=25 --retries=0 --workers=4
 
       - name: Upload Playwright report
         if: failure()
