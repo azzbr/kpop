@@ -29,7 +29,7 @@ export const ARCADE: Record<string, ReactNode> = {
     <g className="k-hop">{dot(168, 176, 20, Y)}{dot(168, 176, 11, Y2)}{dot(30, 150, 14, Y)}{dot(30, 150, 7, Y2)}</g>
     <g className="k-lean" >
       {line('M90 116l-8 30-22 6', C, 17)}{line('M116 116l18 14-6 32', C, 17)}
-      <path d="M46 146a9 9 0 0 1 12-7l6 22a11 11 0 0 1-15 3zM112 158h28a10 10 0 0 1 6 18h-34z" fill={W} />
+      <path d="M46 146a9 9 0 0 1 17-5l5 18a11 11 0 0 1-19 5z" fill={W} />{box(108, 156, 45, 21, 10.5, W)}
       {line('M76 84 52 98l-2-20', O, 13)}{line('M128 82l22-10-6-20', O, 13)}
       {box(70, 14, 64, 112, 32, O)}
       <path d="M70 46a32 32 0 0 1 2-12h60a32 32 0 0 1 2 12z" fill={C} />
