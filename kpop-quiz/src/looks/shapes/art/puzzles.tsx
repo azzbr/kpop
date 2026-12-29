@@ -22,7 +22,7 @@ export const PUZZLES: Record<string, ReactNode> = {
   block_blast: <>
     {[Y, Y, '', P, P].map((c, i) => c && tile(-12 + i * 50, 122, c, 47))}
     {[O, P, P, Y, O].map((c, i) => tile(-12 + i * 50, 172, c, 47))}
-    <g className="k-down">{[[38, -14], [88, -14], [138, -14], [88, 36]].map(([x, y]) => tile(x, y, L, 47))}{face(111, 4, .72)}</g>
+    <g className="k-down">{[[88, 0], [138, 0], [188, 0], [88, 50]].map(([x, y]) => tile(x, y, L, 47))}{face(161, 18, .72)}</g>
   </>,
   mini_sudoku: <g transform="rotate(-8 110 110)">
     {[[1, W], [4, W], [2, W], [3, W], [0, Y], [6, W], [5, W], [2, W], [1, W]].map(([n, c], i) => {

@@ -43,7 +43,7 @@ export function Snowman() {
       {dot(100, 190, 88, W)}
       <g className="k-lean">
         {dot(100, 82, 56, W)}
-        {box(64, -26, 72, 54, 10, K)}{box(64, 6, 72, 14, 0, Y)}{box(46, 18, 108, 17, 8.500, K)}
+        {box(64, -26, 72, 54, 10, K)}{box(64, 6, 72, 14, 0, O)}{box(46, 18, 108, 17, 8.500, K)}
         <g className="k-face"><g className="k-blink">{dot(80, 74, 7, K)}{dot(120, 74, 7, K)}</g><path d="M96 84l52 10-50 9q-9-8-2-19z" fill={O} />{line('M78 108q20 15 42 2', K, 5.500)}</g>
       </g>
       {line('M58 126q42 22 84 0', R, 21)}{line('M132 134l14 42', R, 21)}

@@ -111,8 +111,11 @@ function Front(p: Shared) {
     </section>
   );
 
+  // Never the colour of the large block above it.
+  const above = featured && gameColour(featured.id);
+  const todayColour = daily.done ? (above === 'lime' ? 'teal' : 'lime') : above === 'yellow' ? 'orange' : 'yellow';
   const today = (
-    <button type="button" className={`shp-block shp-today ${daily.done ? 'b-lime' : 'b-yellow'}`} style={nth(1)} data-testid="home-daily" onClick={daily.open}>
+    <button type="button" className={`shp-block shp-today b-${todayColour}`} style={nth(1)} data-testid="home-daily" onClick={daily.open}>
       <Pic>{daily.done ? EXTRA.hit : EXTRA.target}</Pic>
       <strong>{daily.done ? <>Challenge<br />done!</> : <>Today’s<br />challenge</>}</strong>
       <span className="shp-today-text">{daily.done ? 'Come back tomorrow for a new one.' : <><span>{daily.label}</span><b>+{daily.reward.coins} coins, +{daily.reward.xp} XP</b></>}</span>
