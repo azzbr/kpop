@@ -130,6 +130,22 @@ test('a new player gets good games to start with, and a pet to choose', async ({
   await expect(page.getByRole('heading', { level: 1, name: /Pet Pal/ })).toBeVisible();
 });
 
+test('stars she has just earned pop in when she comes back', async ({ page }) => {
+  await home(page, {}, '/?nosw&debug&look=shapes');
+  await page.locator('[data-room="puzzle"]').click();
+  const block = page.locator('.shp-game', { has: page.locator('[data-game="untangle"]') });
+  await expect(block.getByRole('img', { name: '0 of 3 stars' })).toBeVisible();
+  await expect(page.locator('.is-fresh')).toHaveCount(0);
+  await block.locator('[data-game]').click();
+  await page.getByRole('button', { name: '▶ Play' }).click();
+  await page.evaluate(() => (window as unknown as { __puzzle: { solve(): void } }).__puzzle.solve());
+  await expect(page.getByTestId('round-stars')).toBeVisible();
+  await page.getByRole('button', { name: 'Pick another game' }).click();
+  await expect(block.getByRole('img', { name: /[123] of 3 stars/ })).toBeVisible();
+  await expect(block.locator('.is-fresh').first()).toBeAttached();
+  await expect(block).toContainText('Best');
+});
+
 test('a heart makes the page longer, but the block stays under her finger', async ({ page }) => {
   await home(page, { favourites: ['untangle', 'bridges', 'zip_game', 'game_2048'] });
   const heart = page.getByRole('button', { name: 'Add Tower Defense to favourites' });
@@ -147,9 +163,11 @@ test('a room opens at its top, keeps Back in reach, and returns to the same plac
   await home(page);
   const door = page.locator('[data-room="puzzle"]');
   await door.scrollIntoViewIfNeeded();
-  const at = await page.evaluate(() => scrollY);
-  expect(at).toBeGreaterThan(200);
+  // Where the page is at the tap itself: Playwright may still scroll when a hidden snowflake lies over the door.
+  await door.evaluate(el => el.addEventListener('click', () => { document.body.dataset.at = String(scrollY); }, { capture: true }));
   await door.click();
+  const at = Number(await page.evaluate(() => document.body.dataset.at));
+  expect(at).toBeGreaterThan(200);
   await expect(page.getByRole('heading', { level: 1, name: 'Puzzles & Brain' })).toBeInViewport();
   await page.locator('[data-game="sparkle_match"]').scrollIntoViewIfNeeded();
   const back = page.locator('[data-back]');

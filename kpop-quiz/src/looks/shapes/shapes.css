@@ -20,9 +20,10 @@
   overflow-x: clip;
   -webkit-text-size-adjust: 100%;
 }
-.shapes-page.is-sideways { --u: min(100vw / 1194, 1.2px); }
-.shapes-page.is-phone { --u: calc(100vw / 390); }
-.shapes-page.is-flat { --u: max(.74px, min(100vw / 1000, .92px)); }
+/* The same three questions as in hooks.ts. The unit asks for itself, so it is right from the first frame after a turn. */
+@media (min-width: 960px) and (orientation: landscape) { .shapes-page { --u: min(100vw / 1194, 1.2px); } }
+@media (max-width: 699px) { .shapes-page { --u: calc(100vw / 390); } }
+@media (orientation: landscape) and (max-height: 500px) { .shapes-page { --u: max(.74px, min(100vw / 1000, .92px)); } }
 .shp-sheet {
   box-sizing: border-box;
   max-width: calc(1194 * var(--u));
