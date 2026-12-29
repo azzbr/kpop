@@ -27,12 +27,12 @@ export default function ScreenFrame({ title, icon, children, onBack, right, widt
   };
   return (
     <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}
-      className="arcade-bg min-h-screen-d text-white px-4"
+      className="fq-screen arcade-bg min-h-screen-d text-white px-4"
       style={{ paddingTop: 'max(12px, env(safe-area-inset-top))', paddingBottom: 'max(24px, env(safe-area-inset-bottom))' }}>
       <div className={`${width} mx-auto`}>
-        <header className="flex items-center gap-3 py-2 mb-3">
-          <button data-back onClick={back} className="min-h-[48px] px-4 rounded-full bg-white/15 font-fredoka text-lg shrink-0">← Back</button>
-          <h1 className="flex-1 min-w-0 font-fredoka text-2xl md:text-3xl truncate">{icon} {title}</h1>
+        <header className="fq-bar flex items-center gap-3 py-2 mb-3">
+          <button data-back onClick={back} className="fq-back min-h-[48px] px-4 rounded-full bg-white/15 font-fredoka text-lg shrink-0">← Back</button>
+          <h1 className="fq-title flex-1 min-w-0 font-fredoka text-2xl md:text-3xl truncate">{icon} {title}</h1>
           {right}
         </header>
         {children}

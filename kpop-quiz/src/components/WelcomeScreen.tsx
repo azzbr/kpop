@@ -1,121 +1,16 @@
-import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy } from 'react';
 // The live count loads separately (it brings the realtime client).
 const OnlineCount = lazy(() => import('./ui/OnlineCount'));
 import { motion, AnimatePresence } from 'framer-motion';
-import { useGameStore } from '../store';
-import { useSafeTimeout } from '../utils/useSafeTimeout';
-import { playUnlock, playClick } from '../utils/sounds';
 import ConfettiBurst from './ConfettiBurst';
-import { SECRETS } from '../data/secrets';
-
-const FUN_FACTS = [
-  "🐙 An octopus has three hearts and blue blood!",
-  "🍯 Honey never goes off — archaeologists found 3,000-year-old honey that was still edible!",
-  "🦈 Sharks were around before trees existed!",
-  "🍌 Bananas are berries, but strawberries aren't!",
-  "🐌 Some snails can sleep for up to three years!",
-  "⚡ A bolt of lightning is about five times hotter than the surface of the Sun!",
-  "🦒 A giraffe's tongue can be around 50 cm long!",
-  "🌕 You'd weigh about six times less on the Moon!",
-  "🐝 Bees can recognise human faces!",
-  "🧠 Your brain uses about 20% of your body's energy!",
-]
-
-const VISITS_KEY = 'funquest-welcome-visits';
-type Letter = 'F' | 'Q' | 'A';
-const LETTER_SECRET: Record<Letter, string> = { F: 'f_board', Q: 'q_fact', A: 'a_club' };
-
-/** "HUNTRX", "HUNTR/X", "huntr x"… */
-const isHuntrxName = (raw: string) => raw.toUpperCase().replace(/[^A-Z]/g, '') === 'HUNTRX';
+import { useWelcome } from './home/useWelcome';
+import type { Letter } from './home/useWelcome';
 
 const WelcomeScreen: React.FC = () => {
-  const [inputName, setInputName] = useState(() => useGameStore.getState().userName);
-  const [opening, setOpening] = useState<Letter | null>(null);
-  const [factBubble, setFactBubble] = useState<string | null>(null);
-  const [noteClicks, setNoteClicks] = useState(0);
-  const tapsRef = useRef(0);
-  const [djMode, setDjMode] = useState(false);
-  const [secretToast, setSecretToast] = useState<string | null>(null);
-  const [hint, setHint] = useState<Letter | null>(null);
-
-  const { setUserName, setGameState, findSecret, openSecret } = useGameStore();
-  const later = useSafeTimeout();
-  const factTimer = useRef<number | undefined>(undefined);
-  const djTimer = useRef<number | undefined>(undefined);
-
-  // The name box shows the mode live; the mode only switches on when the name is submitted.
-  const huntrxMode = isHuntrxName(inputName);
-
-  const found = (id: string) => {
-    if (!findSecret(id)) return;
-    const n = useGameStore.getState().secretsFound.length;
-    setSecretToast(`🔓 Secret found! (${n}/${SECRETS.length})`);
-    later(() => setSecretToast(null), 2200);
-  };
-
-  // After a few visits, a little ✨ hints at a letter secret not found yet.
-  useEffect(() => {
-    let visits = 0;
-    try { visits = Number(localStorage.getItem(VISITS_KEY) || 0) + 1; localStorage.setItem(VISITS_KEY, String(visits)); } catch { /* storage blocked */ }
-    if (visits < 3) return;
-    const id = window.setInterval(() => {
-      const left = (Object.keys(LETTER_SECRET) as Letter[]).filter(l => !useGameStore.getState().secretsFound.includes(LETTER_SECRET[l]));
-      if (!left.length) return;
-      setHint(left[Math.floor(Math.random() * left.length)]);
-      window.setTimeout(() => setHint(null), 2500);
-    }, 20000);
-    return () => window.clearInterval(id);
-  }, []);
-
-  useEffect(() => () => { window.clearTimeout(factTimer.current); window.clearTimeout(djTimer.current); }, []);
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const name = inputName.trim();
-    if (!name) return;
-    setUserName(name);
-    if (huntrxMode) {
-      found('huntrx');
-      setGameState('huntrx_splash');
-    } else {
-      setGameState('game_mode');
-    }
-  };
-
-  const tapQ = () => {
-    playClick();
-    found('q_fact');
-    setFactBubble(FUN_FACTS[Math.floor(Math.random() * FUN_FACTS.length)]);
-    window.clearTimeout(factTimer.current);
-    factTimer.current = window.setTimeout(() => setFactBubble(null), 4000);
-  };
-
-  const tapJoystick = () => {
-    if (djMode) return;
-    playClick();
-    // Count taps in a ref: fast taps can come before React re-renders with the new count.
-    const next = tapsRef.current + 1;
-    tapsRef.current = next;
-    setNoteClicks(next);
-    if (next >= 5) {
-      setDjMode(true);
-      playUnlock();
-      found('dj_mode');
-      window.clearTimeout(djTimer.current);
-      djTimer.current = window.setTimeout(() => { setDjMode(false); setNoteClicks(0); tapsRef.current = 0; }, 5000);
-    }
-  };
-
-  const openLetter = (l: 'F' | 'A') => {
-    if (opening) return;
-    setOpening(l);
-    playUnlock();
-    found(LETTER_SECRET[l]);
-    later(() => {
-      if (l === 'A') setGameState('secret_menu');
-      else openSecret('sticker_board', 'welcome');
-    }, 600);
-  };
+  const {
+    name: inputName, setName: setInputName, submit: handleSubmit, huntrx: huntrxMode, openLetter, opening, tapQ,
+    fact: factBubble, tapJoystick, taps: noteClicks, dj: djMode, hint, toast: secretToast, secretHQ,
+  } = useWelcome();
 
   const letterBtn = (l: Letter, onTap: () => void, label: string) => (
     <motion.button
@@ -302,7 +197,7 @@ const WelcomeScreen: React.FC = () => {
           className="mt-8"
         >
           <button
-            onClick={() => { playClick(); found('agent_hq'); openSecret('agent_hq', 'welcome'); }}
+            onClick={secretHQ}
             className="inline-flex items-center gap-2 min-h-[48px] px-5 rounded-full bg-white/10 text-violet-200 font-fredoka text-lg"
           >
             <span className="text-lg">🕵️‍♀️</span>

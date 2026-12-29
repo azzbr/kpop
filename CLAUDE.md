@@ -39,11 +39,12 @@ kpop-quiz/
     ├── utils/                # sounds.ts, dates.ts, dailyChallenge.ts, cleanText.ts, useSafeTimeout.ts
     ├── games/engine/         # Shared game engine (see below)
     ├── components/           # One file per screen
-    │   ├── home/             # Grid parts: GameTile, TodayStrip, WeeklyCard, homeLogic (+ test)
+    │   ├── home/             # tiles.ts (the list of games), useHome / useWelcome (what the pages show and do), grid parts, homeLogic (+ test)
     │   ├── games/            # New-style games built on the engine (+ *Logic.ts, *.test.ts); games/rush/ = the 3D city, slice/ and gems/ = drawn art and effects
     │   ├── quiz/AnswerPad.tsx # Shared answer UI for every question type
     │   ├── ui/               # ScreenFrame, GameMenu (one tile, several games), OnScreenKeyboard …
     │   └── online/           # Friends Arena games (online/quiz/QuizParty.tsx = the quiz show)
+    ├── looks/                # Other looks for Welcome, home and the game frame (?look=…), one folder each
     ├── online/               # Room transport (useRoom, localChannel), quiz engine (online/quiz/), banks
     └── data/                 # Content with tests: quiz/ banks, words, would-you-rather, real-or-fake, locker items
 ```
@@ -58,8 +59,8 @@ Every screen is a `gameState` string. `App.tsx` renders Welcome and the game gri
 To add a screen:
 1. Add the key to the `GameState` union in `store.ts`
 2. Add `my_key: lazy(() => import('./components/...'))` to `SCREENS` in `App.tsx`
-3. Add a tile to `TILES` in `GameModeSelection.tsx` with a `category` (`arcade | puzzle | quiz | party | create | me | teacher`). Set `isNew: true` for a while. Each icon is used once. A solo game with a score also gets a `MASTERY` entry (`data/mastery.ts`, see Home screen) and a place in `WEEKLY_ROTATION` (`utils/weeklyGame.ts`); the tests check both.
-4. A game that belongs to a family goes **inside a tile's menu** instead of getting its own tile (`ui/GameMenu.tsx`: Quiz Arena → Classic / Lightning / Real or Fake? / Emoji Guess; Duels → Tug-of-War / Reaction Duel / Buzzer Battle; Chess Academy has its own menu). Each keeps its own gameId and screen and takes an optional `onBack` (menu); list it in `INSIDE` in `GameModeSelection.tsx` so it can still be the game of the week, a favourite or in Jump back in
+3. Add a tile to `TILES` in `components/home/tiles.ts` with a `category` (`arcade | puzzle | quiz | party | create | me | teacher`). Set `isNew: true` for a while. Each icon is used once. A solo game with a score also gets a `MASTERY` entry (`data/mastery.ts`, see Home screen) and a place in `WEEKLY_ROTATION` (`utils/weeklyGame.ts`); the tests check both.
+4. A game that belongs to a family goes **inside a tile's menu** instead of getting its own tile (`ui/GameMenu.tsx`: Quiz Arena → Classic / Lightning / Real or Fake? / Emoji Guess; Duels → Tug-of-War / Reaction Duel / Buzzer Battle; Chess Academy has its own menu). Each keeps its own gameId and screen and takes an optional `onBack` (menu); list it in `INSIDE` in `components/home/tiles.ts` so it can still be the game of the week, a favourite or in Jump back in
 5. Every screen needs a clear Back button → `setGameState('game_mode')`, marked `data-back` so Android's back gesture presses it in the installed app (ScreenFrame / GameShell do this for you)
 
 ### Store (`store.ts`)
@@ -98,6 +99,13 @@ The old scattered localStorage keys (`kpop_xp`, `ninja_best`, …) are imported 
 Top to bottom: level badge, `TodayStrip` (🔥 streak from `getStreak`, 🐾 pet line, ⭐ star total → Trophy Room), event/update banners, daily challenge + `WeeklyCard` (side by side from tablet width), 🎲 Surprise Me (`pickSurpriseGame`: games with 0–1★ not opened lately are 3× as likely), **▶ Jump back in** (`recent`, last 4; `noteOpened` in `open()` for game tiles, not 'me' tiles), **⭐ My favourites** (`favourites`, ☆ button on every tile, max 20), then the categories. Each `<section>` has an `aria-label` equal to its `<h2>` — a tile can appear in several sections, so e2e tests scope with `getByRole('region', { name })`. Rules in `home/homeLogic.ts` (+ test).
 - `home/GameTile.tsx`: tile button + a sibling ☆/⭐ favourite button (bottom-right; NEW sits top-right), stars line `⭐⭐☆ · 🏅 Best: …`, "🌟 2× XP" chip on the weekly game, gold card + 🏆 at 3★ (`data-mastered`).
 - **Mastery stars** (`data/mastery.ts` + test): 1★/2★/3★ score thresholds per solo game in its own finishRound units, computed from `highScores` (no saved stars, old bests count). 2★ ≈ the daily target, 3★ ≤ the game's max. Word Guess has none (score 0/1). Thresholds are first guesses — tune them after watching her play. MASTERY is keyed by `gameId`: when a tile holds several scored games, the entry names its `screen` (the tile's `scoreKey` is the one shown on the tile), and `weekly: false` keeps one out of `WEEKLY_ROTATION` (`chess_bot`).
+
+### 🎨 Looks (`src/looks/`, Dec 2026)
+Three other looks for the welcome screen, the home page and the frame round the games: `paper` (Paper Town), `market` (Night Market), `shapes` (Big Shapes). The brief and the designs are in `design/looks/`. Classic is the default; `?look=<id>` switches this device (content key `look`), `?look=classic` goes back, and the Grown-ups corner offers looks with `ready: true` (`LookPicker.tsx`).
+- **One model, several pages:** `useHome()` and `useWelcome()` hold everything a page shows and does; the classic pages and all looks use them. A new game goes into `home/tiles.ts` and shows up in every look (a look also needs a drawing for it). `home.featured` = one of `SHOWPIECES` a day.
+- **A look is one folder** (`look.ts`, `Welcome.tsx`, `Home.tsx`, `skin.css`, `fonts/`, `art/`), loaded only when it is on. `useLook()` in App sets `<html data-look>`; `skin.css` restyles the shared frame through the `fq-*` classes on ScreenFrame, GameShell and GameMenu (they have no style of their own). `looks.test.ts` checks that a look touches nothing outside itself.
+- **Rooms:** a look may show a section as a room (`home.openRoom`); the open one is `homeRoom` in the store (never saved) so it is still open after a game, and Android's back closes it.
+- `e2e/looks.spec.ts` runs the same checks on every look: all games reachable, sizes, secrets, nothing loaded from another site.
 
 ### 🏃 Rush Runner (`kpop_rush`, 3D since Dec 2026)
 One tile, two runners. `components/games/RushRunner.tsx` picks by the content key `rush_style`: the **3D city** (default, `gameId rush_3d`) or the **classic** side-on runner (`KPopRushGame.tsx`, `gameId kpop_rush`, City and Dino Valley worlds, `rush_world`). A device without WebGL 2 (`rush/canDraw3D.ts`), or where the models don't load, gets the classic by itself. Each has its own scores, stars and badges; only the 3D one is in the weekly rotation and the daily challenge.

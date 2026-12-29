@@ -153,17 +153,17 @@ export default function GameShell(props: GameShellProps) {
   };
 
   return (
-    <div className="arcade-bg game-surface fixed inset-0 z-40 flex flex-col text-white"
+    <div className="fq-game arcade-bg game-surface fixed inset-0 z-40 flex flex-col text-white"
       style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}>
       {result?.celebrate && <ConfettiBurst count={80} durationMs={3000} />}
 
-      <header className="flex items-center gap-3 px-3 py-2 bg-black/30">
-        <button data-back onClick={back} className="min-h-[48px] px-4 rounded-full bg-white/15 font-fredoka text-lg">← Back</button>
-        <h1 className="flex-1 font-fredoka text-xl md:text-2xl truncate">{icon} {title}</h1>
+      <header className="fq-bar flex items-center gap-3 px-3 py-2 bg-black/30">
+        <button data-back onClick={back} className="fq-back min-h-[48px] px-4 rounded-full bg-white/15 font-fredoka text-lg">← Back</button>
+        <h1 className="fq-title flex-1 font-fredoka text-xl md:text-2xl truncate">{icon} {title}</h1>
         <span className="font-nunito text-yellow-300 text-base hidden sm:block">🏅 {formatScore(best)}</span>
-        <button onClick={openMusic} className="min-h-[48px] min-w-[48px] rounded-full bg-white/15 text-2xl" aria-label="Music">🎵</button>
+        <button onClick={openMusic} className="fq-round min-h-[48px] min-w-[48px] rounded-full bg-white/15 text-2xl" aria-label="Music">🎵</button>
         {status === 'playing' && (
-          <button onClick={() => { playClick(); props.onPause(); }} className="min-h-[48px] min-w-[48px] rounded-full bg-white/15 text-2xl" aria-label="Pause">⏸️</button>
+          <button onClick={() => { playClick(); props.onPause(); }} className="fq-round min-h-[48px] min-w-[48px] rounded-full bg-white/15 text-2xl" aria-label="Pause">⏸️</button>
         )}
       </header>
 
@@ -176,7 +176,7 @@ export default function GameShell(props: GameShellProps) {
               <motion.div
                 initial={{ scale: 0.85, y: 20 }} animate={{ scale: 1, y: 0 }}
                 transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-                className="my-auto w-full max-w-md rounded-3xl bg-indigo-950/95 border-2 border-fuchsia-400/60 p-6 text-center shadow-2xl"
+                className="fq-card my-auto w-full max-w-md rounded-3xl bg-indigo-950/95 border-2 border-fuchsia-400/60 p-6 text-center shadow-2xl"
               >
                 {status === 'ready' && (
                   <>
@@ -184,7 +184,7 @@ export default function GameShell(props: GameShellProps) {
                     <h2 className="font-fredoka text-3xl mb-3">{title}</h2>
                     {props.readyContent}
                     <button onClick={() => { playClick(); props.onStart(); }}
-                      className="mt-4 w-full min-h-[56px] rounded-full bg-gradient-to-r from-fuchsia-500 to-orange-400 font-fredoka text-2xl shadow-lg">
+                      className="fq-play mt-4 w-full min-h-[56px] rounded-full bg-gradient-to-r from-fuchsia-500 to-orange-400 font-fredoka text-2xl shadow-lg">
                       {props.startLabel ?? '▶ Play'}
                     </button>
                   </>
@@ -195,10 +195,10 @@ export default function GameShell(props: GameShellProps) {
                     <div className="text-6xl mb-2">⏸️</div>
                     <h2 className="font-fredoka text-3xl mb-4">Paused</h2>
                     <button onClick={() => { playClick(); props.onResume(); }}
-                      className="w-full min-h-[56px] rounded-full bg-gradient-to-r from-green-500 to-emerald-500 font-fredoka text-2xl mb-3">
+                      className="fq-play w-full min-h-[56px] rounded-full bg-gradient-to-r from-green-500 to-emerald-500 font-fredoka text-2xl mb-3">
                       ▶ Keep playing
                     </button>
-                    <button onClick={back} className="w-full min-h-[48px] rounded-full bg-white/15 font-fredoka text-lg">Quit</button>
+                    <button onClick={back} className="fq-quiet w-full min-h-[48px] rounded-full bg-white/15 font-fredoka text-lg">Quit</button>
                   </>
                 )}
 
@@ -207,7 +207,7 @@ export default function GameShell(props: GameShellProps) {
                     <div className="text-6xl mb-1">{result?.celebrate ? '🏆' : result?.isBest && score > 0 ? '👍' : '💥'}</div>
                     <h2 className="font-fredoka text-3xl mb-1">{result?.celebrate ? 'New best!' : props.overTitle ?? 'Game over'}</h2>
                     {result?.celebrate && props.overTitle && <p className="font-nunito text-violet-200 mb-1">{props.overTitle}</p>}
-                    <div className="font-fredoka text-5xl text-yellow-300 my-2">{formatScore(score)}</div>
+                    <div className="fq-score font-fredoka text-5xl text-yellow-300 my-2">{formatScore(score)}</div>
                     <p className="font-nunito text-violet-200 mb-3">Best: {formatScore(Math.max(best, score))}</p>
                     {props.overStats && (
                       <div className="grid grid-cols-2 gap-2 mb-3">
@@ -226,10 +226,10 @@ export default function GameShell(props: GameShellProps) {
                     <div className="mb-3" />
                     {props.overExtra}
                     <button onClick={() => { playClick(); props.onStart(); }}
-                      className="w-full min-h-[56px] rounded-full bg-gradient-to-r from-fuchsia-500 to-orange-400 font-fredoka text-2xl mb-3">
+                      className="fq-play w-full min-h-[56px] rounded-full bg-gradient-to-r from-fuchsia-500 to-orange-400 font-fredoka text-2xl mb-3">
                       {props.againLabel ?? '🔁 Play again'}
                     </button>
-                    <button onClick={back} className="w-full min-h-[48px] rounded-full bg-white/15 font-fredoka text-lg">{props.leaveLabel ?? 'Pick another game'}</button>
+                    <button onClick={back} className="fq-quiet w-full min-h-[48px] rounded-full bg-white/15 font-fredoka text-lg">{props.leaveLabel ?? 'Pick another game'}</button>
                   </>
                 )}
               </motion.div>

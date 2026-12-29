@@ -11,6 +11,7 @@ import BadgeToast from './components/BadgeToast';
 import PumpkinHunt from './components/events/PumpkinHunt';
 import WinterSnow from './components/events/WinterSnow';
 import { useEventTheme } from './events/useEventTheme';
+import { useLook } from './looks';
 import ScreenErrorBoundary from './components/ui/ScreenErrorBoundary';
 import { getInstallState } from './utils/appInstall';
 import { installBackGuard } from './utils/backGuard';
@@ -83,7 +84,9 @@ const Loading = () => (
 
 function App() {
   const gameState = useGameStore(s => s.gameState);
+  const homeRoom = useGameStore(s => s.homeRoom);
   useEventTheme();
+  const look = useLook();
 
   // A refresh while in a Friends Arena room (or iPad Safari reloading a sleeping tab) goes
   // straight back into the room instead of the welcome screen. (Key from online/useRoom.ts.)
@@ -97,9 +100,10 @@ function App() {
   useEffect(() => {
     if (!getInstallState().asApp) return;
     const g = installBackGuard({
-      isHome: () => ['welcome', 'game_mode'].includes(useGameStore.getState().gameState),
+      isHome: () => { const s = useGameStore.getState(); return s.gameState === 'welcome' || (s.gameState === 'game_mode' && !s.homeRoom); },
       fallback: () => {
         const s = useGameStore.getState();
+        s.setHomeRoom(null);
         if (s.secretReturn) s.leaveSecret(); else s.setGameState('game_mode');
       },
     });
@@ -107,7 +111,7 @@ function App() {
     g.sync();
     return () => { g.dispose(); guard.current = null; };
   }, []);
-  useEffect(() => { guard.current?.sync(); }, [gameState]);
+  useEffect(() => { guard.current?.sync(); }, [gameState, homeRoom]);
 
   const goHome = () => {
     const s = useGameStore.getState();
@@ -115,8 +119,8 @@ function App() {
   };
 
   const renderCurrentScreen = () => {
-    if (gameState === 'welcome') return <WelcomeScreen key="welcome" />;
-    if (gameState === 'game_mode') return <GameModeSelection key="game_mode" />;
+    if (gameState === 'welcome') return look ? <look.Welcome key="welcome" /> : <WelcomeScreen key="welcome" />;
+    if (gameState === 'game_mode') return look ? <look.Home key="game_mode" /> : <GameModeSelection key="game_mode" />;
     const Screen = SCREENS[gameState];
     return Screen ? <Screen key={gameState} /> : <WelcomeScreen key="welcome" />;
   };

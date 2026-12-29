@@ -235,6 +235,9 @@ interface GameStore {
 
   /** Where a Secret Club screen's Back goes (not saved). */
   secretReturn: GameState | null;
+  /** A look's home page can have rooms (Puzzles, Create…): the one that is open. Never saved. */
+  homeRoom: string | null;
+  setHomeRoom: (room: string | null) => void;
 
   // Actions
   setGameState: (state: GameState) => void;
@@ -504,6 +507,8 @@ export const useGameStore = create<GameStore>()(
 
       setGameState: (state) => set({ gameState: state }),
       secretReturn: null,
+      homeRoom: null,
+      setHomeRoom: (room) => { if (get().homeRoom !== room) set({ homeRoom: room }); },
       openSecret: (screen, returnTo) => set({ gameState: screen, secretReturn: returnTo }),
       leaveSecret: () => set({ gameState: get().secretReturn ?? 'secret_menu', secretReturn: null }),
       setUserName: (name) => set({ userName: name }),

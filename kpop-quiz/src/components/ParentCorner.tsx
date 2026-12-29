@@ -5,6 +5,7 @@ import { localDateKey } from '../utils/dates';
 import { playClick } from '../utils/sounds';
 import ClubSetup from './grownups/ClubSetup';
 import TeacherSetup from './grownups/TeacherSetup';
+import LookPicker from '../looks/LookPicker';
 import AppSetup from './grownups/AppSetup';
 import { useInstallState } from '../utils/appInstall';
 import { gameName } from './trophyRoomLogic';
@@ -117,6 +118,8 @@ export default function ParentCorner() {
               </div>
             </section>
 
+            <LookPicker />
+
             <section className="rounded-3xl bg-white/10 p-5 space-y-4">
               <h2 className="font-fredoka text-2xl">Sound</h2>
               <label className="flex items-center gap-4">
@@ -167,7 +170,7 @@ export default function ParentCorner() {
                 <li>Robo Quest code blocks: <b>Blockly</b> by Google and the Raspberry Pi Foundation (Apache licence 2.0).</li>
                 <li>Rush Runner's 3D city: drawn with <b>three.js</b> (MIT licence), with runners, cars and buildings by <b>Kay Lousberg</b> (kaylousberg.com, public domain, CC0).</li>
                 <li>Flight Compass: made by our family. Its globe uses <b>d3-geo</b>, <b>d3-array</b> and <b>topojson-client</b> by Mike Bostock (ISC licence), with map and city data from <b>Natural Earth</b> (public domain).</li>
-                <li>Fonts: <b>Fredoka One</b>, <b>Nunito</b> and <b>Oswald</b> (SIL Open Font Licence).</li>
+                <li>Fonts: <b>Fredoka One</b>, <b>Nunito</b>, <b>Oswald</b>, <b>Grandstander</b>, <b>Bungee</b>, <b>Figtree</b>, <b>Titan One</b> and <b>Lexend</b> (SIL Open Font Licence).</li>
               </ul>
               <p className="font-nunito text-sm text-violet-300 mt-2">The full licence texts come with the app in <b>licenses.txt</b>. Everything else — games, pictures, levels and pieces — was made for Fun Quest.</p>
             </section>

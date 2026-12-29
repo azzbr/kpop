@@ -35,3 +35,13 @@ export function pickSurpriseGame(
   }
   return visible[visible.length - 1];
 }
+
+/** The games good enough to be the large one at the top of a look's home page, one a day in turn. */
+export const SHOWPIECES: GameState[] = ['kpop_rush', 'sparkle_match', 'ninja_slice', 'flight_compass', 'paper_clash', 'stack_lab', 'robo_quest'];
+
+/** Today's showpiece. `dateKey` is a local date (YYYY-MM-DD). */
+export function featuredFor(dateKey: string): GameState {
+  const [y, m, d] = dateKey.split('-').map(Number);
+  const day = Math.floor(Date.UTC(y, m - 1, d) / 86_400_000);
+  return SHOWPIECES[day % SHOWPIECES.length];
+}

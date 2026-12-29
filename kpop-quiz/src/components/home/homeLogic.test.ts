@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { GameState } from '../../store';
-import { pickSurpriseGame, pushRecent, toggleIn } from './homeLogic';
+import { pickSurpriseGame, pushRecent, toggleIn, SHOWPIECES, featuredFor } from './homeLogic';
+import { TILES } from './tiles';
 
 describe('recent games', () => {
   it('puts the newest first, drops duplicates and keeps 6', () => {
@@ -50,5 +51,17 @@ describe('Surprise Me', () => {
     expect(count([])).toEqual({ paper_clash: 300, game_2048: 100, truth_or_dare: 100 });
     // Opened lately → back to a normal chance.
     for (const n of Object.values(count(['paper_clash']))) expect(Math.abs(n - 500 / 3)).toBeLessThanOrEqual(1);
+  });
+});
+
+describe('the featured game', () => {
+  it('changes every day and comes round again after a week', () => {
+    const week = ['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07', '2027-01-08', '2027-01-09', '2027-01-10'].map(featuredFor);
+    expect(new Set(week)).toEqual(new Set(SHOWPIECES));
+    expect(featuredFor('2027-01-11')).toBe(week[0]);
+    expect(featuredFor('2027-03-01')).not.toBe(featuredFor('2027-02-28'));
+  });
+  it('is always a tile of its own', () => {
+    for (const id of SHOWPIECES) expect(TILES.map(t => t.id)).toContain(id);
   });
 });

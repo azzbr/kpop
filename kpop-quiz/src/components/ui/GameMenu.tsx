@@ -31,7 +31,7 @@ export default function GameMenu<T extends string>({ title, icon, intro, rooms, 
           const stars = r.scoreKey && r.scoreKey in MASTERY ? starsFor(r.scoreKey, best) : null;
           return (
             <button key={r.id} onClick={() => { playClick(); onPick(r.id); }}
-              className={`min-h-[132px] rounded-3xl p-5 text-left bg-gradient-to-br ${r.colour} border border-white/15 flex items-center gap-4`}>
+              className={`fq-room min-h-[132px] rounded-3xl p-5 text-left bg-gradient-to-br ${r.colour} border border-white/15 flex items-center gap-4`}>
               <span className="shrink-0 text-6xl">{r.icon}</span>
               <span className="min-w-0">
                 <h2 className="font-fredoka text-2xl leading-tight">{r.title}</h2>

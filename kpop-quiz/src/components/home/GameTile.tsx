@@ -41,6 +41,7 @@ export default function GameTile({ tile, best, fav, weekly, delay = 0, onOpen, o
         whileHover={{ scale: 1.03 }}
         whileTap={{ scale: 0.97 }}
         onClick={onOpen}
+        data-game={tile.id}
         className={`relative w-full text-left rounded-2xl p-4 pr-12 backdrop-blur-sm shadow-lg flex items-center gap-4 min-h-[88px] ${
           mastered ? 'bg-amber-400/15 border-2 border-amber-300 shadow-amber-500/30' : 'bg-white/10 hover:bg-white/15 border border-white/15'
         }`}
