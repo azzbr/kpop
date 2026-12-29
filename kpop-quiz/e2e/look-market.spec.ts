@@ -71,8 +71,7 @@ test('Bop answers, the pet wakes up, and the signpost walks to a block of the st
   // The lights of a stall come on when she walks up to it, and stay on.
   const chess = home.locator('.nm-row .nm-stall').filter({ has: page.locator('[data-game="chess_academy"]') });
   await expect(chess).toHaveAttribute('data-dark', '');
-  await chess.scrollIntoViewIfNeeded();
-  await page.mouse.wheel(0, 200);
+  await chess.evaluate(el => el.scrollIntoView({ block: 'center' }));
   await expect(chess).not.toHaveAttribute('data-dark');
 
   for (const [sign, block] of [['My stuff', 'My Stuff'], ['Puzzles', 'Puzzle Lane'], ['Party', 'Party Square']]) {
@@ -163,18 +162,13 @@ test('the classroom opens at the end of the street with the teacher’s PIN', as
   expect((await readSave(page))?.state.userName).toBe('Mia');
 });
 
-test('in winter there is snow on the awnings; in February there is none', async ({ page }) => {
-  await page.clock.setFixedTime(new Date('2026-12-20T12:00:00'));
-  await market(page, MIA);
-  await expect(page.locator('html[data-event="winter"]')).toHaveCount(1);
-  const snow = () => page.locator('.nm-row .nm-awning').first().evaluate(e => getComputedStyle(e, '::after').content);
-  expect(await snow()).toBe('""');
-  await expect(page.getByTestId('event-banner')).toBeVisible();
-  await page.clock.setFixedTime(new Date('2027-02-08T12:00:00'));
-  await page.goto('/?nosw&look=market');
-  await page.locator('button[type="submit"]').click();
-  await expect(page.getByTestId('home')).toBeVisible();
-  await expect(page.locator('html[data-event]')).toHaveCount(0);
-  await expect(page.getByTestId('event-banner')).toHaveCount(0);
-  expect(await snow()).toBe('none');
-});
+// Two pages, not one with a second date: a faked clock doesn't survive a new page load in WebKit.
+for (const [when, date, snowing] of [['in winter there is snow on the awnings, and the season has its stand', '2026-12-20', true], ['in February the snow is gone', '2027-02-08', false]] as const) {
+  test(when, async ({ page }) => {
+    await page.clock.setFixedTime(new Date(`${date}T12:00:00`));
+    await market(page, MIA);
+    await expect(page.locator('html[data-event="winter"]')).toHaveCount(snowing ? 1 : 0);
+    await expect(page.getByTestId('event-banner')).toHaveCount(snowing ? 1 : 0);
+    expect(await page.locator('.nm-row .nm-awning').first().evaluate(e => getComputedStyle(e, '::after').content)).toBe(snowing ? '""' : 'none');
+  });
+}

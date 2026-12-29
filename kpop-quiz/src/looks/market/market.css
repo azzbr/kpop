@@ -23,6 +23,9 @@
 .nm-phone-only, .nm-land-only { display: none !important; }
 .nm-icon { display: block; flex: none; }
 
+/* The last bit under the page is the wall of the houses at the end of the street. */
+.nm-home { background: #23266a; }
+
 /* ---- the top of the street ---- */
 .nm-first { position: relative; isolation: isolate; overflow: hidden; padding: calc(20px + env(safe-area-inset-top)) var(--side) 36px; }
 .nm-sky { position: absolute; z-index: -2; inset: 0; background: var(--sky-line) center 0 / 834px 520px repeat-x, linear-gradient(#12143a, #171a49 519px, #23266a 520px); }
