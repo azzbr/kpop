@@ -97,6 +97,11 @@
 .shp-game.b-pink > .shp-block { background: #ff8fc4; } .shp-game.b-teal > .shp-block { background: #14b8a0; } .shp-game.b-mist > .shp-block { background: #e9ebf5; }
 .shp-mosaic { display: grid; gap: calc(16 * var(--u)); grid-auto-rows: minmax(calc(212 * var(--u)), auto); }
 .is-phone .shp-mosaic { gap: calc(12 * var(--u)); grid-auto-rows: minmax(calc(192 * var(--u)), auto); }
+/* The first frame after the screen got narrow: the page still has its wide layout, so the blocks fall into two columns by themselves. */
+@media (max-width: 699px) and (orientation: portrait) {
+  .shapes-page:not(.is-phone) .shp-mosaic { grid-template-columns: 1fr 1fr !important; }
+  .shapes-page:not(.is-phone) .shp-mosaic > .shp-game { grid-area: auto !important; }
+}
 .shp-game .shp-block { width: 100%; height: 100%; padding: calc(17 * var(--u)) calc(18 * var(--u)) max(64px, calc(66 * var(--u))); gap: calc(6 * var(--u)); }
 .shp-game.no-heart .shp-block { padding-bottom: calc(14 * var(--u)); }
 .is-phone .shp-game .shp-block { padding: calc(15 * var(--u)) calc(16 * var(--u)) 62px; gap: calc(5 * var(--u)); }
@@ -305,7 +310,7 @@
 .is-phone .shp-door:not(:first-child, .is-me) .shp-art { width: calc(128 * var(--u)); height: calc(128 * var(--u)); }
 
 /* The season. */
-.shp-season { position: relative; z-index: 1; overflow: hidden; isolation: isolate; border-radius: calc(32 * var(--u)); padding: calc(10 * var(--u)) calc(300 * var(--u)) calc(10 * var(--u)) calc(10 * var(--u)); min-height: calc(226 * var(--u)); display: flex; align-items: center; }
+.shp-season { position: relative; z-index: 1; overflow: hidden; isolation: isolate; border-radius: calc(32 * var(--u)); padding: calc(10 * var(--u)) min(calc(300 * var(--u)), 38%) calc(10 * var(--u)) calc(10 * var(--u)); min-height: calc(226 * var(--u)); display: flex; align-items: center; }
 .shp-season.is-alone { padding-right: calc(10 * var(--u)); }
 .shp-guest { position: absolute; z-index: -1; inset: 0 0 0 auto; width: calc(300 * var(--u)); overflow: hidden; pointer-events: none; }
 .shp-guest .shp-snowman { position: absolute; right: calc(34 * var(--u)); bottom: calc(-40 * var(--u)); width: calc(224 * var(--u)); height: calc(246 * var(--u)); }
