@@ -77,11 +77,33 @@ for (const look of ['classic', ...LOOK_IDS]) {
       await home(page, look);
       for (const [width, height] of [[834, 1194], [1194, 834], [1366, 1024], [390, 844], [360, 740]]) {
         await page.setViewportSize({ width, height });
+        // A look may switch to another layout here: that is drawn in the next frame or two.
+        await page.evaluate(() => new Promise<void>(done => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => done())))));
         const at = `${width}×${height}`;
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `sideways scroll at ${at}`).toBeLessThanOrEqual(0);
         const small = await page.getByTestId('home').locator('button:visible').evaluateAll(list => list.map(b => ({ name: b.getAttribute('aria-label') ?? b.textContent ?? '', r: b.getBoundingClientRect() })).filter(b => b.r.width < 43.5 || b.r.height < 43.5).map(b => `${b.name.slice(0, 40)} ${Math.round(b.r.width)}×${Math.round(b.r.height)}`));
         expect(small, `small buttons at ${at}`).toEqual([]);
       }
+    });
+
+    test('nothing sticks out sideways while one screen turns into the next', async ({ page }) => {
+      await openApp(page, `/?nosw&look=${look}`, { seed: { [SAVE_KEY]: SAVE } });
+      await expect(page.locator('#player-name')).toHaveValue('Mia');
+      // Every frame from here on: how far is anything past the right edge?
+      await page.evaluate(() => {
+        const w = window as unknown as { __out: number };
+        w.__out = 0;
+        const look = () => { const d = document.documentElement; w.__out = Math.max(w.__out, d.scrollWidth - d.clientWidth); requestAnimationFrame(look); };
+        look();
+      });
+      await page.locator('button[type="submit"]').click();
+      await expect(page.getByTestId('home')).toBeVisible();
+      await (await show(page, 'puzzle', 'untangle')).click();
+      await expect(page.getByTestId('game-card')).toBeVisible();
+      await page.locator('[data-back]').first().click();
+      await expect(page.getByTestId('home')).toBeVisible();
+      await page.getByRole('button', { name: /Back to Welcome/ }).or(page.getByTestId('home').locator('[data-back]')).first().click();
+      expect(await page.evaluate(() => (window as unknown as { __out: number }).__out)).toBe(0);
     });
 
     test('keeps the secrets on the welcome screen', async ({ page }) => {
@@ -111,4 +133,26 @@ test('a look stays on after a restart, and classic comes back', async ({ page })
   await expect(page.locator('html[data-look]')).toHaveCount(0);
   await page.goto('/?nosw');
   await expect(page.locator('html[data-look]')).toHaveCount(0);
+});
+
+test('a grown-up picks a look in the Grown-ups corner, and picks classic again', async ({ page }) => {
+  await home(page, 'classic');
+  const pick = async (name: RegExp) => {
+    await page.getByRole('button', { name: /Grown-ups/ }).click();
+    const [, a, b] = /(\d+) × (\d+)/.exec((await page.getByText(/^\d+ × \d+ = \?$/).textContent())!)!;
+    for (const d of String(Number(a) * Number(b))) await page.getByRole('button', { name: d, exact: true }).click();
+    await page.getByRole('button', { name: 'OK', exact: true }).click();
+    const choice = page.getByRole('group', { name: 'Look' }).getByRole('button', { name });
+    await choice.click();
+    await expect(choice).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('[data-back]').first().click();
+    await expect(page.getByTestId('home')).toBeVisible();
+  };
+  for (const [name, id] of [[/Paper Town/, 'paper'], [/Night Market/, 'market'], [/Big Shapes/, 'shapes']] as const) {
+    await pick(name);
+    await expect(page.locator(`html[data-look="${id}"]`)).toHaveCount(1);
+  }
+  await pick(/Classic/);
+  await expect(page.locator('html[data-look]')).toHaveCount(0);
+  await expect(page.getByText('Pick a game.')).toBeVisible();
 });

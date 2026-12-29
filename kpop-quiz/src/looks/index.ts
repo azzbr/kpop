@@ -43,6 +43,9 @@ export function useLook(): Look | null {
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', look ? look.themeColor : CLASSIC_COLOR);
     // Offline or a file missing after an update: the look's pages bring the same file, and tell her.
     look?.skin().catch(() => { /* see above */ });
+    if (!look) return;
+    const t = window.setTimeout(() => { look.warm().catch(() => { /* tried again when she goes there */ }); }, 400);
+    return () => window.clearTimeout(t);
   }, [id, look]);
   return look;
 }

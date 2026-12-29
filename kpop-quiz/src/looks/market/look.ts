@@ -9,6 +9,7 @@ const look: Look = {
   swatch: ['#12143a', '#ffc56b', '#e5484d'],
   Welcome: lazy(() => import('./Welcome')),
   Home: lazy(() => import('./Home')),
+  warm: () => import('./Home'),
   skin: () => import('./skin.css'),
 };
 export default look;

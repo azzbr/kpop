@@ -1,5 +1,7 @@
 /* The gate of the Night Market (Welcome.tsx). Shares its parts with market.css. */
-.nm-welcome { display: flex; flex-direction: column; isolation: isolate; padding: calc(18px + env(safe-area-inset-top)) var(--side) calc(14px + env(safe-area-inset-bottom)); transform-origin: 50% 45%; }
+.App > .nm-threshold.nm-threshold.nm-threshold.nm-threshold.nm-threshold { padding-bottom: 0; }
+.nm-threshold { overflow: hidden; background: #12143a; }
+.nm-welcome { display: flex; flex-direction: column; isolation: isolate; padding: calc(18px + env(safe-area-inset-top)) var(--side) calc(24px + env(safe-area-inset-bottom)); transform-origin: 50% 45%; }
 .nm-floor { position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; top: 56%; background: var(--cobbles) center 10px / 420px 190px, linear-gradient(#4b3f80, #3a2f66 60px, #211f54); }
 .nm-string-gate { position: absolute; z-index: 0; left: 0; right: 0; top: 0; height: 120px; }
 .nm-toast { position: fixed; z-index: 50; top: calc(18px + env(safe-area-inset-top)); left: 0; right: 0; width: fit-content; margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: 12px 22px; border-radius: 14px; background: #fff1cf; color: #3a1840; font-weight: 800; font-size: 20px; box-shadow: 0 5px 0 #a8683a; }

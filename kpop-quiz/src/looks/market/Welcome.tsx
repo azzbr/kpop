@@ -37,8 +37,11 @@ export default function Welcome() {
   );
 
   return (
+    // She walks in through the gate: the page zooms inside a box that cuts it off at the screen's edge.
+    // (Anything that sticks out sideways, even for a moment, makes iPad Safari resize the page.)
+    <motion.div className="nm-threshold" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.32 }}>
     <motion.div ref={root} className={`nm nm-welcome ${w.dj ? 'nm-dj' : ''} ${w.huntrx ? 'nm-super' : ''}`} style={PAGE_TILES}
-      initial={{ opacity: 0 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 1.12 }} transition={{ duration: 0.32 }}>
+      animate={{ scale: 1 }} exit={{ scale: 1.12 }} transition={{ duration: 0.32 }}>
       <Defs />
       <div className="nm-sky" aria-hidden />
       <div className="nm-floor" aria-hidden />
@@ -95,6 +98,7 @@ export default function Welcome() {
         <button type="button" className="nm-hq" onClick={w.secretHQ}><GlassIcon />Secret HQ</button>
         <div className="nm-count"><Suspense fallback={null}><OnlineCount /></Suspense></div>
       </div>
+    </motion.div>
     </motion.div>
   );
 }

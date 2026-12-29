@@ -13,6 +13,8 @@ export interface Look {
   swatch: [string, string, string];
   Welcome: LazyExoticComponent<ComponentType>;
   Home: LazyExoticComponent<ComponentType>;
+  /** Fetches the home page early, while the welcome screen is up, so "Loading…" doesn't flash in between. */
+  warm: () => Promise<unknown>;
   /** Fonts, and the colours of the frame round every game (.fq-* classes). */
   skin: () => Promise<unknown>;
 }
