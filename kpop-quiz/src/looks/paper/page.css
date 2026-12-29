@@ -133,6 +133,7 @@
 .pt-words { display: flex; flex-direction: column; flex: 1; gap: 2px; min-width: 0; padding: 10px 3px 2px; }
 /* The heart sits in the last line: next to the stars, or in a line of its own. */
 .pt-card:not(.pt-card-small):not(:has(.pt-score)) .pt-words { padding-bottom: 40px; }
+.pt .pt-things .pt-card .pt-words { justify-content: center; min-height: 46px; padding: 8px 44px 2px 3px; }
 .pt-name { font-size: 20px; font-weight: 800; line-height: 1.08; overflow-wrap: break-word; }
 .pt-about { font-size: 16px; font-weight: 500; line-height: 1.22; color: var(--soft); }
 .pt-note { font-size: 16px; font-weight: 600; color: var(--soft); }
