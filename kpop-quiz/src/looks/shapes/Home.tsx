@@ -16,11 +16,11 @@ import { HEROES } from './art/heroes';
 import { EXTRA } from './art/others';
 import { petArt } from './art/pets';
 import { Bop, CloudCat, Pumpkin, Snowman } from './art/friends';
-import { seasonNow, useScreen, useWatch } from './hooks';
+import { seasonNow, shortTitle, useScreen, useWatch } from './hooks';
 import type { Screen } from './hooks';
 import { areaOf, mosaic, shapeOf } from './mosaic';
 import type { Columns } from './mosaic';
-import { GameBlock, Marks, Pic, Star, shortTitle } from './parts';
+import { GameBlock, Marks, Pic, Star } from './parts';
 // The live count loads separately (it brings the realtime client).
 const OnlineCount = lazy(() => import('../../components/ui/OnlineCount'));
 
@@ -66,7 +66,7 @@ export default function ShapesHome() {
 
   return (
     <motion.div ref={page} data-testid="home" className={`shapes-page is-${screen}`} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
-      <div className="shp-sheet">
+      <div className={`shp-sheet ${room ? 'is-room' : ''}`}>
         {room ? <Room key={room.id} {...shared} room={room} /> : <Front {...shared} />}
       </div>
       <TeacherGate home={home} />
@@ -76,11 +76,14 @@ export default function ShapesHome() {
 
 interface Shared { home: Home; screen: Screen; fresh: Record<string, number>; onHeart: (g: HomeGame) => (el: HTMLElement) => void }
 
-function Blocks({ games, columns, home, fresh, onHeart }: Shared & { games: HomeGame[]; columns: Columns }) {
-  const places = mosaic(games.length, columns);
+/** Up to this many games, a room gives them the whole screen. */
+const FEW = 5;
+
+function Blocks({ games, columns, home, fresh, onHeart, roomy = false }: Shared & { games: HomeGame[]; columns: Columns; roomy?: boolean }) {
+  const places = mosaic(games.length, columns, roomy);
   return (
-    <div className="shp-mosaic" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
-      {games.map((g, i) => <GameBlock key={g.id} game={g} shape={shapeOf(places[i])} area={areaOf(places[i])} index={i} fresh={fresh[g.id]} onOpen={() => home.open(g.id)} onHeart={onHeart(g)} />)}
+    <div className={`shp-mosaic ${roomy ? `is-roomy has-${games.length}` : ''}`} style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
+      {games.map((g, i) => <GameBlock key={g.id} game={g} shape={shapeOf(places[i])} area={areaOf(places[i])} index={i} fresh={fresh[g.id]} roomy={roomy} onOpen={() => home.open(g.id)} onHeart={onHeart(g)} />)}
     </div>
   );
 }
@@ -98,7 +101,7 @@ function Front(p: Shared) {
   const row = home.recent.length ? home.recent : starters;
 
   const hero = featured && (
-    <section aria-label="Featured game" className={`shp-hero ${colour(featured.id)}`} style={nth(0)}>
+    <section aria-label="Featured game" className={`shp-hero ${colour(featured.id)} ${shortTitle(featured).split(' ').some(w => w.length > 6) ? 'is-long' : ''}`} style={nth(0)}>
       <svg className="shp-scene" viewBox="0 0 500 430" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">{HEROES[featured.id] ?? gameArt(featured.id)}</svg>
       <div className="shp-hero-text">
         <h2>{shortTitle(featured).split(' ').map((w, i) => <span key={i}>{w} </span>)}</h2>
@@ -130,7 +133,7 @@ function Front(p: Shared) {
   const carry = (
     <section aria-label={home.recent.length ? 'Carry on' : 'Good ones to start with'} className="shp-carry">
       <h2>{home.recent.length ? 'Carry on' : 'Good ones to start with'}</h2>
-      <div className={`shp-row has-${row.length}`}>{row.map((g, i) => <GameBlock key={g.id} game={g} shape="mini" index={3 + i} fresh={p.fresh[g.id]} onOpen={() => home.open(g.id)} />)}</div>
+      <div className={`shp-row has-${row.length}`}>{row.map((g, i) => <GameBlock key={g.id} game={g} shape={row.length === 1 ? 'wide' : 'mini'} index={3 + i} fresh={p.fresh[g.id]} onOpen={() => home.open(g.id)} />)}</div>
     </section>
   );
 
@@ -257,7 +260,7 @@ function Season({ season }: { season: string }) {
   return (
     <div className={`shp-season k-watch ${season === 'halloween' ? 'b-violet' : 'b-cobalt'} ${Guest ? '' : 'is-alone'}`}>
       {season === 'winter' && <div className="shp-flakes" aria-hidden="true"><i /><i /></div>}
-      {Guest && <Guest />}
+      {Guest && <div className="shp-guest"><Guest /></div>}
       <EventBanner />
     </div>
   );
@@ -272,7 +275,7 @@ function Room({ room, home, screen, ...p }: Shared & { room: HomeSection }) {
         <h1>{room.name}</h1>
         <p>{room.subtitle}</p>
       </header>
-      <Blocks {...p} home={home} screen={screen} games={room.games} columns={COLUMNS[screen]} />
+      <Blocks {...p} home={home} screen={screen} games={room.games} columns={COLUMNS[screen]} roomy={room.games.length <= FEW} />
     </>
   );
 }

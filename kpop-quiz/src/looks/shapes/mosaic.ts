@@ -42,7 +42,11 @@ export function split(n: number, most: number): number[] {
   return Array.from({ length: piles }, (_, i) => Math.floor(n / piles) + (i < n % piles ? 1 : 0));
 }
 
-export function mosaic(n: number, columns: Columns): Place[] {
+/** Two games with a whole room for themselves: one under the other, side by side when the screen is wide. */
+const PAIR: Record<Columns, Brick> = { 2: [[0, 0, 2, 1], [0, 1, 2, 1]], 4: [[0, 0, 4, 1], [0, 1, 4, 1]], 6: [[0, 0, 3, 1], [3, 0, 3, 1]] };
+
+export function mosaic(n: number, columns: Columns, roomy = false): Place[] {
+  if (roomy && n === 2) return PAIR[columns].map(([c, r, w, h]) => ({ c, r, w, h }));
   const bricks = BRICKS[columns], turn: Record<number, number> = {};
   const out: Place[] = [];
   let row = 0;

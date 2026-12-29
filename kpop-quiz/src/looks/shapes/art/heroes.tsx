@@ -55,7 +55,8 @@ export const HEROES: Record<string, ReactNode> = {
     {line('M8 330Q58 82 306 74', K, 13, '1 27')}
     <g className="k-hop"><path d="M60 92a26 26 0 0 1 6-51 36 36 0 0 1 68-6 30 30 0 0 1 32 57z" fill={W} /></g>
     <g className="k-fly"><path d="M508-8 262 40l66 44 8 88 54-54 82 46z" fill={O} /><path d="M508-8 328 84l8 88 54-54z" fill="#c93a08" /></g>
-    <g className="k-hop">{dot(40, 366, 62, K)}{dot(40, 366, 48, W)}<g className="k-spin"><path d="M40 328l15 38H25z" fill={R} /><path d="M40 404l15-38H25z" fill={K} /></g></g>
+    {dot(8, 336, 17, K)}
+    <g className="k-hop">{dot(430, 366, 62, K)}{dot(430, 366, 48, W)}<g className="k-spin"><path d="M430 328l15 38h-30z" fill={R} /><path d="M430 404l15-38h-30z" fill={K} /></g></g>
   </>,
 
   paper_clash: <>
@@ -89,8 +90,8 @@ export const HEROES: Record<string, ReactNode> = {
 
   robo_quest: <>
     {dot(310, 210, 330, '#ff7a3d')}
-    <g className="k-right"><path d="M-52 250h66l14 18h34l14-18h74a18 18 0 0 1 18 18v66a18 18 0 0 1-18 18H76l-14 18H28l-14-18h-66a18 18 0 0 1-18-18v-66a18 18 0 0 1 18-18z" fill={Y} /><path d="M-52 360h66l14 18h34l14-18h118a18 18 0 0 1 18 18v110H-70V378a18 18 0 0 1 18-18z" fill={C2} />
-      {line('M24 316h72M76 296l22 20-22 20', K, 12)}</g>
+    <g transform="translate(52 -34)"><g className="k-right"><path d="M-52 250h66l14 18h34l14-18h74a18 18 0 0 1 18 18v66a18 18 0 0 1-18 18H76l-14 18H28l-14-18h-66a18 18 0 0 1-18-18v-66a18 18 0 0 1 18-18z" fill={Y} /><path d="M-52 360h66l14 18h34l14-18h118a18 18 0 0 1 18 18v110H-70V378a18 18 0 0 1 18-18z" fill={C2} />
+      {line('M24 316h72M76 296l22 20-22 20', K, 12)}</g></g>
     <g className="k-lean">
       {line('M330 66V10', K, 14)}{dot(330, 0, 25, Y)}
       <g className="k-up">{line('M452 330l64-82', T, 34)}</g>{line('M208 326l-34 74', T, 34)}
@@ -99,6 +100,6 @@ export const HEROES: Record<string, ReactNode> = {
       <g className="k-face"><g className="k-blink">{dot(280, 154, 25, L)}{dot(382, 154, 25, L)}</g>{line('M306 194q25 20 50 0', L, 12)}</g>
       {box(148, 130, 30, 76, 15, Y)}{box(484, 130, 30, 76, 15, Y)}
     </g>
-    <g className="k-hop">{box(60, 176, 62, 34, 10, L)}{box(122, 184, 10, 18, 4, L)}</g>
+    <g className="k-hop">{box(62, 142, 62, 34, 10, L)}{box(124, 150, 10, 18, 4, L)}</g>
   </>,
 };

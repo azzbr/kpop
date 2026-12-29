@@ -38,10 +38,10 @@ export const PUZZLES: Record<string, ReactNode> = {
     <g className="k-hop">{dot(27, 35, 20, K)}{dot(79, 139, 14, Y)}{dot(183, 87, 14, Y)}</g>
     <g className="k-hop">{dot(183, 191, 22, K)}</g>
   </>,
-  picture_puzzle: <>
+  picture_puzzle: <g transform="translate(200 200) scale(.86) translate(-200 -200)">
     {line('M26 6h12M52 6h12M78 6h12M104 6h12M130 6h12M156 6h12M182 6h12M6 32v10M6 58v10M6 84v10M6 110v10M6 136v10M6 162v10', K, 7)}
     {pixels(['X.....X', 'XX...XX', 'XXXXXXX', 'XeXXXeX', 'XXXpXXX', 'XXXXXXX', '.XXXXX.'], 20, 24, 27, { X: V, e: W, p: O, '.': '#ffe25c' })}
-  </>,
+  </g>,
   bridges: <>
     {line('M46 42H160M46 60H160', W, 9)}{line('M46 50V158', W, 9)}{line('M158 50V158M176 50V158', W, 9)}{line('M46 160H166', W, 9)}
     {dot(44, 50, 34, O)}{pips(3, 44, 50, 13, 6.500)}
@@ -91,7 +91,7 @@ export const PUZZLES: Record<string, ReactNode> = {
     {([[C, C, C], [C, Y, C], [C, Y, O], [L, Y, O]] as string[][]).map((r, j) => <g key={j} className={j === 0 ? 'k-hop' : undefined}>{[...r].map((c, i) => tile(52 + i * 38, 14 + (3 - j) * 54, c, 34))}</g>)}
   </g>,
   crossword_mini: <>
-    {['..XX.', 'XXXX.', 'X.XgX', 'XXXgX', '..XX.'].flatMap((row, j) => [...row].map((c, i) => <rect key={`${i}${j}`} x={-14 + i * 46} y={6 + j * 46} width="43" height="43" rx="8" fill={c === '.' ? K : c === 'g' ? L : W} />))}
+    {['XXXX.', 'XX.XX', 'X.XgX', 'XXXg.', '.XXXX'].flatMap((row, j) => [...row].map((c, i) => <rect key={`${i}${j}`} x={-14 + i * 46} y={6 + j * 46} width="43" height="43" rx="8" fill={c === '.' ? K : c === 'g' ? L : W} />))}
     <g transform="rotate(40 150 130)"><g className="k-lean"><path d="M130-10h40v128h-40z" fill={O} /><path d="M130-10h13v128h-13z" fill={O2} /><path d="M130 118h40l-20 36z" fill="#ffe0c2" /><path d="M142 139h16l-8 15z" fill={K} /><path d="M130-10h40v-16h-40z" fill={P} /></g></g>
   </>,
   sparkle_match: <>

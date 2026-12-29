@@ -34,15 +34,83 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* The backdrop of games, menus and tools (.arcade-bg). Their text is white and pale violet, so it
- * stays dark. A theme picked in the Theme Lab still wins. */
+/* ---- The frame round every screen that isn't this look's own page ---- */
+
+/* The backdrop of games, menus and tools (.arcade-bg): one deep blue with two huge, slightly lighter
+ * shapes in it. The text on it is white and pale violet, so it stays dark (violet-300 on the lighter
+ * shape is 5 : 1). It wins over the season's sky, but a theme picked in the Theme Lab wins over it. */
 :root[data-look="shapes"][data-theme="default"],
 :root[data-look="shapes"]:not([data-theme]) {
-  --arcade-glow-1: rgba(255,143,196,.25);
-  --arcade-glow-2: rgba(20,184,160,.25);
-  --arcade-1: #1a2fae;
-  --arcade-2: #2743e3;
-  --arcade-3: #16258c;
+  --arcade-glow-1: transparent;
+  --arcade-glow-2: transparent;
+  --arcade-1: #17268f;
+  --arcade-2: #17268f;
+  --arcade-3: #17268f;
+}
+:root[data-look="shapes"] body:has(.shapes-page) { background: #fff !important; }
+:root[data-look="shapes"][data-theme="default"] .arcade-bg,
+:root[data-look="shapes"]:not([data-theme]) .arcade-bg {
+  background-color: #17268f;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%231d30a8'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%231d30a8'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: 620px 620px, 460px 460px;
+  background-position: right -210px top -190px, left -190px bottom -170px;
+}
+
+/* The bar at the top of a game, and the header of a menu. */
+[data-look="shapes"] .fq-game > .fq-bar { background: #121212; }
+[data-look="shapes"] .fq-title { font-family: 'Titan One', Impact, sans-serif; letter-spacing: -.01em; }
+[data-look="shapes"] .fq-screen .fq-title { font-size: clamp(1.5rem, 4.4vw, 2.4rem); line-height: 1.15; }
+[data-look="shapes"] .App [data-back]:not(.shp-back) {
+  background: #ffd400;
+  color: #121212;
+  font-family: 'Lexend', system-ui, sans-serif;
+  font-weight: 700;
+}
+[data-look="shapes"] .fq-back { padding-inline: 20px; }
+[data-look="shapes"] .fq-round { background: #2743e3; min-width: 52px; }
+[data-look="shapes"] :is(.fq-back, .fq-round, .fq-play, .fq-quiet, .fq-room) { transition: transform .35s cubic-bezier(.34, 1.56, .64, 1); }
+[data-look="shapes"] :is(.fq-back, .fq-round, .fq-play, .fq-quiet):active { transform: scale(.94); transition-duration: .08s; }
+[data-look="shapes"] :is(.fq-back, .fq-round, .fq-play, .fq-quiet, .fq-room):focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
+
+/* The card for start, pause and game over: a black block with half a sun of colour behind its picture. */
+[data-look="shapes"] .fq-card {
+  background-color: #121212;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%238b3ff0'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: 210px 210px;
+  background-position: center top -104px;
+  border: 0;
+  border-radius: 40px;
+  box-shadow: none;
+  padding: 28px;
+}
+[data-look="shapes"] .fq-card > .text-6xl:first-child { height: 104px; margin: -20px 0 26px; display: flex; align-items: center; justify-content: center; }
+[data-look="shapes"] .fq-card h2 { font-family: 'Titan One', Impact, sans-serif; font-size: 2.1rem; line-height: 1.05; }
+[data-look="shapes"] .fq-card .font-nunito { font-family: 'Lexend', system-ui, sans-serif; }
+[data-look="shapes"] .fq-play {
+  background: #ffd400;
+  color: #121212;
+  box-shadow: none;
+  font-family: 'Titan One', Impact, sans-serif;
+  min-height: 64px;
+}
+[data-look="shapes"] .fq-quiet { background: #34343f; font-family: 'Lexend', system-ui, sans-serif; font-weight: 700; min-height: 54px; }
+[data-look="shapes"] .fq-score { font-family: 'Titan One', Impact, sans-serif; font-size: 3.6rem; }
+
+/* The games inside a menu (Quiz Arena, Duels, Chess Academy): blocks of flat colour, taking turns. */
+[data-look="shapes"] .fq-room { background: #5b21b6; border: 0; border-radius: 32px; }
+[data-look="shapes"] .fq-room:nth-child(4n+2) { background: #0b6b5e; }
+[data-look="shapes"] .fq-room:nth-child(4n+3) { background: #a8330a; }
+[data-look="shapes"] .fq-room:nth-child(4n) { background: #121212; }
+[data-look="shapes"] .fq-room h2 { font-family: 'Titan One', Impact, sans-serif; }
+[data-look="shapes"] .fq-room .font-nunito { font-family: 'Lexend', system-ui, sans-serif; }
+[data-look="shapes"] .fq-room:active { transform: scale(.97); transition-duration: .08s; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-look="shapes"] :is(.fq-back, .fq-round, .fq-play, .fq-quiet, .fq-room) { transition: none; }
 }
 
 /* ---- What floats over this look's own pages ---- */
@@ -55,17 +123,20 @@
 [data-look="shapes"] .shapes-page ~ .winter-snow .winter-snow-b {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cg fill='%23dbe3ff'%3E%3Ccircle cx='20' cy='30' r='4'/%3E%3Ccircle cx='120' cy='60' r='3'/%3E%3Ccircle cx='70' cy='120' r='4'/%3E%3Ccircle cx='170' cy='160' r='3'/%3E%3C/g%3E%3C/svg%3E");
 }
-/* The music button: a black dot with a white rim, so it can be seen on the page and on every block. */
+/* The music button: a yellow dot with a white rim, so it can be seen on the page and on every block. */
 [data-look="shapes"] .shapes-page ~ div > button[aria-label^="Music:"] {
   width: 56px;
   height: 56px;
-  background: #121212;
+  background: #ffd400 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M40 70V26l36-8v44' stroke='%23121212' stroke-width='11' stroke-linejoin='round' fill='none'/%3E%3Cellipse cx='29' cy='72' rx='16' ry='12' fill='%23121212'/%3E%3Cellipse cx='65' cy='64' rx='16' ry='12' fill='%23121212'/%3E%3C/svg%3E") center / 30px no-repeat;
   border: 4px solid #fff;
   box-shadow: none;
+  font-size: 0;
   opacity: 1;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
+[data-look="shapes"] .shapes-page.is-phone ~ div.right-2 { top: auto; bottom: calc(14px + env(safe-area-inset-bottom)); transform: none; }
+[data-look="shapes"] .shapes-page ~ div > button[aria-label^="Music:"].animate-pulse { background-color: #b8ec3c; animation: none; }
 /* The hidden snowflake or pumpkin sits in a dot of its own. */
 [data-look="shapes"] .shapes-page ~ button[aria-label^="Hidden"] { background: #2743e3; border: 4px solid #fff; }
 [data-look="shapes"] .shapes-page ~ button[aria-label^="Hidden"] .event-bob { font-size: 28px; line-height: 1; filter: none; }
@@ -96,3 +167,5 @@
 [data-look="shapes"] .shp-season > [data-testid="event-banner"] > div:not(.overflow-hidden) > button,
 [data-look="shapes"] .shp-season > [data-testid="event-banner"] .space-y-3 button { background: #ffd400; color: #121212; border-radius: 99px; --tw-ring-color: #fff; animation: none; }
 [data-look="shapes"] .shp-season > [data-testid="event-banner"] > div:not(.overflow-hidden) > button + button { background: #fff; }
+[data-look="shapes"] .shp-season > [data-testid="event-banner"] .text-sm { font-size: 16px; }
+[data-look="shapes"] .is-phone .shp-season > [data-testid="event-banner"] > div:not(.overflow-hidden) > button { min-width: 100%; }

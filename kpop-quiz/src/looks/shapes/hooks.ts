@@ -15,6 +15,9 @@ const follow = (changed: () => void) => {
 };
 export const useScreen = (): Screen => useSyncExternalStore(follow, screenNow);
 
+/** "Friends Arena — Online" is too long for a poster. */
+export const shortTitle = (game: { title: string }) => game.title.replace(/ — .*/, '');
+
 /** "winter", "halloween" or nothing. */
 export const seasonNow = () => activeEvent(localDateKey())?.id ?? null;
 

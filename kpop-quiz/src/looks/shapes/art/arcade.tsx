@@ -6,7 +6,7 @@ export const ARCADE: Record<string, ReactNode> = {
   // Two lands, two trails, two tokens racing for the same corner.
   paper_clash: <>
     {box(108, -16, 160, 108, 46, C)}
-    {box(-40, 116, 136, 160, 50, O)}
+    {box(-14, 116, 110, 160, 44, O)}
     {line('M112 34H40v32', S, 20)}
     {line('M84 152h70v-34', O2, 20)}
     <g className="k-hop">{box(124, 66, 60, 60, 17, K)}{dot(143, 92, 6, W)}{dot(165, 92, 6, W)}</g>

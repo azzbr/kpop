@@ -5,9 +5,9 @@ import { hasArt } from './art';
 import { INSIDE, TILES } from '../../components/home/tiles';
 
 describe.each([2, 4, 6] as Columns[])('blocks in %i columns', columns => {
-  it('fill every row, without holes or overlaps, for 1 to 30 games', () => {
+  it.each([false, true])('fill every row, without holes or overlaps, for 1 to 30 games (a room of their own: %s)', roomy => {
     for (let n = 1; n <= 30; n++) {
-      const places = mosaic(n, columns);
+      const places = mosaic(n, columns, roomy);
       expect(places).toHaveLength(n);
       const taken = new Set<string>();
       for (const p of places) for (let x = 0; x < p.w; x++) for (let y = 0; y < p.h; y++) {
