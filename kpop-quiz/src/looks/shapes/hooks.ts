@@ -4,12 +4,14 @@ import type { RefObject } from 'react';
 import { localDateKey } from '../../utils/dates';
 import { activeEvent } from '../../events/events';
 
-/** Three layouts of their own: a phone, an iPad upright, and anything lying on its side. */
-export type Screen = 'phone' | 'upright' | 'sideways';
-const PHONE = '(max-width: 699px)', SIDEWAYS = '(min-width: 960px) and (orientation: landscape)';
-const screenNow = (): Screen => (matchMedia(PHONE).matches ? 'phone' : matchMedia(SIDEWAYS).matches ? 'sideways' : 'upright');
+/** Layouts of their own: a phone, an iPad upright, an iPad (or a computer) sideways, and a phone lying on its side. */
+export type Screen = 'phone' | 'upright' | 'sideways' | 'flat';
+const FLAT = '(orientation: landscape) and (max-height: 500px)', PHONE = '(max-width: 699px)', SIDEWAYS = '(min-width: 960px) and (orientation: landscape)';
+const screenNow = (): Screen => (matchMedia(FLAT).matches ? 'flat' : matchMedia(PHONE).matches ? 'phone' : matchMedia(SIDEWAYS).matches ? 'sideways' : 'upright');
+/** The classes of the page: the flat phone is a small sideways one. */
+export const screenClass = (s: Screen) => (s === 'flat' ? 'is-sideways is-flat' : `is-${s}`);
 const follow = (changed: () => void) => {
-  const list = [matchMedia(PHONE), matchMedia(SIDEWAYS)];
+  const list = [FLAT, PHONE, SIDEWAYS].map(q => matchMedia(q));
   list.forEach(m => m.addEventListener('change', changed));
   return () => list.forEach(m => m.removeEventListener('change', changed));
 };

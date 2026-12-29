@@ -22,6 +22,7 @@
 }
 .shapes-page.is-sideways { --u: min(100vw / 1194, 1.2px); }
 .shapes-page.is-phone { --u: calc(100vw / 390); }
+.shapes-page.is-flat { --u: max(.74px, min(100vw / 1000, .92px)); }
 .shp-sheet {
   box-sizing: border-box;
   max-width: calc(1194 * var(--u));
@@ -95,7 +96,7 @@
 .shp-game.b-pink > .shp-block { background: #ff8fc4; } .shp-game.b-teal > .shp-block { background: #14b8a0; } .shp-game.b-mist > .shp-block { background: #e9ebf5; }
 .shp-mosaic { display: grid; gap: calc(16 * var(--u)); grid-auto-rows: minmax(calc(212 * var(--u)), auto); }
 .is-phone .shp-mosaic { gap: calc(12 * var(--u)); grid-auto-rows: minmax(calc(192 * var(--u)), auto); }
-.shp-game .shp-block { width: 100%; height: 100%; padding: calc(17 * var(--u)) calc(18 * var(--u)) calc(66 * var(--u)); gap: calc(6 * var(--u)); }
+.shp-game .shp-block { width: 100%; height: 100%; padding: calc(17 * var(--u)) calc(18 * var(--u)) max(64px, calc(66 * var(--u))); gap: calc(6 * var(--u)); }
 .shp-game.no-heart .shp-block { padding-bottom: calc(14 * var(--u)); }
 .is-phone .shp-game .shp-block { padding: calc(15 * var(--u)) calc(16 * var(--u)) 62px; gap: calc(5 * var(--u)); }
 .shp-name { display: block; font-size: calc(22 * var(--u)); line-height: 1.02; overflow-wrap: break-word; max-width: 100%; }
@@ -125,7 +126,7 @@
 .is-roomy .shp-game.is-small .shp-name { font-size: calc(24 * var(--u)); }
 .is-upright .is-roomy.has-2 .shp-name { font-size: calc(68 * var(--u)); } .is-sideways .is-roomy.has-2 .shp-name { font-size: calc(54 * var(--u)); } .is-phone .is-roomy.has-2 .shp-name { font-size: calc(32 * var(--u)); }
 .is-roomy.has-2 .shp-text { font-size: max(16px, calc(21 * var(--u))); }
-.is-upright .is-roomy.has-2 .shp-block { padding: calc(26 * var(--u)) calc(30 * var(--u)) calc(80 * var(--u)); }
+.is-upright .is-roomy.has-2 .shp-block { padding: calc(26 * var(--u)) calc(30 * var(--u)) max(70px, calc(80 * var(--u))); }
 
 .shp-marks { display: flex; flex-wrap: wrap; align-items: center; gap: calc(5 * var(--u)) calc(9 * var(--u)); font-size: max(16px, calc(16 * var(--u))); font-weight: 600; line-height: 1.2; }
 .shp-stars { display: inline-flex; gap: calc(2 * var(--u)); }
@@ -165,7 +166,7 @@
 .is-phone .shp-who { flex-basis: calc(100% - calc(70 * var(--u))); }
 .is-phone .shp-who h1 { font-size: calc(33 * var(--u)); } .is-phone .shp-who.is-mid h1 { font-size: calc(28 * var(--u)); } .is-phone .shp-who.is-long h1 { font-size: calc(25 * var(--u)); }
 .is-phone .shp-pills { width: 100%; gap: calc(6 * var(--u)); }
-.is-phone .shp-pill { flex: 1 1 auto; justify-content: center; padding: 0 calc(10 * var(--u)) 0 calc(8 * var(--u)); font-size: 16px; gap: calc(5 * var(--u)); }
+.is-phone .shp-pill { flex: 1 1 auto; justify-content: center; padding: 0 calc(10 * var(--u)) 0 calc(8 * var(--u)); font-size: max(16px, calc(15.5 * var(--u))); gap: calc(5 * var(--u)); }
 
 /* ---- The featured game ---- */
 .shp-hero { position: relative; z-index: 1; overflow: hidden; isolation: isolate; height: calc(430 * var(--u)); border-radius: calc(36 * var(--u)); }
@@ -194,6 +195,16 @@
 .is-sideways .shp-scene { right: calc(-74 * var(--u)); }
 .is-sideways .shp-hero:not(.is-long) h2 { font-size: calc(78 * var(--u)); }
 
+.shapes-page.is-flat .shp-hero { height: max(286px, 100vh - 104px); max-height: calc(430 * var(--u)); }
+.shapes-page.is-flat .shp-hero:is(.is-long, :not(.is-long)) h2 { font-size: calc(62 * var(--u)); }
+.shapes-page.is-flat .shp-hero-text { padding: 20px 24px; }
+.shapes-page.is-flat .shp-scene { width: calc(390 * var(--u)); right: calc(-40 * var(--u)); }
+.shapes-page.is-flat .shp-scene .k-swing { display: none; }
+.shapes-page.is-flat .shp-play { min-height: 60px; }
+.shapes-page.is-flat .shp-stack > * { min-height: 0; }
+.shapes-page.is-flat .shp-today .shp-art { width: calc(130 * var(--u)); height: calc(130 * var(--u)); }
+.shapes-page.is-flat .shp-together .shp-art { width: calc(150 * var(--u)); height: calc(150 * var(--u)); }
+
 /* ---- Rows ---- */
 .shp-line { display: grid; gap: calc(16 * var(--u)); }
 .is-phone .shp-line { gap: calc(12 * var(--u)); }
@@ -220,7 +231,7 @@
 .is-sideways .shp-today strong, .is-sideways .shp-together strong { font-size: calc(37 * var(--u)); }
 .is-sideways .shp-today .shp-art { width: calc(192 * var(--u)); height: calc(192 * var(--u)); right: calc(-34 * var(--u)); top: calc(-30 * var(--u)); }
 .is-sideways .shp-today-text > span { max-width: calc(270 * var(--u)); }
-.is-sideways .shp-together .shp-art { width: calc(222 * var(--u)); height: calc(222 * var(--u)); }
+.is-sideways .shp-together .shp-art { width: calc(204 * var(--u)); height: calc(204 * var(--u)); }
 
 /* ---- Carry on ---- */
 .shp-row { display: grid; gap: calc(16 * var(--u)); }
@@ -400,6 +411,16 @@
 .is-phone .shp-secret { min-height: calc(104 * var(--u)); }
 .is-phone .shp-secret strong { font-size: calc(27 * var(--u)); }
 .is-phone .shp-secret .shp-art { width: calc(116 * var(--u)); height: calc(116 * var(--u)); right: calc(70 * var(--u)); bottom: calc(-8 * var(--u)); }
+
+.shapes-page.is-flat.shp-welcome .shp-sheet { padding-top: 14px; gap: 12px; }
+.shapes-page.is-flat .shp-title { min-height: calc(100vh - 40px); min-height: calc(100dvh - 40px); padding: 22px 26px; border-radius: 28px; }
+.shapes-page.is-flat .shp-title h1 { font-size: min(24vh, 13vw); }
+.shapes-page.is-flat .shp-friend { display: none; }
+.shapes-page.is-flat .shp-joystick { left: auto; right: 14px; width: 128px; height: 160px; bottom: -22px; }
+.shapes-page.is-flat .shp-form { padding: 16px 18px; gap: 10px; border-radius: 28px; }
+.shapes-page.is-flat .shp-form label { font-size: 27px; margin: 0; }
+.shapes-page.is-flat .shp-secret { min-height: 84px; border-radius: 28px; }
+.shapes-page.is-flat .shp-secret .shp-art { width: 92px; height: 92px; }
 
 .shp-toasts { position: fixed; z-index: 60; left: 0; right: 0; bottom: calc(26px + env(safe-area-inset-bottom)); display: grid; place-items: center; pointer-events: none; }
 .shp-toast { padding: 13px 26px; border-radius: 99px; font: 400 22px/1.1 'Titan One', Impact, sans-serif; border: 4px solid #fff; animation: shp-arrive .4s var(--spring) backwards; }

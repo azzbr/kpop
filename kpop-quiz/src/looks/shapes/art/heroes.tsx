@@ -52,10 +52,10 @@ export const HEROES: Record<string, ReactNode> = {
     {dot(300, 320, 344, '#cdf56b')}
     {dot(300, 340, 262, C)}
     <path d="M104 214q74-86 170-44 4 74-66 82-22 80-96 44-44-20-8-82zM330 168q78-20 142 44 60 70 30 150-60 64-124 22-10-66-70-66-36-60 22-150zM148 350q64-20 92 40t-18 120h-60q-66-84-14-160z" fill={W} />
-    {line('M8 330Q58 82 306 74', K, 13, '1 27')}
+    {line('M24 330Q66 82 306 74', K, 13, '1 27')}
     <g className="k-hop"><path d="M60 92a26 26 0 0 1 6-51 36 36 0 0 1 68-6 30 30 0 0 1 32 57z" fill={W} /></g>
     <g className="k-fly"><path d="M508-8 262 40l66 44 8 88 54-54 82 46z" fill={O} /><path d="M508-8 328 84l8 88 54-54z" fill="#c93a08" /></g>
-    {dot(8, 336, 17, K)}
+    {dot(24, 330, 17, K)}
     <g className="k-hop">{dot(430, 366, 62, K)}{dot(430, 366, 48, W)}<g className="k-spin"><path d="M430 328l15 38h-30z" fill={R} /><path d="M430 404l15-38h-30z" fill={K} /></g></g>
   </>,
 

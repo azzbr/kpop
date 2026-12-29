@@ -11,7 +11,7 @@ import type { Letter } from '../../components/home/useWelcome';
 import { playNote } from '../../utils/sounds';
 import { Bop, CloudCat, Pumpkin, Snowman } from './art/friends';
 import { C, K, L, P, V, W, Y, box, dot, face, spark } from './art/bits';
-import { seasonNow, useScreen, useWatch } from './hooks';
+import { screenClass, seasonNow, useScreen, useWatch } from './hooks';
 // The live count loads separately (it brings the realtime client).
 const OnlineCount = lazy(() => import('../../components/ui/OnlineCount'));
 
@@ -44,7 +44,7 @@ export default function ShapesWelcome() {
   );
 
   return (
-    <motion.div ref={page} className={`shapes-page shp-welcome is-${screen} ${w.dj ? 'is-dj' : ''}`} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
+    <motion.div ref={page} className={`shapes-page shp-welcome ${screenClass(screen)} ${w.dj ? 'is-dj' : ''}`} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
       {w.huntrx && <ConfettiBurst count={50} durationMs={3000} />}
       <div className="shp-toasts" role="status">{w.toast && <p key={w.toast} className="shp-toast b-lime">{words(w.toast)}</p>}</div>
 

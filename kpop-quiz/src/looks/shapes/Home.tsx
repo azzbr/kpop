@@ -16,7 +16,7 @@ import { HEROES } from './art/heroes';
 import { EXTRA } from './art/others';
 import { petArt } from './art/pets';
 import { Bop, CloudCat, Pumpkin, Snowman } from './art/friends';
-import { seasonNow, shortTitle, useScreen, useWatch } from './hooks';
+import { screenClass, seasonNow, shortTitle, useScreen, useWatch } from './hooks';
 import type { Screen } from './hooks';
 import { areaOf, mosaic, shapeOf } from './mosaic';
 import type { Columns } from './mosaic';
@@ -24,7 +24,7 @@ import { GameBlock, Marks, Pic, Star } from './parts';
 // The live count loads separately (it brings the realtime client).
 const OnlineCount = lazy(() => import('../../components/ui/OnlineCount'));
 
-const COLUMNS: Record<Screen, Columns> = { phone: 2, upright: 4, sideways: 6 };
+const COLUMNS: Record<Screen, Columns> = { phone: 2, flat: 4, upright: 4, sideways: 6 };
 /** Sections with a place of their own on the page; every other one is a door to a room. */
 const ON_THE_PAGE = ['arcade', 'party'];
 
@@ -65,7 +65,7 @@ export default function ShapesHome() {
   const shared = { home, screen, fresh, onHeart };
 
   return (
-    <motion.div ref={page} data-testid="home" className={`shapes-page is-${screen}`} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
+    <motion.div ref={page} data-testid="home" className={`shapes-page ${screenClass(screen)}`} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
       <div className={`shp-sheet ${room ? 'is-room' : ''}`}>
         {room ? <Room key={room.id} {...shared} room={room} /> : <Front {...shared} />}
       </div>
@@ -187,7 +187,7 @@ function Front(p: Shared) {
   return (
     <>
       <Head home={home} />
-      {screen === 'sideways' ? (
+      {screen === 'sideways' || screen === 'flat' ? (
         <>
           <div className="shp-line is-top">{hero}<div className="shp-stack">{today}{together}</div></div>
           <div className="shp-line is-second">{carry}{petBlock}</div>

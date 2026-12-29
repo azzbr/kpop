@@ -14,7 +14,7 @@ const FULL = {
   favourites: TILES.slice(0, 20).map(t => t.id), recent: ['crossword_mini', 'online_hub', 'would_you_rather', 'chess_academy'],
   pet: { species: 'dragon', name: 'Bubbles-the-Great', growth: 40, happiness: 80, lastVisitDate: '2026-12-01', lastFedDate: '', decor: [], born: '2026-10-01' },
 };
-const SIZES = [[834, 1194], [1194, 834], [1024, 1366], [390, 844], [360, 740]] as const;
+const SIZES = [[834, 1194], [1194, 834], [1024, 1366], [390, 844], [360, 740], [844, 390]] as const;
 
 async function home(page: Page, state: Record<string, unknown> = {}, path = '/?nosw&look=shapes') {
   await openApp(page, path, { seed: save(state) });
@@ -66,7 +66,7 @@ for (const [width, height] of SIZES) {
     await page.setViewportSize({ width, height });
     await home(page, FULL);
     const root = page.getByTestId('home');
-    await expect(root).toHaveClass(new RegExp(width < 700 ? 'is-phone' : width > height ? 'is-sideways' : 'is-upright'));
+    await expect(root).toHaveClass(new RegExp(width < 700 ? 'is-phone' : height < 500 ? 'is-flat' : width > height ? 'is-sideways' : 'is-upright'));
     for (const text of ['Hey, Maximiliana-Alexandra!', '128,450', '78 / 78']) await expect(root).toContainText(text);
     await expect(page.getByRole('region', { name: 'My favourites' }).locator('.shp-game')).toHaveCount(20);
     expect(await trouble(page), 'the page').toEqual([]);
@@ -169,6 +169,20 @@ test('turning the iPad gives the page another layout, not a stretched one', asyn
   await expect.poll(async () => (await box('[data-testid="home-daily"]')).x).toBeGreaterThan((await box('.shp-hero')).x + 500);
   // Hero, challenge, friends, the last games and the pet: all on the first screen.
   for (const sel of ['.shp-hero', '[data-testid="home-daily"]', '[data-room="party"]', '.shp-carry', '.shp-pet']) await expect(page.locator(sel)).toBeInViewport({ ratio: .9 });
+});
+
+test('the Grown-ups corner offers this look, and the classic one is one tap away', async ({ page }) => {
+  await home(page);
+  await page.getByRole('button', { name: 'Grown-ups' }).click();
+  const [, a, b] = /(\d+) × (\d+)/.exec((await page.getByText(/^\d+ × \d+ = \?$/).textContent())!)!;
+  for (const d of String(Number(a) * Number(b))) await page.getByRole('button', { name: d, exact: true }).click();
+  await page.getByRole('button', { name: 'OK', exact: true }).click();
+  const looks = page.getByRole('group', { name: 'Look' });
+  await expect(looks.getByRole('button', { name: /Big Shapes/ })).toHaveAttribute('aria-pressed', 'true');
+  await looks.getByRole('button', { name: /Classic/ }).click();
+  await expect(page.locator('html[data-look]')).toHaveCount(0);
+  await page.locator('[data-back]').first().click();
+  await expect(page.getByText('Pick a game.')).toBeVisible();
 });
 
 test('the cloud cat wakes up, Bop says hello, and eyes follow the finger', async ({ page }) => {
