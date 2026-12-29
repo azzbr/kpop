@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { readdirSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { openApp } from './helpers';
 
@@ -28,12 +29,12 @@ test('the fonts come with the app, are stored for offline use, and still load of
     for (const key of await caches.keys()) for (const req of await (await caches.open(key)).keys()) urls.push(new URL(req.url).pathname);
     return urls.filter(u => u.endsWith('.woff2'));
   });
-  // Fredoka One + Nunito (Latin, Latin-ext) for the whole app, Oswald Bold (Latin, Latin-ext) for Flight Compass.
+  // Every font file in the app is stored: the whole app's, Flight Compass's and each look's (src/looks/<id>/fonts).
   const fontNames = cachedFonts.map(u => u.replace(/^\/assets\//, '').replace(/-[\w-]{8}\.woff2$/, '')).sort();
-  expect(fontNames).toEqual([
-    'fredoka-one-latin-400-normal', 'nunito-latin-ext-wght-normal', 'nunito-latin-wght-normal',
-    'oswald-latin-700', 'oswald-latin-ext-700',
-  ]);
+  const src = new URL('../src/', import.meta.url);
+  const ours = (readdirSync(src, { recursive: true }) as string[]).filter(f => f.endsWith('.woff2')).map(f => f.replace(/^.*[\\/]/, '').replace('.woff2', '')).sort();
+  expect(ours).toEqual(expect.arrayContaining(['fredoka-one-latin-400-normal', 'nunito-latin-wght-normal', 'oswald-latin-700']));
+  expect(fontNames).toEqual(ours);
 
   // No internet: a fresh tab still opens the app with the same fonts.
   await context.setOffline(true);
