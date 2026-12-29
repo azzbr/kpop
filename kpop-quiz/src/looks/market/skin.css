@@ -44,3 +44,48 @@
   --arcade-2: #2a2560;
   --arcade-3: #0b0c2b;
 }
+
+/* ---- the frame round the games, menus and cards: a stall at night ----
+ * The words inside are white and pale violet, so every surface here is dark enough for them. Sizes of
+ * bars and boards stay as they are: the games measure them. */
+:root[data-look="market"]:not([data-event="halloween"]):is([data-theme="default"], :not([data-theme])) .arcade-bg {
+  background:
+    radial-gradient(2px 2px at 12% 14%, rgba(255, 255, 255, .8), transparent),
+    radial-gradient(1.5px 1.5px at 34% 7%, rgba(255, 255, 255, .7), transparent),
+    radial-gradient(1.5px 1.5px at 57% 18%, rgba(255, 255, 255, .6), transparent),
+    radial-gradient(2px 2px at 76% 9%, rgba(255, 255, 255, .7), transparent),
+    radial-gradient(1.5px 1.5px at 91% 24%, rgba(255, 255, 255, .6), transparent),
+    radial-gradient(60% 260px at 50% 0, rgba(255, 185, 92, .2), transparent),
+    radial-gradient(90% 40% at 50% 104%, rgba(255, 159, 86, .24), transparent),
+    linear-gradient(#12143a, #1d1f55 55%, #2f2660);
+}
+[data-look="market"] .arcade-bg .font-fredoka { font-family: Figtree, system-ui, sans-serif; font-weight: 800; }
+[data-look="market"] .arcade-bg .font-nunito { font-family: Figtree, system-ui, sans-serif; }
+
+[data-look="market"] .fq-game > .fq-bar { background: repeating-linear-gradient(90deg, #e5484d 0 24px, #fff1cf 24px 48px) 0 100% / 100% 5px no-repeat, linear-gradient(#3a1840, #2a1236); }
+[data-look="market"] .fq-screen .fq-title, [data-look="market"] .fq-game .fq-title { font-family: Bungee, Impact, sans-serif; font-weight: 400; font-size: 17px; line-height: 1.5; color: #fff1cf; text-shadow: 0 0 5px rgba(255, 155, 61, .9), 0 0 18px rgba(255, 107, 44, .8); }
+/* Screens with a header of their own (the Locker, the Grown-ups corner) share the letters and the Back button. */
+[data-look="market"] .arcade-bg h1.font-fredoka { font-family: Bungee, Impact, sans-serif; font-weight: 400; }
+[data-look="market"] .arcade-bg [data-back], [data-look="market"] .arcade-bg .fq-round { border-radius: 14px; border: 2px solid #ffc56b; background: #0b0c2b; color: #fff4dc; }
+[data-look="market"] .arcade-bg [data-back]:active, [data-look="market"] .fq-round:active, [data-look="market"] .fq-quiet:active { transform: scale(.95); }
+
+[data-look="market"] .fq-card { position: relative; padding-top: 58px; border: 6px solid #a8683a; border-radius: 12px 12px 20px 20px; background: radial-gradient(90% 200px at 50% 0, rgba(255, 185, 92, .22), transparent), #17193f; box-shadow: 0 8px 0 #6b3f1f, 0 0 0 16px rgba(255, 185, 92, .07); }
+[data-look="market"] .fq-card::before { content: ''; position: absolute; left: -14px; right: -14px; top: -8px; height: 42px; border-top: 9px solid #3a1840; border-radius: 5px 5px 0 0; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='34' preserveAspectRatio='none' viewBox='0 0 60 34'%3E%3Cpath d='M0 0h30v20a15 13 0 0 1-30 0z' fill='%23e5484d'/%3E%3Cpath d='M30 0h30v20a15 13 0 0 1-30 0z' fill='%23fff1cf'/%3E%3C/svg%3E"); background-size: 60px 33px; background-repeat: round no-repeat; pointer-events: none; }
+[data-look="market"] .fq-game .fq-card h2 { font-family: Bungee, Impact, sans-serif; font-weight: 400; font-size: 25px; line-height: 1.15; color: #ffe2a0; }
+[data-look="market"] .fq-game .fq-play { border-radius: 14px; background: linear-gradient(#ffd68f, #ffc56b 45%, #ffb74d); color: #2a1030; font-family: Bungee, Impact, sans-serif; font-weight: 400; font-size: 21px; line-height: 1.15; box-shadow: 0 6px 0 #b56a1c; transition: transform .08s, box-shadow .08s; }
+[data-look="market"] .fq-game .fq-play:active { transform: translateY(4px); box-shadow: 0 2px 0 #b56a1c; }
+[data-look="market"] .fq-quiet { border-radius: 14px; border: 2px solid #8f7bea; background: #0b0c2b; }
+[data-look="market"] .fq-game .fq-score { font-family: Bungee, Impact, sans-serif; font-weight: 400; color: #ffe2a0; text-shadow: 0 0 16px rgba(255, 138, 44, .8); }
+
+[data-look="market"] .fq-room { position: relative; margin-top: 8px; padding-top: 44px; border: 0; border-bottom: 8px solid #a8683a; border-radius: 8px 8px 14px 14px; background-color: #0b0c2b; transition: transform .1s; }
+[data-look="market"] .fq-room:active { transform: scale(.98); }
+[data-look="market"] .fq-room::before { content: ''; position: absolute; left: -4px; right: -4px; top: -5px; height: 33px; border-top: 8px solid #3a1840; border-radius: 4px 4px 0 0; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='26' preserveAspectRatio='none' viewBox='0 0 60 26'%3E%3Cpath d='M0 0h30v13a15 12 0 0 1-30 0z' fill='%233ccb9c'/%3E%3Cpath d='M30 0h30v13a15 12 0 0 1-30 0z' fill='%23fff1cf'/%3E%3C/svg%3E"); background-size: 60px 25px; background-repeat: round no-repeat; pointer-events: none; }
+[data-look="market"] .fq-room:nth-child(even)::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='26' preserveAspectRatio='none' viewBox='0 0 60 26'%3E%3Cpath d='M0 0h30v13a15 12 0 0 1-30 0z' fill='%23ff8cc3'/%3E%3Cpath d='M30 0h30v13a15 12 0 0 1-30 0z' fill='%23fff1cf'/%3E%3C/svg%3E"); }
+
+/* The music button that floats at the edge: a small lantern. */
+[data-look="market"] button[aria-label^="Music:"] { border: 2px solid #ffc56b; background: #3a1840; opacity: 1; }
+
+@media (min-width: 768px) {
+  [data-look="market"] .fq-screen .fq-title, [data-look="market"] .fq-game .fq-title { font-size: 23px; }
+  [data-look="market"] .fq-game .fq-play { font-size: 24px; }
+}

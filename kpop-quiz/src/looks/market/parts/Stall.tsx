@@ -29,7 +29,7 @@ export default function Stall({ game, onOpen, onFav, wide, order = 0 }: Props) {
           )}
         </span>
         <span className="nm-tags">
-          {mastered && <span className="nm-tag nm-tag-gold"><CrownIcon size={18} />Mastered</span>}
+          {mastered && <span className="nm-tag nm-tag-gold"><CrownIcon size={18} /><span>Mastered</span></span>}
           {game.weekly && <span className="nm-tag nm-tag-week">Double XP</span>}
           {game.isNew && <span className="nm-tag nm-tag-new">New</span>}
         </span>

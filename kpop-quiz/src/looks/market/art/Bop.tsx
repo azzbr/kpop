@@ -15,6 +15,7 @@ export default function Bop({ held, mood = 'happy', apron, className = '' }: { h
       </g>
       <path d="M270 214q-34 14-30 62" stroke="#157a74" strokeWidth="18" fill="none" strokeLinecap="round" />
       <circle cx="240" cy="280" r="13" fill="#36c4b8" />
+      {!apron && <g><ellipse cx="332" cy="362" rx="104" ry="13" fill="#0b0c2b" opacity=".35" /><path d="M262 362q-4-24 26-24t28 24zM346 362q-2-24 28-24t26 24z" fill="#0f5b57" /></g>}
       <path d="M268 154q62-18 126 0l12 196H256z" fill="url(#nm-body)" />
       <path d="M272 158q58-15 118 0" stroke="#7ff5dd" strokeWidth="5" strokeLinecap="round" fill="none" opacity=".7" />
       <path d="M286 172q46-12 92 0l3 60q-48 13-98 0z" fill="#0b0c2b" />

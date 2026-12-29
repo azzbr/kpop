@@ -29,7 +29,19 @@ const OUTLINE: Record<Block, string> = {
   home: 'M0 170V88h60l54-46 54 46h100V62h70v26h60l64-54 64 54h70V66h84v22h40l50-44 64 44v82z',
   school: 'M0 170V84h180V56h60V30l30-18 30 18v26h60v28h200V62h80v22h194v86z',
 };
-export const roofs = (block: Block, wall: string, lit: string = N.lamp) => tile(834, 170, fill(OUTLINE[block], wall) + `<g opacity=".8">${windows(24, 104, 28, 2, lit, block.length, 29, 32)}</g>`);
+/** Windows of the block, a few of them lit; each block skips other ones. */
+const facade = (block: Block, lit: string) => {
+  let out = '';
+  for (let i = 0; i < 20; i++) for (let r = 0; r < 2; r++) {
+    const on = (i * 7 + r * 5 + block.length * 3) % 5;
+    if (on < 3) out += box(16 + i * 42, 106 + r * 30, 13, 17, on < 2 ? lit : '#0b0c2b', 2, on < 2 ? 'opacity=".9"' : 'opacity=".25"');
+  }
+  return out;
+};
+export const roofs = (block: Block, wall: string, lit: string = N.lamp) => {
+  const top = OUTLINE[block].replace(/^M0 170V(\d+)/, 'M0 $1').replace(/v\d+z$/, 'H834');
+  return tile(834, 170, fill(`${top}V170H0z`, wall) + line(top, '#fff', 2.6, 'opacity=".16"') + facade(block, lit));
+};
 
 /** An awning's edge: two stripes a tile, in one of four cuts. */
 export type AwningCut = 'round' | 'point' | 'tab' | 'wave';

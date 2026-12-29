@@ -25,7 +25,7 @@ import { Chalkboard, Surprise, WeekStall } from './parts/Today';
 const OnlineCount = lazy(() => import('../../components/ui/OnlineCount'));
 
 /** Good places to begin, for someone who hasn't played yet. */
-const FIRST_STOPS = ['snake_arena', 'sparkle_match', 'robo_quest', 'word_guess'];
+const FIRST_STOPS = ['snake_arena', 'sparkle_match', 'robo_quest', 'word_guess', 'stack_lab'];
 
 /** Stalls further down are still dark; their lights come on as she walks up to them. */
 function useLights() {
@@ -54,8 +54,10 @@ export default function Home() {
   const { teacher } = home;
   const title = home.title.replace(/^\S+\s/, '');
   const all = home.sections.flatMap(s => s.games);
-  const stops = FIRST_STOPS.map(id => all.find(g => g.id === id)).filter((g): g is HomeGame => !!g && g.id !== home.featured?.id).slice(0, 3);
+  const stops = FIRST_STOPS.map(id => all.find(g => g.id === id)).filter((g): g is HomeGame => !!g && g.id !== home.featured?.id).slice(0, 4);
   const row = home.recent.length ? home.recent : stops;
+  // Four stalls side by side on a wide page and on a phone (two by two); three on an iPad held upright.
+  const four = home.recent.length === 4;
   const walkTo = (id: string) => {
     playClick();
     document.getElementById(`nm-${id}`)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
@@ -82,7 +84,7 @@ export default function Home() {
           </div>
         </header>
         <LanternString className="nm-string-top" from={0.12} to={0.04} sag={0.42} lanterns={[
-          { at: 0.1, colour: 'coral' }, { at: 0.26, colour: 'gold', shape: 'tall' }, { at: 0.73, colour: 'mint' }, { at: 0.9, colour: 'pink', shape: 'tall' },
+          { at: 0.1, colour: 'coral' }, { at: 0.26, colour: 'gold', shape: 'tall', only: 'upright' }, { at: 0.52, colour: 'gold', shape: 'tall', only: 'land' }, { at: 0.73, colour: 'mint', only: 'wide' }, { at: 0.9, colour: 'pink', shape: 'tall' },
         ]} />
 
         {home.updateReady && <button type="button" className="nm-news" onClick={home.update}><GiftIcon /><span>New things have arrived! Tap to update.</span></button>}
@@ -92,9 +94,9 @@ export default function Home() {
 
           <section className="nm-carry" aria-labelledby="nm-carry-h">
             <h2 id="nm-carry-h" className="nm-h">{home.recent.length ? 'Carry on' : 'New here? Try these first'}</h2>
-            <div className="nm-carry-grid" data-n={Math.max(3, row.length)}>
+            <div className={`nm-carry-grid ${four ? 'nm-four' : ''}`}>
               {row.map((g, i) => <div key={g.id} style={{ '--awn': ROW_AWNINGS[i % 4] } as CSSProperties}><Stall game={g} order={i} onOpen={() => home.open(g.id)} /></div>)}
-              {Array.from({ length: Math.max(0, 3 - row.length) }, (_, i) => (
+              {Array.from({ length: 4 - row.length }, (_, i) => (
                 <div key={i} className="nm-shut" style={{ '--awn': ROW_AWNINGS[(row.length + i) % 4] } as CSSProperties}><span className="nm-awning" aria-hidden /><span>Your next game goes here</span></div>
               ))}
             </div>

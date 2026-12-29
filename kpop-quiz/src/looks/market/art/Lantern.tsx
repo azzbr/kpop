@@ -6,6 +6,8 @@ const COLOURS: Record<string, [string, string, string]> = {
   coral: ['#ff8a78', '#ff6b5e', '#c93a45'], gold: ['#ffe2a0', '#ffc56b', '#e08f2e'], mint: ['#a5f5d9', '#5fe0b5', '#27a37c'], pink: ['#ffc4e1', '#ff8cc3', '#cf4f94'], blue: ['#bfe0ff', '#7cbcff', '#3a78d8'],
 };
 export type LanternColour = keyof typeof COLOURS;
+/** Lanterns that would hang behind a sign on some screens stay away there (classes in market.css). */
+type Where = 'wide' | 'land' | 'upright';
 
 export function Lantern({ colour, shape = 'round' }: { colour: LanternColour; shape?: 'round' | 'tall' | 'cube' }) {
   const [light, main, dark] = COLOURS[colour];
@@ -24,14 +26,14 @@ export function Lantern({ colour, shape = 'round' }: { colour: LanternColour; sh
 }
 
 /** `at` is where along the wire (0–1); `sag` how deep it hangs, as a part of the height. */
-export function LanternString({ lanterns, from = 0.1, to = 0.05, sag = 0.5, className = '' }: { lanterns: { at: number; colour: LanternColour; shape?: 'round' | 'tall' | 'cube'; only?: 'wide' }[]; from?: number; to?: number; sag?: number; className?: string }) {
+export function LanternString({ lanterns, from = 0.1, to = 0.05, sag = 0.5, className = '' }: { lanterns: { at: number; colour: LanternColour; shape?: 'round' | 'tall' | 'cube'; only?: Where }[]; from?: number; to?: number; sag?: number; className?: string }) {
   const mid = Math.max(from, to) + sag * 2 - 0.1;
   const y = (t: number) => (1 - t) ** 2 * from + 2 * t * (1 - t) * mid + t * t * to;
   return (
     <div className={`nm-string ${className}`} aria-hidden>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d={`M0 ${from * 100}Q50 ${mid * 100} 100 ${to * 100}`} vectorEffect="non-scaling-stroke" fill="none" stroke="#0a0b26" strokeWidth="4" /></svg>
       {lanterns.map((l, i) => (
-        <span key={l.at} className={`nm-lantern ${l.only === 'wide' ? 'nm-wide-only' : ''}`} style={{ left: `${l.at * 100}%`, top: `${y(l.at) * 100}%`, '--i': i } as CSSProperties}><Lantern colour={l.colour} shape={l.shape} /></span>
+        <span key={l.at} className={`nm-lantern ${l.only ? `nm-${l.only}-only` : ''}`} style={{ left: `${l.at * 100}%`, top: `${y(l.at) * 100}%`, '--i': i } as CSSProperties}><Lantern colour={l.colour} shape={l.shape} /></span>
       ))}
     </div>
   );
