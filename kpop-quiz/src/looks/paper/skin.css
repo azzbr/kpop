@@ -28,3 +28,98 @@
   --arcade-2: #0f6f72;
   --arcade-3: #0a4a4d;
 }
+
+/* The page behind everything, seen for a moment between two screens. */
+:root[data-look="paper"] body { background: #bfe6ec; }
+
+/* Games, menus and tools: dark paper hills. In every season; only a Theme Lab theme changes them. */
+:root[data-look="paper"][data-theme="default"] .arcade-bg,
+:root[data-look="paper"]:not([data-theme]) .arcade-bg {
+  --winter-moon: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='260' viewBox='0 0 1600 260'%3E%3Cpath d='M0 110q200-90 420-30t420-40 400 50 360-40v210H0z' fill='%2309474b'/%3E%3Cpath d='M0 104q200-90 420-30t420-40 400 50 360-40' fill='none' stroke='%23fff' stroke-opacity='.07' stroke-width='3'/%3E%3Cpath d='M0 200q240-80 500-30t480-20 620 10v100H0z' fill='%23073a3e'/%3E%3Cpath d='M0 194q240-80 500-30t480-20 620 10' fill='none' stroke='%23fff' stroke-opacity='.07' stroke-width='3'/%3E%3C/svg%3E") 50% 100% / max(100%, 1200px) 260px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='220' fill='none' stroke='%23fff' stroke-opacity='.05' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M12 30q6 5 13 2M92 14q3 7 10 8M170 44q8-2 12 4M44 92q8 1 11 8M128 84q2 7 10 6M208 100q7-4 12 1M18 156q7 0 9 7M96 150q6-5 13-2M176 168q2 7 9 8M62 200q7-3 12 2'/%3E%3C/svg%3E"),
+    #0c565b;
+}
+:root[data-look="paper"][data-event="winter"][data-theme="default"] .arcade-bg,
+:root[data-look="paper"][data-event="winter"]:not([data-theme]) .arcade-bg {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='260' viewBox='0 0 1600 260'%3E%3Cpath d='M0 110q200-90 420-30t420-40 400 50 360-40v210H0z' fill='%2309474b'/%3E%3Cpath d='M0 104q200-90 420-30t420-40 400 50 360-40' fill='none' stroke='%23fff' stroke-opacity='.2' stroke-width='5'/%3E%3Cpath d='M0 200q240-80 500-30t480-20 620 10v100H0z' fill='%23073a3e'/%3E%3Cpath d='M0 194q240-80 500-30t480-20 620 10' fill='none' stroke='%23fff' stroke-opacity='.28' stroke-width='6'/%3E%3C/svg%3E") 50% 100% / max(100%, 1200px) 260px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='300' fill='none' stroke='%23fff' stroke-opacity='.1' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M60 46v28M48 53l24 14M48 67l24-14M300 88v22M290.500 93.500l19 11M290.500 104.500l19-11M190 208v24M179.500 214l21 12M179.500 226l21-12M380 238v18M372 242.500l16 9M372 251.500l16-9'/%3E%3C/svg%3E"),
+    #0c565b;
+}
+
+/* Letters of the frame. Grandstander sits a little high on its line, so buttons get a nudge. */
+:root[data-look="paper"] :is(.fq-bar, .fq-card, .fq-screen, .fq-back, .fq-play, .fq-quiet, .fq-room) :is(.font-fredoka, h1, h2, h3),
+:root[data-look="paper"] :is(.fq-back, .fq-title, .fq-play, .fq-quiet, .fq-score) { font-family: 'Grandstander', 'Nunito', sans-serif; font-weight: 800; }
+
+/* The bar on top: a strip with a cutting line. */
+:root[data-look="paper"] .fq-game > .fq-bar { background: #083f43; border-bottom: 3px dashed rgba(255, 255, 255, .3); }
+:root[data-look="paper"] :is(.fq-back, .fq-quiet) {
+  background: #fff; color: #15263a; border-radius: 10px 14px 9px 13px; padding-top: .28em;
+  box-shadow: 0 1px 0 rgba(8, 22, 34, .35), 0 4px 7px rgba(8, 22, 34, .28);
+}
+:root[data-look="paper"] .fq-back { rotate: -1.2deg; }
+:root[data-look="paper"] .fq-round { background: #fff; border-radius: 48% 52% 50% 50%; box-shadow: 0 1px 0 rgba(8, 22, 34, .35), 0 4px 7px rgba(8, 22, 34, .28); }
+:root[data-look="paper"] :is(.fq-back, .fq-quiet, .fq-round, .fq-play):active { transform: translateY(2px); }
+
+/* The card for start, pause and the end of a round: a photo with a white edge. */
+:root[data-look="paper"] .fq-card {
+  background: #0d4b50; border: 9px solid #fff; border-radius: 10px 18px 12px 16px; rotate: -.5deg;
+  box-shadow: 0 2px 0 rgba(8, 22, 34, .4), 0 8px 14px rgba(8, 22, 34, .3), 0 24px 44px rgba(8, 22, 34, .35);
+}
+:root[data-look="paper"] .fq-play {
+  background: #d13b25; color: #fff; border-radius: 12px 9px 14px 10px; padding-top: .22em; font-weight: 900;
+  box-shadow: 0 5px 0 #96230f, 0 10px 14px rgba(8, 22, 34, .3);
+}
+:root[data-look="paper"] .fq-play:active { transform: translateY(4px); box-shadow: 0 1px 0 #96230f, 0 3px 6px rgba(8, 22, 34, .3); }
+:root[data-look="paper"] .fq-score { font-weight: 900; }
+
+/* A menu with several games: each a sheet in its own colour, in a white frame. */
+:root[data-look="paper"] .fq-room { background: #0f5f86; border: 7px solid #fff; border-radius: 10px 16px 9px 14px; box-shadow: 0 2px 0 rgba(8, 22, 34, .3), 0 8px 14px rgba(8, 22, 34, .28); rotate: -.5deg; }
+:root[data-look="paper"] .fq-room:nth-child(2n) { background: #6a3fa6; rotate: .5deg; }
+:root[data-look="paper"] .fq-room:nth-child(3n) { background: #a63420; rotate: -.2deg; }
+:root[data-look="paper"] .fq-room:nth-child(4n) { background: #176b45; }
+:root[data-look="paper"] .fq-room:active { transform: translateY(2px); }
+:root[data-look="paper"] :is(.fq-bar, .fq-card, .fq-screen) button:focus-visible { outline: 4px solid #ffc83d; outline-offset: 3px; }
+
+/* The music button that is always there: a paper tab at the edge of the page. */
+:root[data-look="paper"] button[aria-label^="Music: "] {
+  width: 48px; height: 52px; margin-right: -8px; opacity: 1; border: 0; border-radius: 14px 0 0 12px; font-size: 0;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M8 25v-5a12 12 0 0 1 24 0v5' fill='none' stroke='%2315263a' stroke-width='4' stroke-linecap='round'/%3E%3Crect x='4' y='21' width='9' height='14' rx='4' fill='%23d13b25'/%3E%3Crect x='27' y='21' width='9' height='14' rx='4' fill='%23d13b25'/%3E%3C/svg%3E") 45% 40% / 30px no-repeat;
+  box-shadow: 0 1px 0 rgba(20, 34, 52, .25), 0 4px 9px rgba(20, 34, 52, .28);
+}
+:root[data-look="paper"] button[aria-label^="Music: "].animate-pulse {
+  animation: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M15 29V9l17-4v20' fill='none' stroke='%23d13b25' stroke-width='4.500' stroke-linejoin='round'/%3E%3Cellipse cx='10.500' cy='30' rx='6' ry='5' fill='%23d13b25'/%3E%3Cellipse cx='27.500' cy='26' rx='6' ry='5' fill='%23d13b25'/%3E%3C/svg%3E");
+}
+
+/* The season's banner: a poster of dark blue paper. */
+:root[data-look="paper"] [data-testid="event-banner"] {
+  background: #1d3f63; border: 8px solid #fff; border-radius: 8px 14px 9px 12px; font-family: 'Grandstander', 'Nunito', sans-serif;
+  box-shadow: 0 1px 0 rgba(20, 34, 52, .2), 0 3px 5px rgba(20, 34, 52, .16), 0 10px 18px rgba(20, 34, 52, .14);
+}
+:root[data-look="paper"][data-event="halloween"] [data-testid="event-banner"] { background: #3b2463; }
+:root[data-look="paper"] [data-testid="event-banner"] :is(.font-fredoka, .font-bold) { font-family: inherit; font-weight: 800; }
+:root[data-look="paper"] [data-testid="event-banner"] > button:first-child { border-radius: 6px; }
+:root[data-look="paper"] [data-testid="event-banner"] > button:first-child .font-fredoka { font-size: 25px; font-weight: 900; }
+:root[data-look="paper"] [data-testid="event-banner"] .text-sm { padding: 6px 12px 2px; border-radius: 6px 9px 7px 8px; font-size: 16px; }
+:root[data-look="paper"] [data-testid="event-banner"] button.shadow-lg { padding-top: 6px; border-radius: 10px 14px 9px 13px; line-height: 1.1; font-size: 19px; animation: none; }
+:root[data-look="paper"] [data-testid="event-banner"] .bg-emerald-600 { background: #176b45; }
+:root[data-look="paper"] [data-testid="event-banner"] .bg-sky-600 { background: #15638a; }
+:root[data-look="paper"] [data-testid="event-banner"] .bg-orange-500 { background: #b8431f; }
+/* A cut-out snowflake in place of the emoji. */
+:root[data-look="paper"][data-event="winter"] [data-testid="event-banner"] > button:first-child .text-4xl {
+  width: 54px; height: 54px; flex: none; font-size: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg id='a' stroke='%23081622' stroke-opacity='.35' stroke-width='7' transform='translate(0 2.500)'%3E%3Cpath d='M30 6v48M9.200 18l41.600 24M9.200 42l41.600-24M23 11l7 7 7-7M23 49l7-7 7 7M10 27l9.500-2.500L17 15M50 33l-9.500 2.500L43 45M17 45l2.500-9.500L10 33M43 15l-2.500 9.500L50 27'/%3E%3C/g%3E%3Cpath stroke='%23fff' stroke-width='6' d='M30 6v48M9.200 18l41.600 24M9.200 42l41.600-24M23 11l7 7 7-7M23 49l7-7 7 7M10 27l9.500-2.500L17 15M50 33l-9.500 2.500L43 45M17 45l2.500-9.500L10 33M43 15l-2.500 9.500L50 27'/%3E%3C/g%3E%3C/svg%3E") 50% / contain no-repeat;
+}
+
+/* Snow in the look's own way: bits of cut paper that come down for a while when a page opens, and
+ * then lie still. Nothing keeps falling in front of the words. */
+:root[data-look="paper"] .winter-snow-a {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cg fill='%2315263a' fill-opacity='.16' transform='translate(1 3)'%3E%3Cpath d='M30 32l8 5v9l-8 5-8-5v-9zM140 12l6 4v7l-6 4-6-4v-7zM250 62l9 5v10l-9 5-9-5V67zM90 142l6 4v7l-6 4-6-4v-7zM210 182l7 4v8l-7 5-7-5v-8zM300 242l6 4v7l-6 4-6-4v-7zM50 262l9 5v10l-9 5-9-5v-10z'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Cpath d='M30 32l8 5v9l-8 5-8-5v-9zM140 12l6 4v7l-6 4-6-4v-7zM250 62l9 5v10l-9 5-9-5V67zM90 142l6 4v7l-6 4-6-4v-7zM210 182l7 4v8l-7 5-7-5v-8zM300 242l6 4v7l-6 4-6-4v-7zM50 262l9 5v10l-9 5-9-5v-10z'/%3E%3C/g%3E%3C/svg%3E");
+  animation: paper-snow-a 9s ease-out 1 both;
+}
+:root[data-look="paper"] .winter-snow-b { animation: paper-snow-b 7s ease-out 1 both; }
+@keyframes paper-snow-a { from { opacity: 1; transform: translateY(0); } 70% { opacity: 1; } to { opacity: 0; transform: translateY(320px); } }
+@keyframes paper-snow-b { from { opacity: 1; transform: translateY(0); } 70% { opacity: 1; } to { opacity: 0; transform: translate(20px, 200px); } }

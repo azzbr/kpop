@@ -1,0 +1,106 @@
+/* Paper Town's welcome screen (see page.css for the paper itself). */
+.pt-welcome { display: flex; flex-direction: column; overflow: clip; --l: min(82px, calc((100vw - 2 * var(--side) - 22px) / 8.5)); --town: clamp(170px, 26dvh, 330px); }
+.pt-welcome-in { position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; align-items: center; width: 100%; padding: max(38px, calc(env(safe-area-inset-top) + 14px)) var(--side) calc(var(--town) * .78); }
+
+.pt-letters { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 22px; font-size: calc(var(--l) * .86); }
+.pt-word { display: flex; gap: 3px; }
+.pt-piece {
+  position: relative; display: grid; place-items: center; width: var(--l); height: calc(var(--l) * 1.24); padding-top: .2em;
+  color: #fff; background: #d13b25; border-radius: 12% 18% 10% 16%; box-shadow: var(--drop); line-height: 1; transform: rotate(-3deg);
+}
+.pt .pt-piece { color: #fff; font-weight: 900; }
+.pt-piece:nth-child(2) { background: #0f6f72; transform: translateY(5px) rotate(2deg); border-radius: 18% 11% 16% 12%; }
+.pt-piece:nth-child(3) { background: #7548ad; transform: translateY(-2px) rotate(-1.5deg); }
+.pt-piece:nth-child(4) { background: #197c42; transform: translateY(4px) rotate(3deg); border-radius: 18% 11% 16% 12%; }
+.pt-piece:nth-child(5) { background: #235cab; transform: rotate(-2deg); }
+.pt-piece:nth-child(6) { background: #d13b25; transform: translateY(5px) rotate(2deg); }
+.pt-word:nth-of-type(3) .pt-piece:nth-child(1) { background: #7548ad; }
+.pt-word:nth-of-type(3) .pt-piece:nth-child(3) { background: #0f6f72; }
+.pt-word:nth-of-type(4) .pt-piece:nth-child(1) { background: #0f6f72; }
+.pt-word:nth-of-type(4) .pt-piece:nth-child(2) { background: #d13b25; }
+.pt .pt-word:nth-of-type(2) .pt-piece:nth-child(2), .pt .pt-word:nth-of-type(3) .pt-piece:nth-child(5), .pt .pt-word:nth-of-type(4) .pt-piece:nth-child(3) { background: #ffc83d; color: var(--ink); }
+button.pt-piece::after { content: ''; position: absolute; inset: -5px; }
+button.pt-piece:active { scale: .92; }
+.pt-opening { animation: paper-open .6s ease-in both; z-index: 3; }
+.pt-twinkle { position: absolute; right: -12px; top: -14px; width: 40px; animation: paper-pop .5s ease-out both; }
+.pt-slogan { margin-top: 18px; padding: 8px 18px 3px; background: #fff; border-radius: 8px 12px 9px 11px; box-shadow: var(--drop); font-size: 21px; font-weight: 700; text-align: center; transform: rotate(-.8deg); }
+
+/* Bop holds the card up; the card hides the feet. */
+.pt-meet { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 470px; margin-top: 18px; }
+.pt-bopbox { position: relative; width: 250px; height: 262px; margin-bottom: -42px; }
+.pt-big-bop { display: block; width: 100%; border-radius: 40px; }
+.pt-big-bop svg { width: 100%; overflow: visible; }
+.pt-bopbox > .pt-say { left: 84%; top: 14px; }
+.pt-say-dj { background: #ffc83d; font-size: 24px; font-weight: 900; }
+.pt-say-dj::before { background: #ffc83d; }
+.pt-namecard { position: relative; z-index: 1; width: 100%; padding: 26px 26px 30px; background: #fff; border-radius: 12px 18px 11px 16px; box-shadow: var(--drop); transform: rotate(-.7deg); }
+.pt-namecard label { display: block; margin-bottom: 10px; font-size: 25px; font-weight: 900; line-height: 1.1; text-align: center; }
+.pt-namecard input { display: block; width: 100%; height: 64px; margin-bottom: 18px; padding: 10px 16px 0; background: #fff7e2 linear-gradient(#b7c9d6, #b7c9d6) 50% calc(100% - 12px) / calc(100% - 32px) 2px no-repeat; border: 0; border-radius: 8px 11px 9px 12px; box-shadow: inset 0 0 0 2px #7d8d9b; color: var(--ink); font: 800 27px 'Grandstander', 'Nunito', sans-serif; text-align: center; }
+.pt-namecard input::placeholder { color: #5f7080; font-weight: 600; opacity: 1; }
+.pt-namecard .pt-play:disabled { background: #6b7a88; box-shadow: 0 5px 0 #4c5965; }
+.pt-star-mode .pt-namecard { background: #ffe59b; }
+.pt-star-line { margin: -6px 0 14px; font-size: 18px; font-weight: 700; text-align: center; }
+.pt-count { min-height: 40px; margin-top: 16px; }
+
+.pt-big-sun { position: absolute; right: -60px; top: -70px; width: 270px; }
+.pt-cloud-1 { position: absolute; left: -46px; top: 300px; width: 240px; }
+.pt-cloud-2 { position: absolute; right: -40px; top: 420px; width: 200px; }
+.pt-catbox { position: absolute; z-index: 3; right: 40px; top: 334px; width: 136px; }
+.pt-big-cat { display: block; width: 100%; }
+.pt-big-cat svg { width: 100%; overflow: visible; }
+.pt-catbox .pt-say-cat { right: 84%; top: -34px; max-width: min(300px, 62vw); }
+.pt-hatch {
+  position: absolute; z-index: 3; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 22px 3px 16px; margin-left: -96px;
+  background: #15263a; color: #fff !important; border-radius: 30px 30px 8px 9px; box-shadow: 0 0 0 5px #8a5230, var(--drop); font-size: 21px; font-weight: 800; transition: transform .14s; white-space: nowrap;
+}
+.pt-hatch:active { transform: translateY(4px); }
+.pt-hatch .pt-icon { margin-top: -6px; }
+.pt-toast { position: fixed; z-index: 50; left: 0; right: 0; top: max(18px, env(safe-area-inset-top)); width: max-content; max-width: 92vw; margin: 0 auto; padding: 14px 24px 8px; background: #ffc83d; color: var(--ink); border-radius: 11px 16px 10px 14px; box-shadow: var(--drop); font-size: 22px; font-weight: 900; }
+
+.pt-scenery { position: absolute; z-index: 0; left: 0; right: 0; bottom: 0; height: var(--town); }
+.pt-far { position: absolute; left: 0; bottom: 0; width: 100%; height: 135%; }
+.pt-near { position: absolute; left: 0; bottom: 0; width: 100%; height: 46%; }
+.pt-skyline { position: absolute; left: 50%; bottom: 30%; display: flex; align-items: flex-end; justify-content: center; gap: 1.2%; width: min(100%, 860px); padding: 0 8px; transform: translateX(-50%); }
+.pt-skyline .pt-house { flex: 0 1 calc(var(--town) * .52); min-width: 0; }
+
+.pt-dance { animation: paper-dance .5s ease-in-out 10; }
+.pt-notes-air { position: absolute; left: -85px; top: -20px; width: 420px; pointer-events: none; }
+.pt-note-air { animation: paper-note 1.2s ease-out 4 both; }
+.pt-dj .pt-skyline .pt-house { transform-origin: 50% 100%; animation: paper-bounce .5s ease-in-out 10; }
+.pt-dj .pt-skyline .pt-house:nth-child(even) { animation-delay: .25s; }
+.pt-welcome .pt-piece { animation-delay: .1s; }
+@keyframes paper-dance { 0%, 100% { transform: rotate(-5deg); } 50% { transform: translateY(-14px) rotate(5deg); } }
+@keyframes paper-bounce { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03, .93); } }
+@keyframes paper-note { from { opacity: 0; transform: translateY(24px); } 40% { opacity: 1; } to { opacity: 0; transform: translateY(-34px); } }
+@keyframes paper-open { 30% { scale: 1.3; rotate: 10deg; } to { opacity: 0; scale: 9; rotate: -6deg; } }
+
+@media (min-width: 1000px) and (orientation: landscape) {
+  .pt-welcome { --l: min(72px, calc((100vw - 2 * var(--side) - 60px) / 14.6)); --town: clamp(200px, 32dvh, 330px); }
+  .pt-letters { flex-wrap: nowrap; gap: 22px; }
+  .pt-meet { flex-direction: row; justify-content: center; align-items: flex-end; gap: 26px; max-width: 900px; margin-top: 10px; }
+  .pt-bopbox { width: 290px; height: 383px; margin-bottom: -52px; flex: none; }
+  .pt-namecard { width: 450px; margin-bottom: 44px; }
+  .pt-cloud-1 { top: 210px; left: 20px; }
+  .pt-cloud-2 { top: 330px; right: 10px; }
+  .pt-catbox { right: 58px; top: 240px; width: 150px; }
+  .pt-count { position: absolute; left: var(--side); top: calc(var(--l) * 1.24 + 60px); margin: 0; }
+  .pt-hatch { left: auto; right: 60px; margin: 0; }
+}
+
+@media (max-width: 599px) {
+  .pt-welcome { --town: clamp(120px, 21dvh, 190px); }
+  .pt-welcome-in { padding-top: max(20px, calc(env(safe-area-inset-top) + 8px)); }
+  .pt-letters { gap: 8px 12px; }
+  .pt-slogan { margin-top: 13px; font-size: 17px; }
+  .pt-meet { margin-top: 12px; }
+  .pt-bopbox { width: 190px; height: 194px; margin-bottom: -28px; }
+  .pt-namecard { padding: 18px 16px 22px; }
+  .pt-namecard label { font-size: 21px; }
+  .pt-namecard input { height: 56px; margin-bottom: 14px; font-size: 23px; }
+  .pt-count { margin-top: 10px; }
+  .pt-big-sun { width: 170px; right: -56px; top: -62px; }
+  .pt-cloud-1 { top: 210px; left: -110px; }
+  .pt-cloud-2 { display: none !important; }
+  .pt-catbox { right: 10px; top: 236px; width: 84px; }
+  .pt-hatch { min-height: 52px; font-size: 18px; margin-left: -84px; bottom: max(12px, env(safe-area-inset-bottom)); }
+}
