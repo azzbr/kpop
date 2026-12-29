@@ -18,6 +18,7 @@
   font-size: 18px;
   font-weight: 500;
   line-height: 1.3;
+  animation: paper-fade .18s ease-out backwards;
 }
 .pt h1, .pt h2 { font-family: inherit; font-weight: 900; line-height: 1.08; }
 .pt button { font-family: inherit; color: inherit; text-align: inherit; -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
@@ -87,7 +88,8 @@
 .pt-badge { padding: 5px 12px 1px; background: #fff; border-radius: 7px 11px 6px 10px; box-shadow: var(--drop); font-weight: 700; transform: rotate(-1.5deg); }
 .pt [aria-label='Players online'] { flex: none; padding: 6px 14px 2px; background: #fff; color: var(--ink); border-radius: 8px 12px 9px 11px; font-family: inherit; font-weight: 700; }
 .pt [aria-label='Players online'] .animate-pulse { animation: none; background: #1f8f4d; }
-.pt-letter { position: relative; z-index: 2; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; margin: 0 0 16px; padding: 10px 18px 6px; background: #fff; color: var(--ink) !important; border-radius: 9px 13px 8px 12px; box-shadow: var(--drop); }
+.pt-letter { position: relative; z-index: 2; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; margin: -4px 0 16px; padding: 10px 18px 6px; background: #fff; color: var(--ink) !important; border-radius: 9px 13px 8px 12px; box-shadow: var(--drop); }
+.pt-news { max-width: calc(100% - 170px); }
 .pt-letter b { display: block; font-size: 21px; font-weight: 900; }
 
 .pt-featured-wrap { position: relative; }
@@ -127,11 +129,14 @@
 .pt-pic { position: relative; display: block; overflow: hidden; border-radius: 5px 7px 6px 5px; }
 .pt-pic .pt-scene { width: 100%; height: 100%; aspect-ratio: 240 / 150; }
 .pt-row .pt-scene { aspect-ratio: 2; }
-.pt-words { display: flex; flex-direction: column; flex: 1; gap: 2px; min-width: 0; padding: 10px 40px 2px 3px; }
-.pt-name { font-size: 20px; font-weight: 800; line-height: 1.08; overflow-wrap: anywhere; }
+.pt-words { display: flex; flex-direction: column; flex: 1; gap: 2px; min-width: 0; padding: 10px 3px 2px; }
+/* The heart sits in the last line: next to the stars, or in a line of its own. */
+.pt-card:not(.pt-card-small):not(:has(.pt-score)) .pt-words { padding-bottom: 40px; }
+.pt-name { font-size: 20px; font-weight: 800; line-height: 1.08; overflow-wrap: break-word; }
 .pt-about { font-size: 16px; font-weight: 500; line-height: 1.22; color: var(--soft); }
 .pt-note { font-size: 16px; font-weight: 600; color: var(--soft); }
 .pt-score { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin-top: auto; padding-top: 4px; }
+.pt-card .pt-score { min-height: 38px; padding-right: 42px; }
 .pt-stars { display: inline-flex; gap: 1px; }
 .pt-best { padding-top: 4px; font-size: 16px; font-weight: 700; line-height: 1.1; white-space: nowrap; }
 .pt-fav { position: absolute; right: 2px; bottom: 2px; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; }
@@ -230,7 +235,7 @@ li:nth-child(even) .pt-sign { transform: rotate(1.2deg); }
 .pt .pt-games[data-few='2'] { grid-template-columns: repeat(2, minmax(0, 380px)); }
 .pt-card-text .pt-name { font-size: 23px; }
 .pt-card-text .pt-words { gap: 4px; padding: 11px 4px 4px 5px; }
-.pt-card-text .pt-score { min-height: 40px; padding: 6px 44px 0 0; }
+.pt-card-text .pt-score { padding-top: 6px; }
 .pt-next { margin-top: 44px; }
 .pt-next .pt-houses { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 640px; }
 
@@ -240,6 +245,7 @@ li:nth-child(even) .pt-sign { transform: rotate(1.2deg); }
 .pt-blink .pt-eyes { transform: scaleY(.12); }
 .pt-char { transform-box: fill-box; transform-origin: 50% 100%; }
 .pt-hop { transform-box: fill-box; transform-origin: 50% 100%; animation: paper-hop .62s cubic-bezier(.3, .7, .4, 1); }
+@keyframes paper-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes paper-hop { 0% { transform: scale(1); } 16% { transform: scale(1.08, .9); } 48% { transform: translateY(-34px) scale(.96, 1.06); } 76% { transform: translateY(0) scale(1.06, .94); } 100% { transform: scale(1); } }
 @keyframes paper-pop { from { opacity: 0; transform: scale(.6); } 70% { transform: scale(1.08); } to { opacity: 1; transform: scale(1); } }
 @keyframes paper-rise { from { opacity: 0; transform: translateY(46px); } to { opacity: 1; transform: translateY(0); } }
@@ -262,6 +268,7 @@ li:nth-child(even) .pt-sign { transform: rotate(1.2deg); }
   .pt-hello h1 { font-size: 32px; }
   .pt-hello .pt-long h1 { font-size: 25px; }
   .pt-hello .pt-badge { padding: 4px 10px 0; font-size: 16px; }
+  .pt-news { max-width: none; }
   .pt-first { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 30px; align-items: stretch; }
   .pt-napper { right: 10px; top: -84px; width: 108px; }
   .pt-say-cat { right: auto; left: 34px; top: -118px; }
@@ -308,6 +315,7 @@ li:nth-child(even) .pt-sign { transform: rotate(1.2deg); }
   .pt-hello { margin: 14px 96px 12px 0; min-height: 56px; }
   .pt-hello h1 { font-size: 27px; }
   .pt-hello [aria-label='Players online'] { display: none; }
+  .pt-news { max-width: calc(100% - 100px); }
   .pt-view { height: 236px; aspect-ratio: auto; }
   .pt-window { inset: 8px; }
   .pt-window-front { clip-path: inset(-90px 0 0 0); }
@@ -318,7 +326,6 @@ li:nth-child(even) .pt-sign { transform: rotate(1.2deg); }
   .pt-say-cat { right: 104px; top: -62px; }
   .pt-title h2 { font-size: 26px; }
   .pt-row, .pt-things, .pt-shelf { --n: 2 !important; grid-template-columns: 1fr 1fr; gap: 14px 12px; }
-  .pt-words { padding-right: 38px; }
   .pt-row .pt-name, .pt-things .pt-name { font-size: 18px; }
   .pt-notes { grid-template-columns: 1fr; gap: 14px; }
   .pt-note-card { min-height: 108px; gap: 12px; padding: 10px 12px 10px 10px; }
@@ -354,5 +361,5 @@ li:nth-child(even) .pt-sign { transform: rotate(1.2deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pt *, .pt *::before, .pt *::after { animation: none !important; transition: none !important; }
+  .pt, .pt *, .pt *::before, .pt *::after { animation: none !important; transition: none !important; }
 }

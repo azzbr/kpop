@@ -111,3 +111,23 @@ button.pt-piece:active { scale: .92; }
   .pt-catbox { right: 10px; top: 236px; width: 84px; }
   .pt-hatch { min-height: 52px; font-size: 18px; margin-left: -84px; bottom: max(12px, env(safe-area-inset-bottom)); }
 }
+
+/* A phone lying on its side: everything in one low row. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .pt-welcome { --l: min(44px, calc((100vw - 2 * var(--side) - 60px) / 14.6)); --town: 96px; }
+  .pt-welcome-in { padding: 14px var(--side) 60px; }
+  .pt-letters { flex-wrap: nowrap; gap: 14px; }
+  .pt-slogan, .pt-cloud-1, .pt .pt-cloud-2 { display: none; }
+  .pt-meet { flex-direction: row; justify-content: center; align-items: center; gap: 18px; max-width: 640px; margin-top: 8px; }
+  .pt-bopbox { flex: none; width: 160px; height: 212px; margin: 0; }
+  .pt-namecard { width: 400px; padding: 16px 18px 20px; }
+  .pt-namecard::before, .pt-namecard::after { display: none; }
+  .pt-namecard label { margin-bottom: 6px; font-size: 20px; }
+  .pt-namecard input { height: 50px; margin-bottom: 12px; font-size: 21px; }
+  .pt-namecard .pt-play { min-height: 52px; font-size: 23px; }
+  .pt-catbox { right: 56px; top: 96px; width: 80px; }
+  .pt-big-sun { width: 150px; right: -40px; top: -60px; }
+  .pt-count { display: none; }
+  .pt-hatch { left: auto; right: 24px; margin: 0; min-height: 48px; font-size: 17px; }
+}
+@media (max-height: 520px) and (orientation: landscape) { .pt-skyline { display: none; } }

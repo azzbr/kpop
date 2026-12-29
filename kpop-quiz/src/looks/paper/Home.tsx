@@ -44,7 +44,7 @@ export default function PaperHome() {
 
   return (
     <motion.main ref={root} data-testid="home" className={`pt${fresh ? ' pt-fresh' : ''}`}
-      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
+      initial={false} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
       {room ? <Room key={room.id} home={home} section={room} snow={snow} /> : (
         <>
           <Sky home={home} wide={wide}>{wide && <section className="pt-board" aria-label="Today">

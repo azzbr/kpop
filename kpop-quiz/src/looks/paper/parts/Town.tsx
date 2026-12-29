@@ -70,7 +70,7 @@ export function Sky({ home, wide, children }: { home: Home; wide: boolean; child
           </div>
         </div>
         {!wide && hello}
-        {home.updateReady && <NewThings home={home} />}
+        {home.updateReady && <div className="pt-news"><NewThings home={home} /></div>}
         <div className="pt-first">
           <div className="pt-featured-wrap">
             <Featured home={home} perch={wide && napper} />

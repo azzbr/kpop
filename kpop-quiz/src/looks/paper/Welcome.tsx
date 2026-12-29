@@ -35,7 +35,7 @@ export default function PaperWelcome() {
 
   return (
     <motion.main ref={root} className={`pt pt-welcome pt-fresh${w.dj ? ' pt-dj' : ''}${w.huntrx ? ' pt-star-mode' : ''}`}
-      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
+      initial={false} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
       {w.huntrx && <ConfettiBurst count={50} durationMs={3000} />}
       <svg className="pt-big-sun" viewBox="0 0 240 240" aria-hidden="true" focusable="false"><g className="pt-pop pt-pop-1"><Cut d={star(120, 116, 112, 0.84, 16)} f={P.honey} z={6} /><Cut d={dot(120, 116, 78)} f={P.mustard} z={3} /></g></svg>
       <svg className="pt-cloud-1" viewBox="0 0 220 90" aria-hidden="true" focusable="false"><Cut d="M12 80q-10-42 42-38 18-38 62-20 46-16 54 24 38 2 36 34z" f={P.cloud} z={5} /></svg>
