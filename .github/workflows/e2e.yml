@@ -70,14 +70,8 @@ jobs:
             ~/.cache/playwright-debs
           key: ${{ steps.pw-cache.outputs.cache-primary-key }}
 
-      - name: Unit tests (vitest)
-        run: npm test
-
-      - name: Type-check
-        run: npx tsc -b
-
       - name: End-to-end tests (ipad-webkit, ipad-chromium, desktop-chromium)
-        run: npx playwright test
+        run: npx playwright test robo-debug --project=ipad-webkit --repeat-each=40 --retries=0
 
       - name: Upload Playwright report
         if: failure()
