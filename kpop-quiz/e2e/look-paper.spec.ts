@@ -89,21 +89,26 @@ test('the big game has its own picture, says its name, and starts with Play', as
 
 test('sideways, today’s notes hang next to the big game; upright they come later', async ({ page }) => {
   await town(page, { userName: 'Maximiliana-Alexandra', userCurrency: 128450 });
-  const place = async () => {
-    const [big, daily] = await Promise.all([page.locator('.pt-view').boundingBox(), page.getByTestId('home-daily').boundingBox()]);
-    return { beside: daily!.x > big!.x + big!.width - 2 && daily!.y < big!.y + big!.height, below: daily!.y > big!.y + big!.height };
-  };
+  // Measured in the page and polled: on a turn the notes move to another part of the page.
+  const place = () => page.evaluate(() => {
+    const big = document.querySelector('.pt-view')?.getBoundingClientRect(), daily = document.querySelector('[data-testid="home-daily"]')?.getBoundingClientRect();
+    return big && daily ? { beside: daily.left > big.right - 2 && daily.top < big.bottom, below: daily.top > big.bottom } : 'turning';
+  });
   await page.setViewportSize({ width: 1194, height: 834 });
   await expect.poll(place).toEqual({ beside: true, below: false });
   await page.setViewportSize({ width: 834, height: 1194 });
   await expect.poll(place).toEqual({ beside: false, below: true });
+  // The tags with coins, stars and days, and her name, stay on the screen and apart from each other.
+  // (Polled: right after a turn there is one frame before the page has its new layout.)
+  const faults = () => page.locator('.pt-tag, .pt-hello h1, .pt-logo').evaluateAll(els => {
+    const boxes = els.map(e => ({ e: e.className || e.tagName, r: e.getBoundingClientRect() }));
+    const off = boxes.filter(({ r }) => r.left < 0 || r.right > innerWidth).map(b => `${b.e} is off the screen`);
+    const over = boxes.flatMap(({ e, r }, i) => boxes.slice(i + 1).filter(o => r.left < o.r.right - 6 && o.r.left < r.right - 6 && r.top < o.r.bottom - 6 && o.r.top < r.bottom - 6).map(o => `${e} lies over ${o.e}`));
+    return [...off, ...over];
+  });
   for (const [width, height] of [[1194, 834], [834, 1194], [360, 740]]) {
     await page.setViewportSize({ width, height });
-    // The tags with coins, stars and days, and her name, stay on the screen and apart from each other.
-    const boxes = await page.locator('.pt-tag, .pt-hello h1, .pt-logo').evaluateAll(els => els.map(e => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; }));
-    for (const b of boxes) { expect(b.l).toBeGreaterThanOrEqual(0); expect(b.r).toBeLessThanOrEqual(width); }
-    const over = boxes.flatMap((a, i) => boxes.slice(i + 1).filter(b => a.l < b.r - 6 && b.l < a.r - 6 && a.t < b.b - 6 && b.t < a.b - 6));
-    expect(over, `${width}×${height}`).toEqual([]);
+    await expect.poll(faults, `${width}×${height}`).toEqual([]);
   }
 });
 
