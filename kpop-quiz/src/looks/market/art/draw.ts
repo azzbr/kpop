@@ -70,7 +70,7 @@ export const bop = (x: N0, y: N0, s = 1, turn = 0) => at(x, y,
   + line('M-5-8v5M5-8v5', '#7ff5dd', 3.6) + line('M-4 0q4 2.500 8 0', '#7ff5dd', 2.2), s, turn);
 
 /** A brick of the street, a window of light, a cobble… for backgrounds. */
-export const sky = (color: string) => box(0, 0, 240, 150, color);
+export const sky = (color: string) => box(-6, -6, 252, 162, color);
 export const stars = (...xy: [N0, N0, N0][]) => `<g fill="#fff">${xy.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`;
 export const house = (x: N0, w: N0, h: N0, color: string, lit: string = N.lamp, base = 150) => {
   let out = box(x, base - h, w, h, color);

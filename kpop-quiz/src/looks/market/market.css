@@ -25,7 +25,7 @@
 
 /* ---- the top of the street ---- */
 .nm-first { position: relative; isolation: isolate; overflow: hidden; padding: calc(20px + env(safe-area-inset-top)) var(--side) 36px; }
-.nm-sky { position: absolute; z-index: -2; inset: 0; background: var(--sky-line) center 0 / 834px 520px repeat-x, linear-gradient(#12143a, #171a49 520px, #1d1f55); }
+.nm-sky { position: absolute; z-index: -2; inset: 0; background: var(--sky-line) center 0 / 834px 520px repeat-x, linear-gradient(#12143a, #171a49 519px, #23266a 520px); }
 .nm-sky::before { content: ''; position: absolute; inset: 0 0 auto; height: 300px; background: var(--stars); opacity: .8; }
 .nm-head, .nm-plaza, .nm-signpost, .nm-season, .nm-favs, .nm-grid, .nm-row-head, .nm-end > * { max-width: 1240px; margin-left: auto; margin-right: auto; }
 .nm-head { position: relative; z-index: 3; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px 20px; }
@@ -34,10 +34,11 @@
 .nm-under { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; min-height: 28px; margin-top: 5px; font-weight: 700; color: #ffe2a0; }
 .nm-title { padding: 1px 12px 2px; border-radius: 6px; background: #3a1840; box-shadow: 0 0 0 2px #a8683a; }
 .nm-streak { display: inline-flex; align-items: center; gap: 5px; }
-.nm-purse { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px 12px; }
+.nm-purse { position: relative; display: flex; flex: none; gap: 12px; }
 .nm-pill { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px 0 10px; border: 2px solid #ffc56b; border-radius: 24px; background: #0b0c2b; font-weight: 800; font-size: 20px; white-space: nowrap; }
 .nm-unit { white-space: pre; margin-left: -8px; }
-.nm-count { flex-basis: 100%; display: flex; justify-content: flex-end; height: 32px; margin-top: -4px; }
+/* The live count comes in late or not at all: it hangs under the purse and moves nothing. */
+.nm-count { position: absolute; right: 0; top: 52px; display: flex; justify-content: flex-end; white-space: nowrap; }
 .nm-count > div { font-family: inherit; font-size: 16px; font-weight: 700; background: transparent; padding: 0 4px; }
 
 .nm-string { position: relative; pointer-events: none; }
@@ -175,6 +176,8 @@
 .nm-season [data-testid="event-banner"] .font-fredoka { font-weight: 800; }
 .nm-season [data-testid="event-banner"] > button > div:first-child > span:first-child { width: 46px; height: 46px; overflow: hidden; text-indent: -99px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 46' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg stroke='%23fff' stroke-width='4'%3E%3Cpath d='M23 4v38M6.500 13.500l33 19M39.500 13.500l-33 19'/%3E%3Cpath stroke='%23bcd8ff' d='M17 7l6 6 6-6M17 39l6-6 6 6M6 22l8-3-1-9M33 36l-1-9 8-3M40 22l-8-3 1-9M13 36l1-9-8-3'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; }
 .nm-season [data-testid="event-banner"] > div button { border-radius: 12px; background: #fff1cf; color: #2a1030; text-align: center; box-shadow: 0 5px 0 #a8683a; }
+/* The shared banner pulses its "ready" button for ever, which repaints this large page all the time. Here it glows and keeps still. */
+.nm-season [data-testid="event-banner"] .event-glow { animation: none; box-shadow: 0 5px 0 #a8683a, 0 0 0 4px #ffc56b, 0 0 0 9px rgba(255, 197, 107, .3); }
 
 .nm-favs { margin-top: 30px; }
 .nm-tip { font-size: 18px; color: #d9d3f7; }
@@ -273,10 +276,9 @@
   .nm-head { flex-direction: column; gap: 10px; }
   .nm-hello { width: 100%; }
   .nm-neon { font-size: min(38px, max(25px, calc(128vw / var(--len)))); }
-  .nm-purse { flex-wrap: nowrap; justify-content: flex-start; width: 100%; gap: 8px; }
+  .nm-purse { width: 100%; gap: 8px; }
   .nm-pill { font-size: 17px; padding: 0 12px 0 8px; }
-  .nm-count { flex: 1; height: 48px; margin: 0; align-items: center; min-width: 0; }
-  .nm-count > div { padding: 0; font-size: 16px; white-space: nowrap; }
+  .nm-count { left: 0; justify-content: center; }
   .nm-string-top { height: 84px; margin-top: -8px; margin-bottom: -26px; }
   .nm-lantern { width: 34px; margin-left: -17px; }
   .nm-lantern::before { width: 112px; height: 112px; margin: -56px; }

@@ -47,7 +47,7 @@
 .nm-super .nm-booth { border-color: #ffc56b; }
 
 .nm-gate-foot { display: flex; align-items: center; justify-content: center; gap: 20px; min-height: 52px; margin-top: 28px; }
-.nm-gate-foot .nm-count { flex: 0 0 auto; height: auto; margin: 0; }
+.nm-gate-foot .nm-count { position: static; }
 .nm-hq { display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 20px 0 14px; border: 2px solid #8f7bea; border-radius: 12px; background: #1d1f55; font-weight: 800; }
 
 /* DJ mode: coloured beams for five seconds. */

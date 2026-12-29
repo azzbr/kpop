@@ -62,9 +62,5 @@ export const jigsaw = (color: string) => tile(160, 120, line('M0 0h32q-6-14 8-14
 /** Snow along the top of a roof, a sign or an awning (winter only). */
 export const snowCap = () => tile(120, 22, fill('M0 0h120v9q-6 9-14 4-5 10-16 5-9-8-17-1-8 6-17-1-6 8-16 4-8-9-17-1-9 5-14-4Q4 14 0 9z', '#f6f8ff') + line('M8 4h30M60 4h44', '#d5defa', 2));
 
-/** Little flags over the party square. */
-export const bunting = () => tile(240, 44, line('M0 4q60 14 120 0t120 0', '#0a0b26', 3) + [N.red, N.cream, N.mint, N.pink, N.lamp, N.blue].map((c, i) => fill(`M${i * 40 + 6} ${7 + (i % 3 === 1 ? 4 : 1)}h26l-13 26z`, c)).join(''));
-/** A string of small bulbs. */
-export const bulbs = () => tile(96, 34, line('M0 6q48 16 96 0', '#0a0b26', 3) + [N.glow, N.coral, N.pale].map((c, i) => dot(16 + i * 32, 12 + (i === 1 ? 4 : 0) + 4, 9, c, 'opacity=".22"') + dot(16 + i * 32, 12 + (i === 1 ? 4 : 0) + 4, 5, c)).join(''));
 /** The night sky over everything. */
 export const starfield = () => tile(417, 300, `<g fill="#fff">${[[60, 50, 2], [150, 116, 1.5], [330, 26, 2], [250, 88, 1.3], [390, 140, 1.7], [24, 190, 1.4], [200, 220, 1.6], [300, 180, 1.2], [110, 270, 1.8], [370, 250, 1.4]].map(([x, y, r]) => dot(x, y, r, '#fff', 'opacity=".85"')).join('')}</g>` + star(214, 40, 0.22, N.glow));

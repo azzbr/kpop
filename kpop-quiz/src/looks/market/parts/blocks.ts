@@ -3,7 +3,7 @@
 import type { CSSProperties } from 'react';
 import type { Category } from '../../../components/home/tiles';
 import type { LanternColour } from '../art/Lantern';
-import { awning, bulbs, bunting, cobbles, jigsaw, roofs, skyline, snowCap, starfield } from '../art/scenery';
+import { awning, cobbles, jigsaw, roofs, skyline, snowCap, starfield } from '../art/scenery';
 import type { AwningCut, Block } from '../art/scenery';
 import { N } from '../art/draw';
 
@@ -19,7 +19,7 @@ export interface BlockLook {
 
 export const BLOCKS: Record<Category, BlockLook> = {
   arcade: { sign: 'Arcade Alley', short: 'Arcade', outline: 'alley', wall: '#2b2059', ground: '#3b2a63', paving: '#5b4a8c', stripes: [N.red, N.cream], cut: 'round', lanterns: ['coral', 'gold', 'coral'], shape: 'round', cols: [3, 3, 2] },
-  puzzle: { sign: 'Puzzle Lane', short: 'Puzzles', outline: 'lane', wall: '#1b2c66', ground: '#243b78', paving: '#33509a', stripes: [N.mint, N.cream], cut: 'point', lanterns: ['mint', 'blue', 'gold'], shape: 'cube', cols: [3, 5, 2] },
+  puzzle: { sign: 'Puzzle Lane', short: 'Puzzles', outline: 'lane', wall: '#1b2c66', ground: '#243b78', paving: '#33509a', stripes: [N.mint, N.cream], cut: 'point', lanterns: ['mint', 'blue'], shape: 'cube', cols: [3, 5, 2] },
   quiz: { sign: 'Quiz Corner', short: 'Quiz', outline: 'corner', wall: '#3a2360', ground: '#4b2f6b', paving: '#69499a', stripes: [N.lamp, '#8a3b6b'], cut: 'tab', lanterns: ['gold', 'pink', 'gold'], shape: 'tall', cols: [2, 2, 1] },
   party: { sign: 'Party Square', short: 'Party', outline: 'square', wall: '#4b1f55', ground: '#612a5e', paving: '#87458a', stripes: [N.pink, N.cream], cut: 'wave', lanterns: ['pink', 'mint', 'gold'], shape: 'round', cols: [2, 4, 2] },
   create: { sign: 'Craft Corner', short: 'Create', outline: 'craft', wall: '#16404f', ground: '#1f5562', paving: '#33788a', stripes: ['#5b8dff', N.cream], cut: 'round', lanterns: ['blue', 'coral', 'mint'], shape: 'tall', cols: [2, 2, 1] },
@@ -29,7 +29,7 @@ export const BLOCKS: Record<Category, BlockLook> = {
 
 const css = (o: Record<string, string | number>) => o as CSSProperties;
 /** Tiles every page of this look shares. */
-export const PAGE_TILES = css({ '--sky-line': skyline(), '--stars': starfield(), '--snow': snowCap(), '--bulbs': bulbs(), '--flags': bunting(), '--cobbles': cobbles('#5b4a8c'), '--awn': awning(N.red, N.cream) });
+export const PAGE_TILES = css({ '--sky-line': skyline(), '--stars': starfield(), '--snow': snowCap(), '--cobbles': cobbles('#5b4a8c'), '--awn': awning(N.red, N.cream) });
 
 const made = new Map<Category, CSSProperties>();
 export function blockStyle(id: Category): CSSProperties {
