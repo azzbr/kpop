@@ -30,8 +30,6 @@ const CHALLENGES: DailyChallenge[] = [
   { gameId: 'ninja_slice', screen: 'ninja_slice', icon: '🥷', label: 'Score 150 in Ninja Slice', target: 150 },
   { gameId: 'sparkle_match', screen: 'sparkle_match', icon: '💎', label: 'Score 800 in 60 seconds of Gem Match', target: 800 },
   { gameId: 'mini_sudoku', screen: 'mini_sudoku', icon: '🔢', label: 'Score 300 in Mini Sudoku', target: 300 },
-  { gameId: 'word_ladder', screen: 'word_ladder', icon: '🪜', label: 'Climb a Word Ladder in the fewest steps', target: 100 },
-  { gameId: 'crossword_mini', screen: 'crossword_mini', icon: '📰', label: 'Score 600 in Crossword Mini', target: 600 },
   { gameId: 'flight_compass', screen: 'flight_compass', icon: '✈️', label: 'Score 700 in Flight Compass', target: 700, since: '2026-11-19' },
   { gameId: 'rush_3d', screen: 'kpop_rush', icon: '🏃', label: 'Score 1,000 in Rush Runner', target: 1000, since: '2026-12-29' },
   { gameId: 'stack_lab', screen: 'stack_lab', icon: '🏗️', label: 'Build a 100 cm tower in Stack Lab', target: 100, since: '2026-12-29' },

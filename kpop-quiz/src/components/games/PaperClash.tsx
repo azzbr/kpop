@@ -11,12 +11,8 @@ import { createWorld, step, steerAngle, steerDir, percentOf, arenaRadius, isSafe
 import type { World, Dir, Difficulty, Player } from './paperClashLogic';
 import { traceOutlines, smoothLoop } from './paperClashOutline';
 import { drawPixelArt } from '../secret/pixelLogic';
-import PaperClashClassic from './PaperClashClassic';
-import StyleSwitch from './PaperClashStyleSwitch';
 
 // Paper Clash: free steering, smooth land, paper.io 2 look. Rules: paperClashLogic.ts.
-// "Classic squares" (the original grid game) stays available from the start card until the new
-// one has been tried on a real iPad.
 
 const ROUND_SECONDS = 180;
 const ROUND_TICKS = ROUND_SECONDS * TICK_HZ;
@@ -33,11 +29,6 @@ const DEBUG = params.has('debug');
 const SEED = params.get('seed');
 
 export default function PaperClash() {
-  const style = useGameStore(s => s.paperClash.style);
-  return style === 'classic' ? <PaperClashClassic /> : <PaperClashNew />;
-}
-
-function PaperClashNew() {
   const userName = useGameStore(s => s.userName);
   const equipped = useGameStore(s => s.equipped);
   const pixelArt = useGameStore(s => s.pixelArt);
@@ -521,7 +512,6 @@ function PaperClashNew() {
             <input type="checkbox" checked={showPad} onChange={e => setShowPad(e.target.checked)} className="w-6 h-6 accent-fuchsia-500" />
             Show arrow buttons too
           </label>
-          <StyleSwitch />
         </div>
       }
     >

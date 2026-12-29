@@ -11,7 +11,7 @@ const save = (state: Record<string, unknown>) => ({ [SAVE_KEY]: JSON.stringify({
 const FULL = {
   userName: 'Maximiliana-Alexandra', userCurrency: 128450, equipped: { avatar: '🦊', color: '#22d3ee', trail: 'none', title: 'Snowflake Catcher', skin: 'none' },
   highScores: Object.fromEntries(MASTERY_IDS.map(id => [id, 16500])),
-  favourites: TILES.slice(0, 20).map(t => t.id), recent: ['crossword_mini', 'online_hub', 'would_you_rather', 'chess_academy'],
+  favourites: TILES.slice(0, 20).map(t => t.id), recent: ['zip_game', 'online_hub', 'would_you_rather', 'chess_academy'],
   pet: { species: 'dragon', name: 'Bubbles-the-Great', growth: 40, happiness: 80, lastVisitDate: '2026-12-01', lastFedDate: '', decor: [], born: '2026-10-01' },
 };
 const SIZES = [[834, 1194], [1194, 834], [1024, 1366], [390, 844], [360, 740], [844, 390]] as const;
@@ -67,7 +67,7 @@ for (const [width, height] of SIZES) {
     await home(page, FULL);
     const root = page.getByTestId('home');
     await expect(root).toHaveClass(new RegExp(width < 700 ? 'is-phone' : height < 500 ? 'is-flat' : width > height ? 'is-sideways' : 'is-upright'));
-    for (const text of ['Hey, Maximiliana-Alexandra!', '128,450', '78 / 78']) await expect(root).toContainText(text);
+    for (const text of ['Hey, Maximiliana-Alexandra!', '128,450', `${MASTERY_IDS.length * 3} / ${MASTERY_IDS.length * 3}`]) await expect(root).toContainText(text);
     await expect(page.getByRole('region', { name: 'My favourites' }).locator('.shp-game')).toHaveCount(20);
     expect(await trouble(page), 'the page').toEqual([]);
     for (const room of ['puzzle', 'party', 'quiz', 'create', 'me']) {

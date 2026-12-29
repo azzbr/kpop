@@ -1,10 +1,10 @@
 // Word Chain dictionary: every word list the site already has, combined — the Word Guess lists
-// (ALLOWED_5 + ANSWERS_5), Word Ladder's 3–4 letter words, single-word Doodle Dash words and
+// (ALLOWED_5 + ANSWERS_5), the 3–4 letter words, single-word Doodle Dash words and
 // single-word Forehead Frenzy cards. Words not in here aren't wrong: the other players vote on them.
 // Rude words (the big 5-letter list has some) are removed. Only the lazy Word Chain chunk imports this.
 import { ALLOWED_5 } from '../data/words5Allowed';
 import { ANSWERS_5, BLOCKLIST } from '../data/words5Answers';
-import { VALID_WORDS } from '../data/wordLadder';
+import { WORDS_3_4 } from '../data/words34';
 import { DOODLE_WORDS } from './doodleWords';
 import { HEADS_UP_CATEGORIES } from '../data/headsUpCards';
 import { isRude } from './rudeWords';
@@ -16,7 +16,7 @@ function build(): Set<string> {
   const all = [
     ...ALLOWED_5.split('\n'),
     ...ANSWERS_5,
-    ...VALID_WORDS,
+    ...WORDS_3_4,
     ...DOODLE_WORDS,
     ...HEADS_UP_CATEGORIES.flatMap(c => c.cards),
   ].map(w => w.trim().toLowerCase());

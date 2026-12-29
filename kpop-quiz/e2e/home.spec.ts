@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { openApp, enterName, grid, openTile, readSave, watchErrors, SAVE_KEY } from './helpers';
+import { MASTERY_IDS } from '../src/data/mastery';
 
 // Home Screen 2.0: favourites, Jump back in, mastery stars, game of the week, music button, pausing.
 
@@ -52,7 +53,7 @@ test('best scores from an older save light up mastery stars and the star total',
   const clash = section(page, '🕹️ Arcade').locator('div', { has: page.locator('h3', { hasText: /^Paper Clash$/ }) }).last();
   await expect(clash.getByLabel('1 of 3 stars')).toBeVisible();
   await expect(clash).toContainText('Best: 60');
-  await expect(page.getByTestId('today-strip')).toContainText('4 / 78 stars');
+  await expect(page.getByTestId('today-strip')).toContainText(`4 / ${MASTERY_IDS.length * 3} stars`);
   // The save is upgraded to the newest version.
   await expect.poll(async () => (await readSave(page))?.version).toBe(7);
 });

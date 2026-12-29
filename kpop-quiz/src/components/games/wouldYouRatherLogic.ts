@@ -1,41 +1,51 @@
-// Would You Rather rules. Pure — no React.
-import type { WyrQuestion } from '../../data/wouldYouRather';
-
+// Would You Rather: how well do your friends know you? One player picks in secret, the others guess
+// the pick. Everything shown comes from the players themselves. Pure, no React.
 export type Pick = 'a' | 'b';
-export const ROUND_SIZE = 10;
+/** finishRound's score for a finished party round. */
+export const ROUND_SCORE = 10;
 export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 6;
 export const MAX_NAME = 10;
 
-/** Did this pick go with the crowd? A 50/50 split counts as agreeing either way. */
-export function withMajority(q: WyrQuestion, pick: Pick): boolean {
-  if (q.aPct === 50) return true;
-  return (q.aPct > 50) === (pick === 'a');
+/** Everyone is in the hot seat equally often: 10 questions for two or five players, 9 for three, 8 for four, 6 for six. */
+export const questionsFor = (players: number) => Math.max(1, Math.floor(10 / players)) * players;
+export const hotSeat = (question: number, players: number) => question % players;
+
+export interface Answer {
+  hot: number;
+  pick: Pick;
+  /** guesses[player]; the hot seat has none. */
+  guesses: (Pick | undefined)[];
+}
+export const allGuessed = (hot: number, guesses: Answer['guesses'], players: number) => Array.from({ length: players }, (_, i) => i).every(i => i === hot || !!guesses[i]);
+
+export interface PartyResult {
+  /** Right guesses per player. */
+  points: number[];
+  /** Who guessed best (ties share it; empty when nobody guessed right). */
+  best: number[];
+  /** Easiest to guess, and hardest: the share of right guesses about each player. Empty when all are equal. */
+  openBook: number[];
+  mystery: number[];
 }
 
-export const pctFor = (q: WyrQuestion, pick: Pick) => (pick === 'a' ? q.aPct : 100 - q.aPct);
-
-export interface PartySummary {
-  /** Players who agreed with the crowd most often (ties share the title). */
-  crowd: string[];
-  /** Players who went their own way most often. */
-  unique: string[];
-  agree: Record<string, number>;
-}
-
-/** picks[question][player] */
-export function partySummary(players: string[], questions: WyrQuestion[], picks: Pick[][]): PartySummary {
-  const agree: Record<string, number> = {};
-  players.forEach((p, i) => {
-    agree[p] = picks.reduce((n, row, q) => n + (row[i] && withMajority(questions[q], row[i]) ? 1 : 0), 0);
-  });
-  const vals = players.map(p => agree[p]);
-  const hi = Math.max(...vals);
-  const lo = Math.min(...vals);
+export function results(players: number, answers: Answer[]): PartyResult {
+  const points = Array<number>(players).fill(0), about = Array<number>(players).fill(0), asked = Array<number>(players).fill(0);
+  for (const a of answers) {
+    a.guesses.forEach((g, i) => {
+      if (!g || i === a.hot) return;
+      asked[a.hot]++;
+      if (g === a.pick) { points[i]++; about[a.hot]++; }
+    });
+  }
+  const known = about.map((n, i) => (asked[i] ? n / asked[i] : -1));
+  const seen = known.filter(k => k >= 0), hi = Math.max(...seen), lo = Math.min(...seen), top = Math.max(...points);
+  const who = (test: (i: number) => boolean) => known.map((_, i) => i).filter(test);
   return {
-    crowd: players.filter(p => agree[p] === hi),
-    unique: hi === lo ? [] : players.filter(p => agree[p] === lo),
-    agree,
+    points,
+    best: top > 0 ? who(i => points[i] === top) : [],
+    openBook: seen.length && hi !== lo ? who(i => known[i] === hi) : [],
+    mystery: seen.length && hi !== lo ? who(i => known[i] === lo) : [],
   };
 }
 

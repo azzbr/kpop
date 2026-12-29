@@ -68,11 +68,5 @@ export const PUZZLE: Partial<Record<GameState, string>> = {
     + dot(120, 150, 74, '#2c86c9') + fill('M66 100q26-28 52-14 7 20-18 26-8 22-34 6-6-10 0-18zM138 116q22-18 46 2l9 34h-52q-12-20-3-36z', N.leaf) + fill('M100 78q18-3 26 6-12 6-20 2z', N.leaf) + `<path d="M46 150a74 74 0 0 1 74-74" fill="none" stroke="#8fd0ff" stroke-width="5" opacity=".5"/>`
     + line('M58 112Q104 34 190 72', N.glow, 4, 'stroke-dasharray="3 9"') + at(192, 70, cut('M-14-16 26 2-12 16-6 1z', '#ff8a5c', '#8f3413', 4) + line('M-6 1 26 2', '#8f3413', 3), 1, 14) + dot(58, 114, 6, N.coral) + dot(58, 114, 2.600, '#fff'),
 
-  word_ladder: sky('#1d3f7d') + dot(196, 52, 17, N.cream) + dot(189, 47, 15, '#1d3f7d') + stars([30, 44, 1.6], [214, 96, 1.6], [24, 100, 1.4], [60, 30, 1.4]) + line('M66 160 82 26M174 160 158 26', '#6b3a1c', 12) + line('M65 156 81 26M175 156 159 26', '#d99a5c', 6)
-    + ['CAT', 'COT', 'DOT', 'DOG'].map((w, r) => line(`M${70 + (3 - r) * 3.500} ${138 - r * 30}H${170 - (3 - r) * 3.500}`, '#6b3a1c', 7) + [...w].map((t, i) => tile(90 + i * 30, 138 - r * 30, 26, t, (r === 1 && i === 1) || (r === 2 && i === 0) || (r === 3 && i === 2) ? '#ff8cc3' : N.cream, '#2a1440')).join('')).join('') + star(206, 122, 1.2) + star(36, 72, 0.9),
-
-  crossword_mini: sky('#3a2a78') + at(112, 88, box(-76, -52, 144, 112, 'rgba(11,12,43,.4)', 8)
-      + [['S', 0, 0], ['T', 1, 0], ['A', 2, 0], ['R', 3, 0], ['K', 0, 1], ['I', 2, 1], ['Y', 0, 2], ['A', 1, 2], ['R', 2, 2], ['N', 3, 2]].map(([t, c, r]) => tile(-54 + (c as number) * 34, -30 + (r as number) * 34, 32, t as string, c === 2 ? '#ffe2a0' : '#fff', '#2a1440')).join('') + tile(-20, 4, 32, '', N.ink) + tile(48, 4, 32, '', N.ink), 1, -5) + pencil(198, 126, 28, 1.2),
-
   sparkle_match: sky('#4a1f5c') + box(16, 26, 208, 130, '#2e1240', 8) + box(14, 71, 212, 40, N.glow, 10, 'opacity=".28"') + GEM_ROWS.map((row, r) => row.map((g, c) => box(20 + c * 40.500, 29 + r * 42, 38, 39, '#3f1b55', 7) + gem(g, 39 + c * 40.500, 48.500 + r * 42, 0.68)).join('')).join('') + spark(210, 72, 1.3) + spark(130, 108, 0.9) + spark(22, 80, 0.8),
 };

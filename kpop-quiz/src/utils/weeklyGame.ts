@@ -9,8 +9,8 @@ const EPOCH_MONDAY = Date.UTC(2024, 0, 1) / DAY_MS;
 
 /** gameIds, interleaved arcade / puzzle / quiz so neighbouring weeks feel different. New games go at the end. */
 export const WEEKLY_ROTATION: string[] = [
-  'real_or_fake', 'rush_3d', 'sparkle_match', 'bridges', 'mini_sudoku', 'tower_defense', 'light_up', 'crossword_mini',
-  'zip_game', 'word_ladder', 'untangle', 'chess_puzzles', 'stack_lab', 'robo_quest', 'flight_compass', 'snake_arena',
+  'real_or_fake', 'rush_3d', 'sparkle_match', 'bridges', 'mini_sudoku', 'tower_defense', 'light_up',
+  'zip_game', 'untangle', 'chess_puzzles', 'stack_lab', 'robo_quest', 'flight_compass', 'snake_arena',
   'game_2048', 'quiz_arena', 'ninja_slice', 'block_blast', 'emoji_guess', 'picture_puzzle', 'paper_clash',
 ].filter(id => id in MASTERY);
 

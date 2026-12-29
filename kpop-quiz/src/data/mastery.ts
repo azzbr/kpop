@@ -41,8 +41,6 @@ export const MASTERY: Record<string, Mastery> = {
   bridges: { stars: [90, 250, 400], max: 700 },
   light_up: { stars: [90, 250, 400], max: 700 },
   untangle: { stars: [90, 250, 400], max: 700 },
-  word_ladder: { stars: [40, 80, 100], max: 100 },
-  crossword_mini: { stars: [400, 600, 800], max: 1000 },
   sparkle_match: { stars: [400, 800, 1300] },
   // Gem Match's levels: world × 100 per star — 1★ any level, 2★ ⭐⭐⭐ in Frost Falls (or ⭐⭐ in Key
   // Castle), 3★ a Key Castle level with ⭐⭐⭐. The 60-second game is the one that can be game of the week.

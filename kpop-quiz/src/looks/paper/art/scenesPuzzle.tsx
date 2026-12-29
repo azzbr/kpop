@@ -1,7 +1,7 @@
 // Pictures of the puzzle games (240 × 150, see scenesArcade.tsx). No letters or numbers in them: tiles have dots.
 import type { ReactNode } from 'react';
 import { At, Cut, Face, Pen, Strip } from './kit';
-import { INK, P, arch, box, dot, star } from './shapes';
+import { INK, P, box, dot, star } from './shapes';
 
 const bg = (f: string) => <path d="M0 0h240v150H0z" fill={f} />;
 const pencil = (x: number, y: number, r: number, f: string = P.mustard, s = 1) => (
@@ -109,19 +109,6 @@ export const puzzle: Record<string, ReactNode> = {
     <Pen d="M24 104Q82-34 196 48" f="#fff" w={5} dash="1 12" /><Cut d={dot(26, 104, 8)} f={P.mustard} />
     <At x={200} y={46} r={24}><Cut d="M-26-20 34 2-26 22l8-20z" f={P.red} z={6} /><path d="M-18 2 34 2-26 22z" fill={P.brick} /></At>
     <At x={112} y={112}><Cut d={dot(0, 0, 27)} f="#fff" z={5} /><path d="M0-20v5M0 20v-5M20 0h-5M-20 0h5" stroke={P.steel} strokeWidth="3" strokeLinecap="round" /><At r={52}><path d="M0-19 6 0H-6z" fill={P.red} /><path d="M0 19 6 0H-6z" fill={INK} /></At></At>
-  </>,
-  word_ladder: <>
-    {bg('#bcdcfb')}<Cut d="M-4 156v-26q70-20 130-6t120-10v42z" f={P.lime} z={-2} /><Cut d="M132 46q-2-22 22-20 10-20 34-8 26-6 30 16 18 4 14 18-2 6-12 6h-74q-14 0-14-12z" f="#fff" z={4} />
-    <Strip d="M66 142 130 32M122 148 178 40" f={P.wood} w={9} z={5} />
-    {[[P.coral, 98, 130], [P.mustard, 113, 102], [P.green, 128, 76], [P.violet, 143, 50]].map(([f, x, y], i) => <At key={i} x={x as number} y={y as number} r={4}><Cut d={box(-34, -10, 21, 21, 4)} f={f as string} z={4} /><Cut d={box(-11, -9, 21, 21, 4)} f={f as string} z={4} /><Cut d={box(12, -8, 21, 21, 4)} f={i % 2 ? f as string : '#fff'} z={4} /></At>)}
-    <At x={186} y={22}><Cut d={star(0, -2, 17)} f={P.mustard} z={4} /><Face x={0} y={-5} s={0.45} /></At>
-    <At x={40} y={106} s={0.8}><Cut d={arch(-22, -24, 44, 56)} f={P.pool} z={4} /><Face x={3} y={-4} s={0.8} mood="open" /><Strip d="M18 8 34-8" f={P.deep} w={8} /></At>
-  </>,
-  crossword_mini: <>
-    {bg('#ddd0f3')}<Cut d="M-4 156V92q100 34 248-6v70z" f="#cab7ea" z={-2} />
-    <At x={104} y={75} r={4}><Cut d={box(-75, -58, 150, 116, 5)} f={INK} z={6} />{cells(['wwwwkww', 'wkwkwkw', 'mmmmmmm', 'wkwkwkw', 'wwkwwww'], -71, -54, 21, { w: '#fff', m: P.honey }, 0, 2)}
-      <Pen d="M-68-49q3-5 6 0M-26-49h5M-68-7h5M37-49v5M-5 35l5 0" f={P.steel} w={2.400} /></At>
-    {pencil(202, 76, 26, P.red)}
   </>,
   sparkle_match: <>
     {bg(P.plum)}<path d="M0 0h80v75H0zM160 0h80v75h-80zM80 75h80v75H80z" fill="#66449c" />

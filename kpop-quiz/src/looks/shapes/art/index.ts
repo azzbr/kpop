@@ -12,12 +12,12 @@ const ART: Record<string, ReactNode> = { ...ARCADE, ...PUZZLES, ...OTHERS };
 const GAME_COLOUR: Record<string, Colour> = {
   paper_clash: 'mist', snake_arena: 'violet', kpop_rush: 'pink', ninja_slice: 'orange', tower_defense: 'teal', stack_lab: 'yellow',
   word_guess: 'ink', game_2048: 'orange', block_blast: 'cobalt', mini_sudoku: 'lime', zip_game: 'pink', picture_puzzle: 'yellow', bridges: 'teal', light_up: 'ink',
-  untangle: 'violet', chess_academy: 'cobalt', robo_quest: 'orange', flight_compass: 'lime', word_ladder: 'pink', crossword_mini: 'mist', sparkle_match: 'violet',
+  untangle: 'violet', chess_academy: 'cobalt', robo_quest: 'orange', flight_compass: 'lime', sparkle_match: 'violet',
   quiz_arena: 'yellow', quiz_maker: 'teal', real_or_fake: 'pink', emoji_guess: 'cobalt',
   online_hub: 'cobalt', duels: 'orange', heads_up: 'teal', would_you_rather: 'violet', truth_or_dare: 'lime', tug_of_war: 'pink', reaction_duel: 'ink', trivia_battle: 'yellow',
   beat_maker: 'ink', idol_diary: 'lime',
   pet_pal: 'pink', quest_map: 'teal', locker: 'yellow', achievement_showcase: 'violet',
-  team_maker: 'orange', jarvis_hq: 'lime', freeze_dance: 'cobalt', chaotic_backstage: 'pink',
+  team_maker: 'orange', jarvis_hq: 'lime', freeze_dance: 'cobalt',
 };
 const DOOR_COLOUR: Record<string, Colour> = { puzzle: 'pink', quiz: 'yellow', party: 'cobalt', create: 'teal', me: 'orange', teacher: 'lime' };
 

@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test';
 import { openApp, readSave, watchErrors, SAVE_KEY } from './helpers';
 import { LOOK_IDS } from '../src/looks/lookRules';
 import { CATEGORIES, TILES } from '../src/components/home/tiles';
+import { MASTERY_IDS } from '../src/data/mastery';
 
 // What every look must do, whatever it looks like (design/looks/README.md). The classic page passes the
 // same checks. A look's own details go in its own spec: e2e/look-<id>.spec.ts.
@@ -46,7 +47,7 @@ for (const look of ['classic', ...LOOK_IDS]) {
       await home(page, look);
       expect(await page.evaluate(() => document.documentElement.dataset.look ?? 'classic')).toBe(look);
       const root = page.getByTestId('home');
-      for (const text of [/Mia/, /4 ?(\/|of) ?78/, /Mochi/]) await expect(root).toContainText(text);
+      for (const text of [/Mia/, new RegExp(`4 ?(/|of) ?${MASTERY_IDS.length * 3}`), /Mochi/]) await expect(root).toContainText(text);
       for (const id of ['home-daily', 'weekly-card', 'home-surprise']) await expect(root.getByTestId(id)).toBeVisible();
 
       for (const c of CATEGORIES.filter(x => x.id !== 'teacher')) {

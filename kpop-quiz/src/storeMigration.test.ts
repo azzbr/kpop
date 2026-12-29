@@ -3,6 +3,7 @@ import fixture from './__fixtures__/save-v3.json';
 import fixture4 from './__fixtures__/save-v4.json';
 import fixture5 from './__fixtures__/save-v5.json';
 import fixture6 from './__fixtures__/save-v6.json';
+import fixture7 from './__fixtures__/save-v7.json';
 import { migrateSave, partializeSave, useGameStore, SAVE_VERSION, DEFAULT_EQUIPPED, DEFAULT_PARENT } from './store';
 
 // A real save captured from the v3 build (src/__fixtures__/save-v3.json).
@@ -12,7 +13,7 @@ describe('save migration v3 → v4', () => {
     const before = structuredClone(fixture.state) as Record<string, unknown>;
     const after = migrateSave(structuredClone(fixture.state), fixture.version) as Record<string, unknown>;
     for (const [k, v] of Object.entries(before)) {
-      if (k === 'equipped' || k === 'parent') continue;
+      if (k === 'equipped' || k === 'parent' || k === 'paperClash') continue;
       expect(after[k], k).toEqual(v);
     }
     expect(after.parent).toEqual({ ...DEFAULT_PARENT, ...(before.parent as object) });
@@ -22,7 +23,6 @@ describe('save migration v3 → v4', () => {
     expect(after.pixelArt).toEqual([]);
     expect(after.agent).toEqual({ solvedIds: [], solved: 0 });
     expect(after.secretsFound).toEqual([]);
-    expect(after.paperClash).toEqual({ style: 'new' });
   });
 
   it('round-trips: the migrated save loads into the store with progress intact', () => {
@@ -41,9 +41,9 @@ describe('save migration v3 → v4', () => {
     const saved = partializeSave(useGameStore.getState()) as Record<string, unknown>;
     expect(saved).not.toHaveProperty('secretReturn');
     expect(saved).not.toHaveProperty('gameState');
-    for (const k of ['todCustom', 'pixelArt', 'agent', 'secretsFound', 'paperClash', 'clubs', 'teacher', 'goldStars']) expect(saved).toHaveProperty(k);
+    for (const k of ['todCustom', 'pixelArt', 'agent', 'secretsFound', 'clubs', 'teacher', 'goldStars']) expect(saved).toHaveProperty(k);
     expect(saved).not.toHaveProperty('teacherOn');
-    expect(SAVE_VERSION).toBe(7);
+    expect(SAVE_VERSION).toBe(8);
     expect(saved).toHaveProperty('favourites');
     expect(saved).toHaveProperty('recent');
     expect(saved).not.toHaveProperty('inGame');
@@ -67,6 +67,7 @@ describe('save migration v4 → v5', () => {
     const before = structuredClone(fixture4.state) as Record<string, unknown>;
     const after = migrateSave(structuredClone(fixture4.state), 4) as Record<string, unknown>;
     for (const [k, v] of Object.entries(before)) {
+      if (k === 'paperClash') continue;   // gone in v8
       if (k === 'parent') expect(after.parent).toEqual({ ...(v as object), vibration: true });
       else expect(after[k], k).toEqual(v);
     }
@@ -77,7 +78,6 @@ describe('save migration v4 → v5', () => {
     useGameStore.setState(migrateSave(structuredClone(fixture4.state), 4));
     const s = useGameStore.getState();
     expect(s.userName).toBe('Mia');
-    expect(s.paperClash.style).toBe('classic');
     expect(s.todCustom).toHaveLength(1);
     expect(s.clubs).toEqual([]);
     expect(s.teacher).toBeNull();
@@ -122,7 +122,7 @@ describe('save migration v5 → v6', () => {
     const before = structuredClone(fixture5.state) as Record<string, unknown>;
     const after = migrateSave(structuredClone(fixture5.state), 5) as Record<string, unknown>;
     for (const [k, v] of Object.entries(before)) {
-      if (k === 'parent') continue;
+      if (k === 'parent' || k === 'paperClash') continue;
       expect(after[k], k).toEqual(v);
     }
     expect(after.parent).toEqual({ breakMinutes: 20, sfxVolume: 1, vibration: true });
@@ -161,11 +161,27 @@ describe('save migration v6 → v7', () => {
     expect(before.recent).toContain('battle_arena');
     const after = migrateSave(structuredClone(fixture6.state) as never, 6) as Record<string, unknown>;
     for (const [k, v] of Object.entries(before)) {
-      if (k === 'favourites' || k === 'recent') continue;
+      if (['favourites', 'recent', 'paperClash'].includes(k)) continue;
       expect(after[k], k).toEqual(v);
     }
     // Games that only moved inside Quiz Arena or Duels stay.
     expect(after.favourites).toEqual(['paper_clash', 'real_or_fake', 'sparkle_match']);
     expect(after.recent).toEqual(['tug_of_war', 'snake_arena']);
+  });
+});
+
+// Captured from the live v7 build, with Word Ladder and Crossword Mini opened and a favourite.
+describe('save migration v7 → v8', () => {
+  it('keeps everything, and frees the places of the games that left', () => {
+    expect(fixture7.version).toBe(7);
+    expect(fixture7.state.favourites).toContain('word_ladder');
+    expect(fixture7.state.recent).toContain('crossword_mini');
+    const after = migrateSave(structuredClone(fixture7.state) as never, 7) as Record<string, unknown>;
+    expect(after.favourites).toEqual(['paper_clash', 'real_or_fake', 'sparkle_match']);
+    expect(after.recent).toEqual(['snake_arena', 'tug_of_war']);
+    expect(after).not.toHaveProperty('paperClash');
+    for (const [k, v] of Object.entries(fixture7.state)) {
+      if (!['favourites', 'recent', 'paperClash', 'equipped'].includes(k)) expect(after[k], k).toEqual(v);
+    }
   });
 });

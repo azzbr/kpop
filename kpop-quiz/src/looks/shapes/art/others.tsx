@@ -1,6 +1,6 @@
 // Quiz, party, create, her own things and the classroom.
 import type { ReactNode } from 'react';
-import { C, C2, CR, D, G, HEART, K, L, M, O, P, P2, R, S, STAR, T, T2, V, V2, W, Y, Y2, box, dot, face, line, sign, spark } from './bits';
+import { C, C2, CR, D, G, HEART, K, L, M, O, P, P2, R, S, STAR, T, T2, V, W, Y, Y2, box, dot, face, line, sign, spark } from './bits';
 
 /** A pointing hand: a fist and one long finger, pointing left. */
 const hand = (fill: string, dark: string) => <>{box(0, 8, 74, 22, 11, fill)}{box(44, 0, 66, 66, 22, fill)}{line('M52 36h20M52 52h20', dark, 5)}<rect x="104" y="6" width="70" height="54" rx="8" fill={dark} /></>;
@@ -144,11 +144,6 @@ export const OTHERS: Record<string, ReactNode> = {
       <path d="M28 40a22 22 0 0 1 22-20h40L28 86z" fill={W} opacity=".55" /><path d="M192 150v40a30 30 0 0 1-8 18h-50z" fill={W} opacity=".3" />
     </g>
     {line('M20 156v44M1 167l38 22M1 189l38-22', W, 8)}
-  </>,
-  chaotic_backstage: <>
-    <g className="k-hop"><path d="M58 26h104v170H58z" fill={W} />{box(44, 14, 132, 30, 15, M)}{box(44, 184, 132, 30, 15, M)}{line('M78 70h64M78 122h30M78 146h54', K, 8)}{box(76, 86, 68, 18, 9, Y)}{box(116, 114, 28, 16, 8, O)}</g>
-    <g className="k-left"><path d="M-40-20H64Q62 110-4 150v90h-36z" fill={V} /><path d="M-40-20H28Q28 90-14 140l-26 20z" fill={V2} />{line('M-10 146l22 8', Y, 11)}</g>
-    <g className="k-right"><path d="M260-20H156q2 130 68 170v90h36z" fill={V} /><path d="M260-20h-68q0 110 42 160l26 20z" fill={V2} />{line('M230 146l-22 8', Y, 11)}</g>
   </>,
 };
 

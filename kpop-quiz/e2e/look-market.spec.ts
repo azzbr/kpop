@@ -3,6 +3,7 @@ import type { Locator, Page } from '@playwright/test';
 import { openApp, readSave, teacherSeed, watchErrors, SAVE_KEY, TEACHER_PIN } from './helpers';
 import { TILES } from '../src/components/home/tiles';
 import { MASTERY } from '../src/data/mastery';
+import { MASTERY_IDS } from '../src/data/mastery';
 
 // What is special to the Night Market (src/looks/market). What every look must do is in looks.spec.ts.
 
@@ -14,7 +15,7 @@ const MIA = {
 /** Everything at its longest and fullest. */
 const FULL = {
   ...MIA, userName: 'Maximiliana-Alexandra', userCurrency: 128450, highScores: Object.fromEntries(Object.keys(MASTERY).map(k => [k, 128450])),
-  recent: ['kpop_rush', 'crossword_mini', 'chess_academy', 'heads_up'], favourites: TILES.filter(t => t.category !== 'me' && t.category !== 'teacher').slice(0, 20).map(t => t.id),
+  recent: ['kpop_rush', 'zip_game', 'chess_academy', 'heads_up'], favourites: TILES.filter(t => t.category !== 'me' && t.category !== 'teacher').slice(0, 20).map(t => t.id),
   equipped: { avatar: '🦊', color: '#f97316', trail: '', title: 'Snowflake Catcher', theme: 'default' },
 };
 
@@ -98,7 +99,7 @@ test('a mastered game stands in gold, and the longest names and numbers fit', as
   const gold = home.locator('.nm-row .nm-gold').first();
   await expect(gold).toContainText('Mastered');
   await expect(gold).toContainText('128,450');
-  await expect(home).toContainText('78 / 78');
+  await expect(home).toContainText(`${MASTERY_IDS.length * 3} / ${MASTERY_IDS.length * 3}`);
   await expect(home.locator('.nm-mini')).toHaveCount(20);
   for (const [width, height] of [[834, 1194], [1194, 834], [1024, 1366], [1366, 1024], [390, 844], [360, 740]]) {
     await page.setViewportSize({ width, height });

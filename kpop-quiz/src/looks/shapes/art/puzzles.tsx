@@ -1,6 +1,6 @@
 // The fifteen puzzles. No letters or numbers in the pictures: tiles, and pips like on a dice.
 import type { ReactNode } from 'react';
-import { C, C2, D, K, L, M, O, O2, P, P2, S, T, V, W, Y, box, dot, face, line, pips, spark } from './bits';
+import { C, C2, D, K, L, M, O, P, P2, S, T, V, W, Y, box, dot, face, line, pips, spark } from './bits';
 
 const tile = (x: number, y: number, fill: string, size = 50) => <rect key={`${x},${y}`} x={x} y={y} width={size} height={size} rx={size * .2} fill={fill} />;
 /** A picture made of squares; `.` is an empty one. */
@@ -84,15 +84,6 @@ export const PUZZLES: Record<string, ReactNode> = {
     <path d="M44 84q32-34 68-16-2 32-30 34-12 34-42 18-8-18 4-36zM128 116q36-28 68 10l14 30q-20 40-54 26-8-26-26-24-14-22-2-42zM58 168q24-10 36 14t-8 46q-34-18-28-60z" fill={W} />
     {line('M14 128Q46 30 142 22', K, 7, '1 15')}
     <g className="k-fly"><path d="M206-2 134 8l20 14 2 26 16-16 24 14z" fill={O} /><path d="M206-2 154 22l2 26 16-16z" fill="#c93a08" /></g>
-  </>,
-  // Every rung changes one tile.
-  word_ladder: <g transform="rotate(12 110 110)">
-    {line('M46-20V240M168-20V240', W, 15)}
-    {([[C, C, C], [C, Y, C], [C, Y, O], [L, Y, O]] as string[][]).map((r, j) => <g key={j} className={j === 0 ? 'k-hop' : undefined}>{[...r].map((c, i) => tile(52 + i * 38, 14 + (3 - j) * 54, c, 34))}</g>)}
-  </g>,
-  crossword_mini: <>
-    {['XXXX.', 'XX.XX', 'X.XgX', 'XXXg.', '.XXXX'].flatMap((row, j) => [...row].map((c, i) => <rect key={`${i}${j}`} x={-14 + i * 46} y={6 + j * 46} width="43" height="43" rx="8" fill={c === '.' ? K : c === 'g' ? L : W} />))}
-    <g transform="rotate(40 150 130)"><g className="k-lean"><path d="M130-10h40v128h-40z" fill={O} /><path d="M130-10h13v128h-13z" fill={O2} /><path d="M130 118h40l-20 36z" fill="#ffe0c2" /><path d="M142 139h16l-8 15z" fill={K} /><path d="M130-10h40v-16h-40z" fill={P} /></g></g>
   </>,
   sparkle_match: <>
     <g className="k-lean"><path d="M34 34h72l34 36-70 78L0 70z" fill={P} /><path d="M34 34h72L70 148z" fill={P2} /></g>

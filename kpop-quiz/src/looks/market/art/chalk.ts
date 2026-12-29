@@ -18,8 +18,6 @@ export const CHALK: Partial<Record<GameState, string>> = {
   emoji_guess: line(ring(26, 28, 18), Y, 4) + line('M19 24v.1M32 24v.1M18 34q8 7 16 0', W, 4) + line('M52 24h8M56 20v8', W, 3) + line('M70 18q0-8 9-8t9 8q0 6-9 10v6M79 44v.1', R, 4),
   sparkle_match: line('M34 8h32l14 16-30 30-30-30z', B, 4) + line('M20 24h60M34 8l8 16 8 30 8-30 8-16', W, 2.6) + line('M88 6v8M84 10h8', Y, 3),
   mini_sudoku: grid(22, 4, 6, 6, 8.6, W) + line('M48 4v52M22 21h52M22 38h52', Y, 3.6) + line('M29 10v5M59 28q5-3 5 1t-5 4h6', R, 2.6),
-  word_ladder: line('M32 56 40 4M68 56 60 4', Y, 4.6) + line('M34 44h32M36 30h28M38 16h24', W, 4) + line('M50 2v.1', R, 4),
-  crossword_mini: grid(14, 20, 5, 1, 14, W) + grid(42, 6, 1, 4, 13, W) + line('M20 30l4-7 4 7M50 12v.1', Y, 3),
   flight_compass: line(ring(36, 34, 21), B, 4) + line('M16 30q20 8 40 0M36 13q-12 21 0 42 12-21 0-42', B, 2.4) + line('M20 12Q50-8 78 14', Y, 3, 'stroke-dasharray="1 7"') + line('M74 8l18 10-16 6 2-8z', W, 3.4),
   kpop_rush: line('M10 56 40 8M90 56 60 8', W, 4) + line('M50 54v-8M50 38v-7M50 24v-5', Y, 4) + line(ring(28, 14, 5), Y, 3) + line(ring(74, 12, 5), Y, 3) + line('M42 42l8-8 8 8', R, 4),
   stack_lab: line('M30 38h20v18H30zM54 38h20v18H54z', B, 4) + line('M26 28h52v8H26z', Y, 4) + line('M38 8h22v18H38z', R, 4) + line('M46 15v.1M53 15v.1M45 20q4 3 8 0', W, 2.6),

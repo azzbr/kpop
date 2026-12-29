@@ -1,6 +1,5 @@
 // Paper Clash — a paper.io 2-style territory game. Pure logic, no React or canvas, so it can be
-// unit-tested and stepped from the ?debug hook. (The old 4-way grid version lives on as
-// paperClashClassicLogic.ts — "Classic squares".)
+// unit-tested and stepped from the ?debug hook.
 //
 // The world is still a grid (fine: GRID×GRID cells, inside a round arena), which keeps capture
 // simple and robust. Players move freely: a position and a heading, constant speed and a turn
@@ -8,7 +7,7 @@
 // (4-connected), which guarantees that crossing a trail always touches one of its cells and that
 // a closed trail never leaks in the flood fill.
 //
-// Rules (same as Classic):
+// Rules:
 // - Leaving your land draws a trail. Getting back to your land claims the trail plus everything
 //   it encloses that can't reach the arena edge without crossing your land (incl. others' land).
 // - Touching anyone's trail knocks out the trail's owner. Your own newest few cells (your "neck")

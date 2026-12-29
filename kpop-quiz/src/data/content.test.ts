@@ -29,18 +29,10 @@ describe('Would You Rather', () => {
     expect(new Set(options).size).toBe(options.length);
   });
 
-  it('aPct is an integer between 20 and 80 and varies', () => {
-    for (const q of WOULD_YOU_RATHER) {
-      expect(Number.isInteger(q.aPct)).toBe(true);
-      expect(q.aPct).toBeGreaterThanOrEqual(20);
-      expect(q.aPct).toBeLessThanOrEqual(80);
-    }
-    expect(new Set(WOULD_YOU_RATHER.map((q) => q.aPct)).size).toBeGreaterThan(20);
-  });
-
-  it('has 20 unique reactions', () => {
-    expect(WYR_REACTIONS).toHaveLength(20);
-    expect(new Set(WYR_REACTIONS).size).toBe(20);
+  it('has something different to say for every ending', () => {
+    const all = Object.values(WYR_REACTIONS).flat();
+    expect(new Set(all).size).toBe(all.length);
+    for (const list of Object.values(WYR_REACTIONS)) expect(list.length).toBeGreaterThanOrEqual(5);
   });
 });
 

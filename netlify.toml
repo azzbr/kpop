@@ -10,11 +10,6 @@
   # Node version for builds
   NODE_VERSION = "22"
 
-# Function settings
-[functions]
-  # Directory where Netlify Functions are located
-  directory = "netlify/functions"
-
 # Redirect rules for SPA
 [[redirects]]
   from = "/*"
@@ -42,5 +37,3 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
-# Environment variables (set these in Netlify dashboard)
-# KPOP_QUIZ_TOTAL_TESTS = "0"

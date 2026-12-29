@@ -6,7 +6,7 @@ import { WOULD_YOU_RATHER } from '../../data/wouldYouRather';
 import { drawFresh, shuffle } from './drawLogic';
 import { choicesFor, checkTyped, firstLetters, hintFor, starsFor } from './emojiGuessLogic';
 import { newRof, answerRof, isOver, swipeAnswer, ROUND_SIZE as ROF_ROUND } from './realOrFakeLogic';
-import { withMajority, pctFor, partySummary, cleanName } from './wouldYouRatherLogic';
+import { MAX_PLAYERS, MIN_PLAYERS, allGuessed, cleanName, hotSeat, questionsFor, results } from './wouldYouRatherLogic';
 import { normaliseAnswer } from '../../online/quiz/quizLogic';
 
 describe('drawFresh', () => {
@@ -102,30 +102,30 @@ describe('Real or Fake', () => {
 });
 
 describe('Would You Rather', () => {
-  const q = { a: 'A', b: 'B', aPct: 70, emojiA: '', emojiB: '' };
-  it('majority and percentages', () => {
-    expect(withMajority(q, 'a')).toBe(true);
-    expect(withMajority(q, 'b')).toBe(false);
-    expect(pctFor(q, 'b')).toBe(30);
-    expect(withMajority({ ...q, aPct: 50 }, 'b')).toBe(true);
-  });
-
-  it('every question has a valid percentage', () => {
-    for (const w of WOULD_YOU_RATHER) {
-      expect(w.aPct).toBeGreaterThan(0);
-      expect(w.aPct).toBeLessThan(100);
+  it('puts everyone in the hot seat equally often, in 6 to 10 questions', () => {
+    for (let n = MIN_PLAYERS; n <= MAX_PLAYERS; n++) {
+      const qs = questionsFor(n), turns = Array<number>(n).fill(0);
+      for (let q = 0; q < qs; q++) turns[hotSeat(q, n)]++;
+      expect(new Set(turns).size, `${n} players`).toBe(1);
+      expect(qs).toBeGreaterThanOrEqual(6);
+      expect(qs).toBeLessThanOrEqual(10);
     }
   });
 
-  it('party summary finds the crowd-pleaser and the free spirit', () => {
-    const qs = [q, q, { ...q, aPct: 20 }];
-    const s = partySummary(['Mia', 'Leo', 'Ava'], qs, [['a', 'b', 'a'], ['a', 'b', 'b'], ['b', 'a', 'b']]);
-    expect(s.agree).toEqual({ Mia: 3, Leo: 0, Ava: 2 });
-    expect(s.crowd).toEqual(['Mia']);
-    expect(s.unique).toEqual(['Leo']);
-    const tie = partySummary(['Mia', 'Leo'], [q], [['a', 'a']]);
-    expect(tie.crowd).toEqual(['Mia', 'Leo']);
-    expect(tie.unique).toEqual([]);
+  it('waits for every guess, but not for one from the hot seat', () => {
+    expect(allGuessed(1, ['a', undefined, 'b'], 3)).toBe(true);
+    expect(allGuessed(1, ['a', undefined, undefined], 3)).toBe(false);
+  });
+
+  it('counts right guesses, and finds the open book and the mystery', () => {
+    // Mia (0) picks a: both right. Leo (1) picks b: both wrong. Ava (2) picks a: only Mia right.
+    const r = results(3, [
+      { hot: 0, pick: 'a', guesses: [undefined, 'a', 'a'] },
+      { hot: 1, pick: 'b', guesses: ['a', undefined, 'a'] },
+      { hot: 2, pick: 'a', guesses: ['a', 'b', undefined] },
+    ]);
+    expect(r).toEqual({ points: [1, 1, 1], best: [0, 1, 2], openBook: [0], mystery: [1] });
+    expect(results(2, [{ hot: 0, pick: 'a', guesses: [undefined, 'b'] }])).toEqual({ points: [0, 0], best: [], openBook: [], mystery: [] });
   });
 
   it('cleans names', () => {

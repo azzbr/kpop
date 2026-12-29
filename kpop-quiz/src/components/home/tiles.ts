@@ -39,8 +39,6 @@ export const TILES: Tile[] = [
   { id: 'chess_academy', scoreKey: 'chess_puzzles', title: 'Chess Academy', description: 'Learn every piece, solve puzzles and beat friendly bots!', icon: '♟️', color: 'from-slate-500 to-indigo-700', category: 'puzzle' },
   { id: 'robo_quest', title: 'Robo Quest', description: 'Snap code blocks together to guide the robot home!', icon: '🤖', color: 'from-cyan-500 to-blue-700', category: 'puzzle' },
   { id: 'flight_compass', title: 'Flight Compass', description: 'Point the compass at a city anywhere on Earth and fly the great circle!', icon: '✈️', color: 'from-amber-500 to-teal-700', category: 'puzzle' },
-  { id: 'word_ladder', title: 'Word Ladder', description: 'Change one letter at a time to climb to the goal word.', icon: '🪜', color: 'from-blue-500 to-sky-600', category: 'puzzle' },
-  { id: 'crossword_mini', title: 'Crossword Mini', description: 'Mini crosswords — tap a square and type with the big keys.', icon: '📰', color: 'from-indigo-500 to-violet-600', category: 'puzzle' },
   { id: 'sparkle_match', title: 'Gem Match', description: 'Swipe gems to match 3 or more. Make ⚡ power gems!', icon: '💎', color: 'from-pink-500 to-rose-600', category: 'puzzle' },
 
   // Quiz
@@ -51,7 +49,7 @@ export const TILES: Tile[] = [
   { id: 'online_hub', title: 'Friends Arena — Online', description: 'Share a 4-letter code and play on your own devices: quizzes, doodles, bluffing games, Brain Blitz and 23 more.', icon: '🌐', color: 'from-emerald-500 to-cyan-600', category: 'party', isNew: true },
   { id: 'duels', title: 'Duels', description: 'Two players, one screen: Tug-of-War, Reaction Duel or Buzzer Battle!', icon: '🤼', color: 'from-amber-500 to-pink-600', category: 'party', isNew: true },
   { id: 'heads_up', title: 'Forehead Frenzy', description: 'Hold the iPad on your forehead, friends act it out — tilt down if you get it!', icon: '🙆', color: 'from-sky-500 to-pink-500', category: 'party' },
-  { id: 'would_you_rather', title: 'Would You Rather', description: 'Silly choices — see what everyone else picked. Pass the iPad!', icon: '🤷', color: 'from-pink-500 to-orange-500', category: 'party' },
+  { id: 'would_you_rather', title: 'Would You Rather', description: 'One friend picks a silly choice in secret, the others guess it. 2–6 players.', icon: '🤷', color: 'from-pink-500 to-orange-500', category: 'party' },
   { id: 'truth_or_dare', title: 'Truth or Dare', description: 'Spin the wheel! Silly truths and funny dares for 2–8 players.', icon: '🎯', color: 'from-orange-500 to-red-600', category: 'party' },
 
   // Create & music
@@ -68,7 +66,6 @@ export const TILES: Tile[] = [
   { id: 'team_maker', title: 'Team Picker', description: 'Random fair teams for any game.', icon: '👥', color: 'from-indigo-500 to-purple-600', category: 'teacher' },
   { id: 'jarvis_hq', title: "Teacher's Lounge", description: 'Pop Quiz, Roll Call, Boss Battle & more.', icon: '👨‍🏫', color: 'from-amber-500 to-red-600', category: 'teacher' },
   { id: 'freeze_dance', title: 'Freeze Dance', description: 'Dance, then freeze in a silly pose!', icon: '❄️', color: 'from-cyan-500 to-blue-600', category: 'teacher' },
-  { id: 'chaotic_backstage', title: 'Chaotic Backstage', description: 'Each student fills a blank, then read it aloud.', icon: '📜', color: 'from-rose-500 to-fuchsia-600', category: 'teacher' },
 ];
 
 /**

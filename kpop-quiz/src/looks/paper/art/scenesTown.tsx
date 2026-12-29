@@ -138,12 +138,5 @@ export const teacher: Record<string, ReactNode> = {
     <At x={120} y={80}><Strip d="M-10 26-26 48M10 26 28 40l-6 12" f={P.plum} w={11} z={2} /><Cut d={arch(-24, -40, 48, 70)} f={P.violet} /><Strip d="M-22 0-42-24M22 0l18-18-6-18" f={P.plum} w={10} z={2} /><Face x={0} y={-18} s={0.85} mood="oh" f="#fff" /></At>
     {[[34, 48, 1], [208, 40, 0.8], [30, 104, 0.6], [206, 98, 1]].map(([x, y, s]) => <At key={`${x}${y}`} x={x} y={y} s={s}><Pen d="M0-18v36M-15.500-9l31 18M-15.500 9l31-18M-5-14l5 5 5-5M-5 14l5-5 5 5" f="#fff" w={5} /></At>)}
   </>,
-  chaotic_backstage: <>
-    {bg('#7a3f7e')}<path d="M120-20 60 150h120z" fill="#995a9c" />
-    <Cut d="M-4 120h248v36H-4z" f={P.wood} z={-3} />
-    <At x={120} y={72} r={-4}><Cut d={box(-40, -54, 80, 110, 4)} f="#fff" z={7} /><Pen d="M-28-36h30M-28-20h56M-28 12h56M-28 28h34" f="#b8c6d2" w={5} /><path d={box(-28, -12, 40, 15, 4)} fill={P.honey} /><path d={box(10, 21, 20, 15, 4)} fill={P.pink} /><Pen d="M10-36h18" f={P.red} w={5} /></At>
-    <Cut d="M0-4h66Q58 60 26 104 14 120 0 126z" f={P.red} z={5} /><Cut d="M240-4h-66q8 64 40 108 12 16 26 22z" f={P.red} z={5} /><Pen d="M18 0q0 56-14 96M42 0q-4 52-30 92M222 0q0 56 14 96M198 0q4 52 30 92" f={P.brick} w={4} />
-    <At x={196} y={122} r={10} s={0.8}><Cut d="M-22-24q22 10 44 0 4 40-22 46-26-6-22-46z" f={P.mustard} z={4} /><Face x={0} y={-6} s={0.8} mood="open" /></At>
-  </>,
 };
 export { bunting, friend };

@@ -1,4 +1,4 @@
-// Games that were taken out of the arcade (Dec 2026). Their best scores, badges and stars stay with
+// Games that were taken out of the arcade (Dec 2026 and Jan 2027). Their best scores, badges and stars stay with
 // the player: names still show in the Trophy Room, badges already earned stay on the shelf, and stars
 // already earned still count. Badges nobody has earned yet are hidden.
 // Keys are the gameIds passed to finishRound; most were also the screen.
@@ -14,6 +14,9 @@ export const RETIRED_GAMES: Record<string, RetiredGame> = {
   guess_intro: { icon: '🎧', name: 'Guess the Intro', stars: [2, 4, 5] },
   talent_show: { icon: '🎭', name: 'Talent Show' },
   style_studio: { icon: '👗', name: 'Style Studio' },
+  word_ladder: { icon: '🪜', name: 'Word Ladder', stars: [40, 80, 100] },
+  crossword_mini: { icon: '📰', name: 'Crossword Mini', stars: [400, 600, 800] },
+  chaotic_backstage: { icon: '📜', name: 'Chaotic Backstage' },
   idol_personality_quiz: { icon: '🦸', name: 'Which Arcade Hero?' },
 };
 

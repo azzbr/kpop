@@ -16,10 +16,10 @@ export type GameState =
   | 'beat_maker'
   | 'huntrx_splash' | 'truth_or_dare' | 'trivia_battle' | 'zip_game' | 'mini_sudoku'
   | 'picture_puzzle' | 'bridges' | 'light_up' | 'untangle' | 'chess_academy' | 'stack_lab' | 'robo_quest' | 'flight_compass' | 'advent_calendar' | 'snow_catch'
-  | 'crossword_mini' | 'word_ladder' | 'reaction_duel'
+  | 'reaction_duel'
   | 'achievement_showcase' | 'ninja_slice'
   | 'sparkle_match' | 'idol_diary' | 'jarvis_hq' | 'idol_profile'
-  | 'freeze_dance' | 'chaotic_backstage' | 'paper_clash' | 'duels' | 'tug_of_war' | 'online_hub'
+  | 'freeze_dance' | 'paper_clash' | 'duels' | 'tug_of_war' | 'online_hub'
   | 'snake_arena' | 'game_2048' | 'block_blast' | 'word_guess' | 'quiz_arena' | 'would_you_rather'
   | 'real_or_fake' | 'emoji_guess' | 'quiz_maker' | 'locker'
   | 'tower_defense' | 'pet_pal' | 'quest_map' | 'parent_corner' | 'heads_up';
@@ -139,7 +139,6 @@ export const MAX_PIXEL_ART = 20;
 /** Agent HQ code-breaking progress. */
 export interface AgentProgress { solvedIds: string[]; solved: number }
 
-export interface PaperClashPrefs { style: 'new' | 'classic' }
 
 /** A Friends Arena club (data/clubWords.ts): the name comes from the code, never typed. */
 export interface Club { code: string; name: string; emoji: string }
@@ -202,7 +201,6 @@ interface GameStore {
   agent: AgentProgress;
   /** Hidden easter eggs found (ids from data/secrets.ts). */
   secretsFound: string[];
-  paperClash: PaperClashPrefs;
   // v5
   clubs: Club[];
   teacher: TeacherProfile | null;
@@ -297,7 +295,6 @@ interface GameStore {
   setAgent: (patch: Partial<AgentProgress>) => void;
   /** Marks an easter egg as found. Returns true the first time. */
   findSecret: (id: string) => boolean;
-  setPaperClash: (patch: Partial<PaperClashPrefs>) => void;
   /** Adds (or moves to the front) a club. Keeps at most MAX_CLUBS. */
   joinClub: (club: Club) => void;
   leaveClub: (code: string) => void;
@@ -317,7 +314,7 @@ interface GameStore {
 
 const SAVE_KEY = 'funquest-save';
 
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 
 /** What gets saved: progress only — never the current screen, an in-progress game or secretReturn. */
 export function partializeSave(s: GameStore) {
@@ -351,7 +348,6 @@ export function partializeSave(s: GameStore) {
     pixelArt: s.pixelArt,
     agent: s.agent,
     secretsFound: s.secretsFound,
-    paperClash: s.paperClash,
     clubs: s.clubs,
     teacher: s.teacher,
     goldStars: s.goldStars,
@@ -373,13 +369,12 @@ export function migrateSave(persisted: unknown, version: number): Partial<GameSt
   }
   // v2 → v3 added playLog, rounds, gameBadges, parent, pet, events.
   if (version < 3) s.parent = { ...DEFAULT_PARENT, ...(s.parent ?? {}) };
-  // v3 → v4 added todCustom, pixelArt, agent, secretsFound, paperClash and equipped.skin.
+  // v3 → v4 added todCustom, pixelArt, agent, secretsFound and equipped.skin.
   if (version < 4) {
     s.todCustom = s.todCustom ?? [];
     s.pixelArt = s.pixelArt ?? [];
     s.agent = { solvedIds: [], solved: 0, ...(s.agent ?? {}) };
     s.secretsFound = s.secretsFound ?? [];
-    s.paperClash = { style: 'new', ...(s.paperClash ?? {}) };
   }
   // v4 → v5 added clubs, teacher and goldStars (top-level defaults cover them).
   // v5 → v6 added favourites, recent and parent.vibration.
@@ -390,9 +385,11 @@ export function migrateSave(persisted: unknown, version: number): Partial<GameSt
   }
   // v6 → v7: games that left the arcade no longer take up places in favourites and Jump back in.
   // (Their scores, badges and stars stay: data/retiredGames.ts.)
-  if (version < 7) {
+  // v7 → v8: three more left (Word Ladder, Crossword Mini, Chaotic Backstage), and Paper Clash has one style.
+  if (version < 8) {
     s.favourites = (s.favourites ?? []).filter(id => !isRetired(id));
     s.recent = (s.recent ?? []).filter(id => !isRetired(id));
+    delete (s as { paperClash?: unknown }).paperClash;
   }
   s.equipped = { ...DEFAULT_EQUIPPED, ...(s.equipped ?? {}) };
   return s;
@@ -495,7 +492,6 @@ export const useGameStore = create<GameStore>()(
       pixelArt: [],
       agent: { solvedIds: [], solved: 0 },
       secretsFound: [],
-      paperClash: { style: 'new' },
       clubs: [],
       teacher: null,
       goldStars: { lesson: '', inLesson: 0, total: 0 },
@@ -716,7 +712,6 @@ export const useGameStore = create<GameStore>()(
         set({ secretsFound: [...get().secretsFound, id] });
         return true;
       },
-      setPaperClash: (patch) => set({ paperClash: { ...get().paperClash, ...patch } }),
       joinClub: (club) => set({ clubs: [club, ...get().clubs.filter(c => c.code !== club.code)].slice(0, MAX_CLUBS) }),
       leaveClub: (code) => set({ clubs: get().clubs.filter(c => c.code !== code) }),
       setTeacher: (t) => set(t ? { teacher: t } : { teacher: null, teacherOn: false }),
