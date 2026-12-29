@@ -34,6 +34,9 @@ button.pt-piece:active { scale: .92; }
 .pt-say-dj { background: #ffc83d; font-size: 24px; font-weight: 900; }
 .pt-say-dj::before { background: #ffc83d; }
 .pt-namecard { position: relative; z-index: 1; width: 100%; padding: 26px 26px 30px; background: #fff; border-radius: 12px 18px 11px 16px; box-shadow: var(--drop); transform: rotate(-.7deg); }
+/* Two hands over the edge of the card. */
+.pt-namecard::before, .pt-namecard::after { content: ''; position: absolute; top: -13px; left: 27%; width: 34px; height: 27px; background: #0b5759; border-radius: 14px 14px 13px 13px; box-shadow: 0 2px 3px rgba(20, 34, 52, .3); transform: rotate(8deg); }
+.pt-namecard::after { left: auto; right: 26%; transform: rotate(-8deg); }
 .pt-namecard label { display: block; margin-bottom: 10px; font-size: 25px; font-weight: 900; line-height: 1.1; text-align: center; }
 .pt-namecard input { display: block; width: 100%; height: 64px; margin-bottom: 18px; padding: 10px 16px 0; background: #fff7e2 linear-gradient(#b7c9d6, #b7c9d6) 50% calc(100% - 12px) / calc(100% - 32px) 2px no-repeat; border: 0; border-radius: 8px 11px 9px 12px; box-shadow: inset 0 0 0 2px #7d8d9b; color: var(--ink); font: 800 27px 'Grandstander', 'Nunito', sans-serif; text-align: center; }
 .pt-namecard input::placeholder { color: #5f7080; font-weight: 600; opacity: 1; }
@@ -48,7 +51,7 @@ button.pt-piece:active { scale: .92; }
 .pt-catbox { position: absolute; z-index: 3; right: 40px; top: 334px; width: 136px; }
 .pt-big-cat { display: block; width: 100%; }
 .pt-big-cat svg { width: 100%; overflow: visible; }
-.pt-catbox .pt-say-cat { right: 84%; top: -34px; max-width: min(300px, 62vw); }
+.pt-catbox .pt-say-cat { right: 88%; top: 6px; max-width: min(270px, 62vw); }
 .pt-hatch {
   position: absolute; z-index: 3; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 22px 3px 16px; margin-left: -96px;
   background: #15263a; color: #fff !important; border-radius: 30px 30px 8px 9px; box-shadow: 0 0 0 5px #8a5230, var(--drop); font-size: 21px; font-weight: 800; transition: transform .14s; white-space: nowrap;
@@ -59,8 +62,9 @@ button.pt-piece:active { scale: .92; }
 
 .pt-scenery { position: absolute; z-index: 0; left: 0; right: 0; bottom: 0; height: var(--town); }
 .pt-far { position: absolute; left: 0; bottom: 0; width: 100%; height: 135%; }
-.pt-near { position: absolute; left: 0; bottom: 0; width: 100%; height: 46%; }
-.pt-skyline { position: absolute; left: 50%; bottom: 30%; display: flex; align-items: flex-end; justify-content: center; gap: 1.2%; width: min(100%, 860px); padding: 0 8px; transform: translateX(-50%); }
+.pt-near { position: absolute; left: 0; bottom: 0; width: 100%; height: 42%; }
+.pt-far, .pt-near { overflow: visible; }
+.pt-skyline { position: absolute; left: 50%; bottom: 31%; display: flex; align-items: flex-end; justify-content: center; gap: 1.2%; width: min(100%, 860px); padding: 0 8px; transform: translateX(-50%); }
 .pt-skyline .pt-house { flex: 0 1 calc(var(--town) * .52); min-width: 0; }
 
 .pt-dance { animation: paper-dance .5s ease-in-out 10; }
@@ -80,9 +84,11 @@ button.pt-piece:active { scale: .92; }
   .pt-meet { flex-direction: row; justify-content: center; align-items: flex-end; gap: 26px; max-width: 900px; margin-top: 10px; }
   .pt-bopbox { width: 290px; height: 383px; margin-bottom: -52px; flex: none; }
   .pt-namecard { width: 450px; margin-bottom: 44px; }
+  .pt-namecard::before, .pt-namecard::after { display: none; }
   .pt-cloud-1 { top: 210px; left: 20px; }
   .pt-cloud-2 { top: 330px; right: 10px; }
   .pt-catbox { right: 58px; top: 240px; width: 150px; }
+  .pt-skyline { bottom: 39%; }
   .pt-count { position: absolute; left: var(--side); top: calc(var(--l) * 1.24 + 60px); margin: 0; }
   .pt-hatch { left: auto; right: 60px; margin: 0; }
 }
@@ -91,10 +97,11 @@ button.pt-piece:active { scale: .92; }
   .pt-welcome { --town: clamp(120px, 21dvh, 190px); }
   .pt-welcome-in { padding-top: max(20px, calc(env(safe-area-inset-top) + 8px)); }
   .pt-letters { gap: 8px 12px; }
-  .pt-slogan { margin-top: 13px; font-size: 17px; }
+  .pt-slogan { margin-top: 13px; padding: 7px 12px 2px; font-size: 16px; white-space: nowrap; }
   .pt-meet { margin-top: 12px; }
   .pt-bopbox { width: 190px; height: 194px; margin-bottom: -28px; }
-  .pt-namecard { padding: 18px 16px 22px; }
+  .pt-namecard { padding: 20px 16px 22px; }
+  .pt-namecard::before, .pt-namecard::after { top: -10px; width: 27px; height: 22px; }
   .pt-namecard label { font-size: 21px; }
   .pt-namecard input { height: 56px; margin-bottom: 14px; font-size: 23px; }
   .pt-count { margin-top: 10px; }

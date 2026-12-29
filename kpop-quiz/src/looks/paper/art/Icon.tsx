@@ -15,7 +15,7 @@ const ICONS = {
   apple: <><Cut d="M16 10Q4 5 4 16q0 13 12 13t12-13Q28 5 16 10z" f={P.red} z={1.500} /><Pen d="M16 10q0-5 3-7" f={P.bark} w={2.600} /><Cut d="M18 8q4-6 9-3-3 5-9 3z" f={P.green} z={0.500} /></>,
   letter: <><Cut d={box(2, 6, 28, 21, 2, 0)} f="#fff" z={1.500} /><path d="M3 7l13 11L29 7" fill="none" stroke={P.coral} strokeWidth="2.800" strokeLinejoin="round" /></>,
   tick: <><Cut d={dot(16, 15, 13.500)} f={P.leaf} z={1.500} /><Pen d="M9.500 15.500l5 5 8.500-10" f="#fff" w={4} /></>,
-  spy: <><Cut d="M3 14q13 5 26 0l-3-3-2-7q-8 4-16 0l-2 7z" f={INK} z={1} /><Cut d={dot(10, 20, 5.500)} f={P.steel} z={0.500} /><Cut d={dot(22, 20, 5.500)} f={P.steel} z={0.500} /><path d={`${dot(10, 20, 3)}${dot(22, 20, 3)}`} fill={P.ice} /><Pen d="M15 19.500q1-1 2 0" w={2} /></>,
+  spy: <><Cut d="M3 14q13 5 26 0l-3-3-2-7q-8 4-16 0l-2 7z" f={P.coral} z={1} /><Cut d={dot(10, 20, 5.500)} f={P.steel} z={0.500} /><Cut d={dot(22, 20, 5.500)} f={P.steel} z={0.500} /><path d={`${dot(10, 20, 3)}${dot(22, 20, 3)}`} fill={P.ice} /><Pen d="M15 19.500q1-1 2 0" w={2} /></>,
 } satisfies Record<string, ReactNode>;
 export type IconName = keyof typeof ICONS;
 

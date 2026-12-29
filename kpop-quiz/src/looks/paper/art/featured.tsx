@@ -15,7 +15,7 @@ export interface Showpiece {
   front?: ReactNode;
   bop: { x: number; y: number; s: number; r?: number; pose: BopPose; band?: boolean };
 }
-const Bg = (f: string) => <path d="M-10-10h790v420H-10z" fill={f} />;
+const bg = (f: string) => <path d="M-10-10h790v420H-10z" fill={f} />;
 const cloud = (x: number, y: number, s: number, f = '#fff') => <At x={x} y={y} s={s}><Cut d="M0 40q-4-26 24-24 14-26 44-14 28-12 36 14 28 0 26 24z" f={f} z={4} /></At>;
 const token = (x: number, y: number, s: number, f: string, face: string = INK, r = 0) => <At x={x} y={y} r={r}><Cut d={box(-s / 2, -s / 2, s, s, s / 4)} f={f} z={8} /><Face x={0} y={-s * 0.08} s={s / 40} f={face} /></At>;
 const coin = (x: number, y: number, r: number) => <g key={x}><Cut d={dot(x, y, r)} f={P.gold} z={4} /><path d={dot(x, y, r * 0.68)} fill={P.mustard} /><Pen d={`M${x - r * 0.3} ${y - r * 0.25}q${r * 0.2}-${r * 0.25} ${r * 0.45}-${r * 0.22}`} f="#fff" w={3} /></g>;
@@ -27,7 +27,7 @@ const code = (x: number, y: number, w: number, f: string, inside: ReactNode) => 
 export const FEATURED: Record<string, Showpiece> = {
   kpop_rush: {
     back: <>
-      {Bg(P.peach)}
+      {bg(P.peach)}
       <Cut d={dot(470, 190, 112)} f={P.cream} z={3} />{cloud(70, 34, 0.9, '#fff3dc')}{cloud(620, 24, 0.7, '#fff3dc')}
       <g className="pt-pop pt-pop-1"><Cut d="M-10 180h64v-60h60v40h50v-80h64v110h52v-60h56v50h60v-90h66v80h60v-50h60v70h48v-110h70v60h80v280H-10z" f="#f3a37c" z={4} /></g>
       <g className="pt-pop pt-pop-2"><Cut d="M-10 260V150h90v50h44v-90h74v110h40v-50h30v210H-10zM780 260V130h-80v50h-40V90h-76v130h-46v-40h-26v190h268z" f="#dd6f5e" z={6} />
@@ -44,7 +44,7 @@ export const FEATURED: Record<string, Showpiece> = {
   },
   sparkle_match: {
     back: <>
-      {Bg('#4a2f78')}
+      {bg('#4a2f78')}
       <path d="M385 200 180-10h410zM385 200 780 60v240z" fill="#5d3f92" /><path d="M385 200-10 60v240zM385 200 250 410h270z" fill="#553787" />
       <g className="pt-pop pt-pop-1"><Cut d="M-10-10h790v60l-30 52-26-46-40 20-32-34-44 62-40-74-60 18-52-22-64 14-58-18-46 30-40-26-36 70-44-62-40 30-34-26-50 44-24-20z" f="#38215f" z={8} /></g>
       <g className="pt-pop pt-pop-2"><Cut d="M-10 410V290l60-70 44 50 50-34 70 70 76 20 100-18 90 22 80-50 56 26 48-86 46 60 40-34 30 20v144z" f="#6c4aa8" z={6} /></g>
@@ -58,7 +58,7 @@ export const FEATURED: Record<string, Showpiece> = {
   },
   ninja_slice: {
     back: <>
-      {Bg('#2d4a72')}
+      {bg('#2d4a72')}
       <Cut d={dot(560, 116, 92)} f={P.cream} z={3} /><path d={`${dot(530, 96, 14)}${dot(590, 142, 10)}${dot(586, 84, 7)}`} fill="#f3dfae" />{cloud(610, 150, 1, '#4b6b98')}{cloud(80, 50, 0.9, '#3c5a86')}
       <g className="pt-pop pt-pop-1"><Cut d="M-10 410V240q90-80 190-24t190-20 200 30 210-30v214z" f="#24406a" z={5} /></g>
       <g className="pt-pop pt-pop-2">{[[34, 0], [84, -8], [700, 6], [744, -4]].map(([x, r]) => <At key={x} x={x} y={400} r={r}><Strip d="M0 0V-430" f="#3fa06a" w={20} z={6} /><path d="M-11-90h22M-11-190h22M-11-290h22" stroke="#2a7a4e" strokeWidth="6" /><Cut d="M6-196q40-34 66-20-24 26-66 20zM-6-296q-36-34-62-22 22 26 62 22z" f="#5bbf82" /></At>)}</g>
@@ -72,7 +72,7 @@ export const FEATURED: Record<string, Showpiece> = {
   },
   flight_compass: {
     back: <>
-      {Bg('#9ed9e6')}{cloud(80, 70, 1.3)}{cloud(610, 120, 1.2)}{cloud(480, 26, 0.7)}
+      {bg('#9ed9e6')}{cloud(80, 70, 1.3)}{cloud(610, 120, 1.2)}{cloud(480, 26, 0.7)}
       <g className="pt-pop pt-pop-1"><Cut d={dot(410, 640, 420)} f={P.sea} z={8} /><path d="M150 330q60-64 130-60 40 14 6 50-10 30 20 60l-20 50H70q20-60 80-100zM400 236q60-20 120 0 40 30-10 44-20 40-70 30-60-20-40-74zM560 330q60-40 130 10l60 80H590q-60-40-30-90z" fill={P.lime} /></g>
       <At x={690} y={330}><Cut d={dot(0, 0, 58)} f="#fff" z={8} /><path d={dot(0, 0, 48)} fill={P.cream} /><path d="M0-42v10M0 42v-10M42 0h-10M-42 0h10" stroke={INK} strokeWidth="6" strokeLinecap="round" /><At r={48}><path d="M0-36 11 0h-22z" fill={P.red} /><path d="M0 36 11 0h-22z" fill={INK} /></At></At>
       <Pen d="M60 250Q190 40 420 90t300 40" f="#fff" w={7} dash="1 18" />
@@ -83,7 +83,7 @@ export const FEATURED: Record<string, Showpiece> = {
   },
   paper_clash: {
     back: <>
-      {Bg(P.fog)}
+      {bg(P.fog)}
       <path d={Array.from({ length: 14 }, (_, i) => `M${i * 60}-10v420`).join('') + Array.from({ length: 8 }, (_, i) => `M-10 ${i * 56}h790`).join('')} stroke="#d3dee6" strokeWidth="3" />
       <g className="pt-pop pt-pop-1"><Cut d="M-10 60q70-50 160-20t70 110q0 90-90 120t-140 6z" f={P.orange} z={10} /></g>
       <g className="pt-pop pt-pop-2"><Cut d="M780-10H560q-60 60-20 120t130 50 110 20zM780 260q-90-30-150 20t-20 130h170z" f={P.blue} z={10} /><path d="M780 260q-90-30-150 20t-20 130h170z" fill={P.green} /></g>
@@ -95,7 +95,7 @@ export const FEATURED: Record<string, Showpiece> = {
   },
   stack_lab: {
     back: <>
-      {Bg('#ffe2a0')}<Cut d={dot(150, 120, 70)} f="#fff3cf" z={3} />{cloud(250, 60, 0.9)}{cloud(640, 190, 0.8)}
+      {bg('#ffe2a0')}<Cut d={dot(150, 120, 70)} f="#fff3cf" z={3} />{cloud(250, 60, 0.9)}{cloud(640, 190, 0.8)}
       <g className="pt-pop pt-pop-1"><Cut d="M-10 410V300h60v-40h50v60h60v-90h54v120h70v-60h60v80h260v-70h50v40h60v-90h50v50h76v110z" f="#fbd07a" z={4} /></g>
       <Cut d="M-10 410v-40q200-30 420-14t370-16v70z" f={P.lime} z={5} />
       <g className="pt-pop pt-pop-2"><Cut d="M676-10h34v420h-34z" f={P.brick} z={8} /><path d="M680 30l26 40-26 40 26 40-26 40 26 40-26 40 26 40-26 40 26 40" stroke="#d9705c" strokeWidth="5" fill="none" /><Cut d="M330 14h450v28H330z" f={P.red} z={8} /><path d={`M334 38${Array.from({ length: 20 }, () => 'l11-20 11 20').join('')}`} stroke="#fff" strokeWidth="4" fill="none" opacity=".8" /></g>
@@ -107,7 +107,7 @@ export const FEATURED: Record<string, Showpiece> = {
   },
   robo_quest: {
     back: <>
-      {Bg('#a6dcea')}{cloud(90, 40, 1)}{cloud(560, 20, 0.8)}
+      {bg('#a6dcea')}{cloud(90, 40, 1)}{cloud(560, 20, 0.8)}
       <g className="pt-pop pt-pop-1"><Cut d="M-10 410V230q120-50 240-14t230-20 320 10v204z" f={P.lime} z={5} /></g>
       <g className="pt-pop pt-pop-2"><Cut d="M250 420 344 250h300l130 170z" f="#fff" z={8} /><path d="M344 250h100l-24 56H313zM544 250h100l42 56H556zM420 306h136l10 56H398zM686 306l42 56H566l-10-56z" fill="#bfe6ec" opacity=".0" /><path d="M313 306h373M284 362h444M444 250l-46 170M544 250l36 170" stroke="#bcd3df" strokeWidth="4" /><path d="M444 250h100l12 56H430zM430 306h126l10 56H414z" fill={P.honey} /></g>
     </>,

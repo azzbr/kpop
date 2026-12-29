@@ -47,11 +47,11 @@ export default function PaperHome() {
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
       {room ? <Room key={room.id} home={home} section={room} snow={snow} /> : (
         <>
-          <Sky home={home}>{wide && <section className="pt-board" aria-label="Today">
+          <Sky home={home} wide={wide}>{wide && <section className="pt-board" aria-label="Today">
             <h2>Today</h2><Today home={home} />
           </section>}</Sky>
           <Layer name="mine" colour={P.mustard} under="#ffe08f" edge="wave" label="My games">
-            <MyGames home={home} columns={wide ? 4 : phone ? 2 : 3} all={allFavourites} showAll={() => setAllFavourites(true)} />
+            <MyGames home={home} columns={wide ? 4 : phone ? 2 : 3} shelf={wide ? 14 : 10} all={allFavourites} showAll={() => setAllFavourites(true)} />
           </Layer>
           {lesson && <Classroom home={home} section={lesson} />}
           {!wide && <Layer name="today" colour={P.coral} under="#f59a7f" edge="swell" label="Today"><div className="pt-notes"><Today home={home} /></div></Layer>}

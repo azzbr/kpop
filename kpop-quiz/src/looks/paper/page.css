@@ -77,6 +77,7 @@
 .pt-tags li:nth-child(3) .pt-tag { transform: rotate(1.8deg); }
 .pt-tag:active { transform: rotate(4deg) !important; }
 .pt-tag span { font-size: 16px; font-weight: 600; line-height: 1.05; white-space: nowrap; }
+.pt-tag i { font-style: normal; }
 .pt-tag b { display: block; font-size: 23px; font-weight: 900; line-height: 1; }
 .pt-tag .pt-icon { margin-top: -5px; flex: none; }
 .pt-peg { position: absolute; left: 50%; top: -16px; width: 13px; margin-left: -6px; }
@@ -136,7 +137,7 @@
 .pt-fav { position: absolute; right: 2px; bottom: 2px; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; }
 .pt-fav .pt-icon { animation: paper-pop .3s ease-out both; }
 .pt-fav:active .pt-icon { transform: scale(.8); }
-.pt-card[data-mastered] { background: #ffd86f; box-shadow: inset 0 0 0 3px #e89a10, var(--drop); }
+.pt-card[data-mastered] { background: #fff3c9; box-shadow: inset 0 0 0 4px #e89a10, var(--drop); }
 
 .pt-sticker { position: absolute; z-index: 1; right: -7px; top: -9px; padding: 6px 11px 2px; background: #6a3fa6; color: #fff; border-radius: 8px 12px 9px 11px; box-shadow: 0 2px 5px rgba(20, 34, 52, .3); font-size: 16px; font-weight: 800; line-height: 1.2; transform: rotate(5deg); }
 .pt-sticker-new { background: #197c42; }
@@ -155,7 +156,7 @@
 .pt-card-small .pt-fav .pt-icon { position: relative; width: 24px; height: 24px; }
 .pt-card-small .pt-sticker { right: auto; left: -6px; top: -8px; transform: rotate(-5deg); }
 .pt-card-small .pt-sticker-week + .pt-sticker-new { top: 24px; }
-.pt-card-small .pt-sticker-top { width: 38px; height: 38px; top: auto; bottom: 34px; left: -10px; }
+.pt-card-small .pt-sticker-top { display: none; }
 .pt-favourites > .pt-paper-button { margin-top: 20px; }
 .pt-hint { display: flex; align-items: center; gap: 10px; margin-top: 20px; font-size: 18px; font-weight: 600; }
 
@@ -199,7 +200,7 @@ li:nth-child(even) .pt-sign { transform: rotate(1.2deg); }
 
 /* ── The garden ── */
 .pt-garden { padding-bottom: calc(18px + var(--edge)); }
-.pt-hills { position: absolute; left: 50%; bottom: 40px; width: max(100%, 1100px); height: 420px; transform: translateX(-50%); }
+.pt-hills { position: absolute; left: 50%; bottom: 40px; width: max(100%, 1100px); height: 420px; max-height: calc(100% - 40px); transform: translateX(-50%); }
 .pt-garden-in { display: grid; grid-template-columns: minmax(0, 1fr) 312px; gap: 26px; align-items: end; }
 .pt-things { --n: 2; }
 .pt-pet { position: relative; color: var(--ink); }
@@ -226,6 +227,7 @@ li:nth-child(even) .pt-sign { transform: rotate(1.2deg); }
 .pt-room-stars { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-weight: 700; }
 .pt-room-stars .pt-icon { margin-top: -5px; }
 .pt-games { gap: 24px 20px; padding-top: 14px; }
+.pt .pt-games[data-few='2'] { grid-template-columns: repeat(2, minmax(0, 380px)); }
 .pt-card-text .pt-name { font-size: 23px; }
 .pt-card-text .pt-words { gap: 4px; padding: 11px 4px 4px 5px; }
 .pt-card-text .pt-score { min-height: 40px; padding: 6px 44px 0 0; }
@@ -255,10 +257,15 @@ li:nth-child(even) .pt-sign { transform: rotate(1.2deg); }
 /* ── iPad and computer, lying sideways: the big game and today's notes side by side ── */
 @media (min-width: 1000px) and (orientation: landscape) {
   .pt-cloud { top: 8px; left: 270px; width: 330px; }
-  .pt-hello { min-height: 72px; margin: -80px 500px 16px 296px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; }
+  .pt-top { margin-bottom: 14px; }
+  .pt-hello { flex: 1; min-width: 0; min-height: 76px; margin: 0 6px 0 18px; justify-content: flex-start; }
   .pt-hello h1 { font-size: 32px; }
+  .pt-hello .pt-long h1 { font-size: 25px; }
+  .pt-hello .pt-badge { padding: 4px 10px 0; font-size: 16px; }
   .pt-first { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 30px; align-items: stretch; }
-  .pt-napper { right: 170px; }
+  .pt-napper { right: 10px; top: -84px; width: 108px; }
+  .pt-say-cat { right: auto; left: 34px; top: -118px; }
+  .pt-say-cat::before { left: auto; right: 20px; top: calc(100% - 9px); transform: rotate(-70deg); }
   .pt-board { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 16px 16px 18px; background: #ee6a4d var(--grain); border-radius: 12px 8px 14px 9px; box-shadow: var(--drop); transform: rotate(.35deg); }
   .pt-board h2 { padding-top: 4px; font-size: 26px; }
   .pt-board .pt-note-card { flex: 1; min-height: 98px; gap: 12px; padding: 8px 12px 8px 9px; }
@@ -267,11 +274,19 @@ li:nth-child(even) .pt-sign { transform: rotate(1.2deg); }
   .pt-board .pt-note-card .pt-words { font-size: 16px; }
   .pt-board .pt-surprise { background: #fff0cf; }
   .pt-shelf { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-  .pt-games { --n: 4; }
+  .pt-games { --n: 5; }
+  .pt-games[data-few] { --n: 3; }
   .pt-houses { gap: 0 30px; }
-  .pt-things { --n: 4; }
-  .pt-garden-in { grid-template-columns: minmax(0, 1fr) 330px; gap: 34px; }
-  .pt-firs { width: 210px; }
+  /* The bubble stands beside the pet, above the cards. */
+  .pt-garden-in { grid-template: 'bubble pet' auto 'things pet' auto / minmax(0, 1fr) 320px; gap: 26px 34px; }
+  .pt-garden .pt-title { margin-bottom: 0; }
+  .pt-things { --n: 4; grid-area: things; padding-bottom: 14px; }
+  .pt-pet { display: contents; }
+  .pt-bubble { grid-area: bubble; justify-self: end; width: 380px; margin: -52px 6px 0 0; }
+  .pt-bubble::after { left: calc(100% - 3px); top: 54%; width: 26px; height: 30px; clip-path: polygon(0 0, 100% 70%, 0 100%); }
+  .pt-bubble p { min-height: 0; }
+  .pt-petbox { grid-area: pet; margin-top: -90px; }
+  .pt-firs { width: 270px; }
 }
 
 /* ── Phone ── */
@@ -286,6 +301,7 @@ li:nth-child(even) .pt-sign { transform: rotate(1.2deg); }
   .pt-line { width: 100%; margin: 0; }
   .pt-tags { gap: 8px; }
   .pt-tags li { flex: 1 1 auto; }
+  .pt-tag i { display: none; }
   .pt-tag { width: 100%; justify-content: center; gap: 5px; padding: 9px 7px 3px 5px; }
   .pt-tag b { font-size: 19px; }
   .pt-tag .pt-icon { width: 26px; height: 26px; }
@@ -328,7 +344,7 @@ li:nth-child(even) .pt-sign { transform: rotate(1.2deg); }
   .pt-room-top > .pt-house { width: 136px; margin: 0 -6px -58px 0; }
   .pt-room-name { padding: 0 0 4px; font-size: 17px; }
   .pt-room-name h1 { font-size: 34px; }
-  .pt-games { grid-template-columns: 1fr; gap: 16px; }
+  .pt .pt-games { grid-template-columns: 1fr !important; gap: 16px; }
   .pt-card-text .pt-go { flex-direction: row; gap: 4px; }
   .pt-card-text .pt-pic { flex: none; width: 124px; }
   .pt-card-text .pt-pic .pt-scene { min-height: 100%; }

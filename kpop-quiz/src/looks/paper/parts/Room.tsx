@@ -31,7 +31,7 @@ export default function Room({ home, section, snow }: { home: Home; section: Hom
         <House id={section.id} snow={snow} />
       </header>
       <Layer name={paint.light ? 'floor pt-dark' : 'floor'} colour={paint.floor} under={paint.under} edge={paint.edge} label={section.name}>
-        <div className="pt-games">{section.games.map(g => <GameCard key={g.id} game={g} home={home} text />)}</div>
+        <div className="pt-games" data-few={section.games.length <= 6 ? section.games.length : undefined}>{section.games.map(g => <GameCard key={g.id} game={g} home={home} text />)}</div>
         <nav className="pt-next" aria-label="Next door"><Title>Next door</Title><Houses home={home} snow={snow} not={section.id} /></nav>
       </Layer>
     </div>
