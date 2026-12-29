@@ -37,6 +37,9 @@ const closeRoom = async (page: Page) => {
 for (const look of ['classic', ...LOOK_IDS]) {
   test.describe(`${look} look`, () => {
     test('shows her things, reaches every game, and Back returns to the same place', async ({ page, baseURL }) => {
+      // A long walk: every game, and every room in and out. Safari's engine needed 49 of the usual 60 s for
+      // the look with the most rooms, and more on a slow test machine.
+      test.setTimeout(120_000);
       const errors = watchErrors(page);
       const away: string[] = [];
       page.on('request', r => { const u = new URL(r.url()); if (/^https?:$/.test(u.protocol) && u.host !== new URL(baseURL!).host) away.push(u.host); });
