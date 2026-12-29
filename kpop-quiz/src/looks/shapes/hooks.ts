@@ -1,0 +1,57 @@
+// What the pages of Big Shapes share, without any looks: the screen's shape, and eyes that follow the finger.
+import { useEffect, useSyncExternalStore } from 'react';
+import type { RefObject } from 'react';
+import { localDateKey } from '../../utils/dates';
+import { activeEvent } from '../../events/events';
+
+/** Three layouts of their own: a phone, an iPad upright, and anything lying on its side. */
+export type Screen = 'phone' | 'upright' | 'sideways';
+const PHONE = '(max-width: 699px)', SIDEWAYS = '(min-width: 960px) and (orientation: landscape)';
+const screenNow = (): Screen => (matchMedia(PHONE).matches ? 'phone' : matchMedia(SIDEWAYS).matches ? 'sideways' : 'upright');
+const follow = (changed: () => void) => {
+  const list = [matchMedia(PHONE), matchMedia(SIDEWAYS)];
+  list.forEach(m => m.addEventListener('change', changed));
+  return () => list.forEach(m => m.removeEventListener('change', changed));
+};
+export const useScreen = (): Screen => useSyncExternalStore(follow, screenNow);
+
+/** "winter", "halloween" or nothing. */
+export const seasonNow = () => activeEvent(localDateKey())?.id ?? null;
+
+/**
+ * Everybody marked .k-watch on the page looks at the finger (or the mouse), and looks ahead again a
+ * moment after it has gone. Only two CSS variables change, at most once a frame.
+ */
+export function useWatch(page: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let frame = 0, rest = 0, x = 0, y = 0;
+    const each = (look: (el: HTMLElement) => [number, number]) => page.current?.querySelectorAll<HTMLElement>('.k-watch').forEach(el => {
+      const [lx, ly] = look(el);
+      el.style.setProperty('--lx', lx.toFixed(2));
+      el.style.setProperty('--ly', ly.toFixed(2));
+    });
+    const turn = () => {
+      frame = 0;
+      each(el => {
+        const r = el.getBoundingClientRect(), dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height / 2);
+        const far = Math.max(Math.hypot(dx, dy), 90);
+        return [dx / far, dy / far];
+      });
+    };
+    const move = (e: PointerEvent) => {
+      x = e.clientX; y = e.clientY;
+      if (!frame) frame = requestAnimationFrame(turn);
+      clearTimeout(rest);
+      rest = window.setTimeout(() => each(() => [0, 0]), 1600);
+    };
+    window.addEventListener('pointermove', move, { passive: true });
+    window.addEventListener('pointerdown', move, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(rest);
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerdown', move);
+    };
+  }, [page]);
+}

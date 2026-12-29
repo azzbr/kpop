@@ -44,3 +44,55 @@
   --arcade-2: #2743e3;
   --arcade-3: #16258c;
 }
+
+/* ---- What floats over this look's own pages ---- */
+
+/* The page is white, so the snow is pale blue, larger, and falls behind the blocks and the text. */
+[data-look="shapes"] .shapes-page ~ .winter-snow { z-index: 0; }
+[data-look="shapes"] .shapes-page ~ .winter-snow .winter-snow-a {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cg fill='%23c3d0ff'%3E%3Ccircle cx='30' cy='40' r='7'/%3E%3Ccircle cx='140' cy='20' r='5'/%3E%3Ccircle cx='250' cy='70' r='9'/%3E%3Ccircle cx='90' cy='150' r='6'/%3E%3Ccircle cx='210' cy='190' r='7'/%3E%3Ccircle cx='300' cy='250' r='5'/%3E%3Ccircle cx='50' cy='270' r='9'/%3E%3Ccircle cx='170' cy='290' r='5'/%3E%3C/g%3E%3C/svg%3E");
+}
+[data-look="shapes"] .shapes-page ~ .winter-snow .winter-snow-b {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cg fill='%23dbe3ff'%3E%3Ccircle cx='20' cy='30' r='4'/%3E%3Ccircle cx='120' cy='60' r='3'/%3E%3Ccircle cx='70' cy='120' r='4'/%3E%3Ccircle cx='170' cy='160' r='3'/%3E%3C/g%3E%3C/svg%3E");
+}
+/* The music button: a black dot with a white rim, so it can be seen on the page and on every block. */
+[data-look="shapes"] .shapes-page ~ div > button[aria-label^="Music:"] {
+  width: 56px;
+  height: 56px;
+  background: #121212;
+  border: 4px solid #fff;
+  box-shadow: none;
+  opacity: 1;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+/* The hidden snowflake or pumpkin sits in a dot of its own. */
+[data-look="shapes"] .shapes-page ~ button[aria-label^="Hidden"] { background: #2743e3; border: 4px solid #fff; }
+[data-look="shapes"] .shapes-page ~ button[aria-label^="Hidden"] .event-bob { font-size: 28px; line-height: 1; filter: none; }
+
+/* The live count, in "Play together". */
+[data-look="shapes"] .shp-online {
+  background: #121212;
+  font-family: 'Lexend', system-ui, sans-serif;
+  font-weight: 700;
+  padding: 7px 15px;
+}
+
+/* The season's banner, inside the season's block (Home.tsx, Season). */
+[data-look="shapes"] .shp-season > [data-testid="event-banner"] {
+  margin: 0;
+  max-width: none;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  font-family: 'Lexend', system-ui, sans-serif;
+}
+[data-look="shapes"] .shp-season > [data-testid="event-banner"] > button span[aria-hidden].text-4xl { display: none; }
+[data-look="shapes"] .shp-season > [data-testid="event-banner"] .font-fredoka { font-family: 'Lexend', system-ui, sans-serif; font-weight: 700; }
+[data-look="shapes"] .shp-season > [data-testid="event-banner"] > button .font-fredoka { font-family: 'Titan One', Impact, sans-serif; font-weight: 400; font-size: 30px; line-height: 1; margin-bottom: 4px; }
+[data-look="shapes"] .shp-season > [data-testid="event-banner"] .bg-gradient-to-r { background: #ffd400; }
+[data-look="shapes"] .shp-season > [data-testid="event-banner"] .shadow-lg { box-shadow: none; }
+[data-look="shapes"] .shp-season > [data-testid="event-banner"] > button .mt-2.h-3 { background: #121212; }
+[data-look="shapes"] .shp-season > [data-testid="event-banner"] > div:not(.overflow-hidden) > button,
+[data-look="shapes"] .shp-season > [data-testid="event-banner"] .space-y-3 button { background: #ffd400; color: #121212; border-radius: 99px; --tw-ring-color: #fff; animation: none; }
+[data-look="shapes"] .shp-season > [data-testid="event-banner"] > div:not(.overflow-hidden) > button + button { background: #fff; }
