@@ -107,6 +107,9 @@ for (const look of ['classic', ...LOOK_IDS]) {
       await expect(page.getByTestId('home')).toBeVisible();
       await page.getByRole('button', { name: /Back to Welcome/ }).or(page.getByTestId('home').locator('[data-back]')).first().click();
       expect(await page.evaluate(() => (window as unknown as { __out: number }).__out)).toBe(0);
+      // Between two screens the page itself shows: it has the look's own colour, so nothing flashes.
+      const between = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+      expect(between).toBe({ classic: 'rgb(30, 27, 75)', paper: 'rgb(191, 230, 236)', market: 'rgb(13, 15, 48)', shapes: 'rgb(255, 255, 255)' }[look]);
     });
 
     test('keeps the secrets on the welcome screen', async ({ page }) => {

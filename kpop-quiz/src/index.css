@@ -16,7 +16,10 @@
   }
 
   body {
-    @apply bg-gradient-to-br from-indigo-100 via-violet-50 to-sky-100 text-gray-800;
+    @apply text-gray-800;
+    /* What shows for a moment between two screens: the backdrop's own colour, so nothing flashes.
+       Themes change --arcade-1; a look sets --page (src/looks/<id>/skin.css). */
+    background: var(--page, var(--arcade-1));
     min-height: 100dvh;
     font-family: 'Nunito', sans-serif;
     padding-left: env(safe-area-inset-left);
@@ -84,8 +87,7 @@
   }
 
   .bg-kid-pattern {
-    background-image: radial-gradient(circle at 25% 25%, rgba(255, 192, 203, 0.1) 0%, transparent 50%),
-                      radial-gradient(circle at 75% 75%, rgba(173, 216, 230, 0.1) 0%, transparent 50%);
+    background: linear-gradient(135deg, #e0e7ff, #f5f3ff, #e0f2fe);
   }
 }
 
@@ -139,34 +141,17 @@
   --arcade-3: #0f766e;
 }
 
-[data-theme="neon"] body {
-  background: linear-gradient(135deg, #0f0c29, #302b63, #24243e) !important;
-  color: #f0f0ff;
-}
 [data-theme="neon"] .bg-kid-pattern {
   background: linear-gradient(135deg, #0f0c29, #302b63, #24243e) !important;
-}
-[data-theme="ocean"] body {
-  background: linear-gradient(135deg, #c8e6f5, #d4f1f4, #b2e0f5) !important;
 }
 [data-theme="ocean"] .bg-kid-pattern {
   background: linear-gradient(135deg, #c8e6f5, #d4f1f4, #b2e0f5) !important;
 }
-[data-theme="forest"] body {
-  background: linear-gradient(135deg, #d4edda, #c3e6cb, #b8dfc2) !important;
-}
 [data-theme="forest"] .bg-kid-pattern {
   background: linear-gradient(135deg, #d4edda, #c3e6cb, #b8dfc2) !important;
 }
-[data-theme="sunset"] body {
-  background: linear-gradient(135deg, #ffd6a5, #ffb347, #ff6b6b) !important;
-}
 [data-theme="sunset"] .bg-kid-pattern {
   background: linear-gradient(135deg, #ffd6a5, #ffb347, #ff6b6b) !important;
-}
-[data-theme="galaxy"] body {
-  background: linear-gradient(135deg, #1a0533, #2d1b69, #11998e) !important;
-  color: #f0e6ff;
 }
 [data-theme="galaxy"] .bg-kid-pattern {
   background: linear-gradient(135deg, #1a0533, #2d1b69, #11998e) !important;

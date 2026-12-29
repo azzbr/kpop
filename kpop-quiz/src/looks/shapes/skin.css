@@ -36,6 +36,9 @@
 
 /* ---- The frame round every screen that isn't this look's own page ---- */
 
+/* Between two screens: the paper of the poster. */
+:root[data-look="shapes"] { --page: #ffffff; }
+
 /* The backdrop of games, menus and tools (.arcade-bg): one deep blue with two huge, slightly lighter
  * shapes in it. The text on it is white and pale violet, so it stays dark (violet-300 on the lighter
  * shape is 5 : 1). It wins over the season's sky, but a theme picked in the Theme Lab wins over it. */
