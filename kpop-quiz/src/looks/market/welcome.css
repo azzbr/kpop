@@ -20,7 +20,7 @@
 .nm-line1 { font-size: 80px; line-height: 1.02; }
 .nm-line2 { font-size: 54px; line-height: 1.08; color: #ffc4e1; text-shadow: 0 0 6px #ff5fa8, 0 0 24px #e0308a; }
 .nm-gap { width: .32em; }
-.nm-letter { position: relative; display: inline-block; min-width: 48px; min-height: 48px; font: inherit !important; line-height: inherit !important; color: inherit; text-shadow: inherit; text-align: center !important; transition: transform .1s; }
+.nm-letter { position: relative; display: inline-block; min-width: 48px; min-height: 48px; font: inherit; line-height: inherit; color: inherit; text-shadow: inherit; text-align: center; transition: transform .1s; }
 .nm-line2 .nm-letter { margin: 0 -5px; }
 .nm-letter:active { transform: scale(.86); }
 .nm-letter-on { animation: market-letter .55s ease-out; }
@@ -48,7 +48,7 @@
 
 .nm-gate-foot { display: flex; align-items: center; justify-content: center; gap: 20px; min-height: 52px; margin-top: 28px; }
 .nm-gate-foot .nm-count { flex: 0 0 auto; height: auto; margin: 0; }
-.nm-hq { display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 20px 0 14px; border: 2px solid #8f7bea; border-radius: 12px; background: #1d1f55; font-weight: 800 !important; }
+.nm-hq { display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 20px 0 14px; border: 2px solid #8f7bea; border-radius: 12px; background: #1d1f55; font-weight: 800; }
 
 /* DJ mode: coloured beams for five seconds. */
 .nm-disco { position: absolute; z-index: 1; inset: 0; pointer-events: none; }
@@ -85,7 +85,7 @@
   .nm-booth-lead { font-size: 17px; margin-bottom: 10px; }
   .nm-booth label { font-size: 20px; }
   .nm-booth input { height: 56px; font-size: 20px; }
-  .nm-booth .nm-play { height: 58px; font-size: 23px !important; margin-top: 14px; }
+  .nm-booth .nm-play { height: 58px; font-size: 23px; margin-top: 14px; }
   .nm-gate-foot { margin-top: 22px; gap: 12px; }
 }
 

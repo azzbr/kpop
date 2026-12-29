@@ -1,7 +1,7 @@
 // The welcome screen: the gate of the Night Market. Behind it the street is lit; the doors swing open once
 // there is a name on the ticket. Bop keeps the gate (five taps: DJ mode), and three letters of the neon
 // sign are doors of their own (useWelcome.ts).
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useRef } from 'react';
 import type { CSSProperties } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import './skin.css';
@@ -15,7 +15,7 @@ import Defs from './art/Defs';
 import { LanternString } from './art/Lantern';
 import { DOOR, GATE_POSTS, GATE_STREET } from './art/gate';
 import { GlassIcon, StarIcon } from './art/icons';
-import { useMoment } from './art/look';
+import { useBlink, useMoment } from './art/look';
 import { cloudCat } from './art/pets';
 import { PAGE_TILES } from './parts/blocks';
 
@@ -26,6 +26,8 @@ const plain = (s: string) => s.replace(/^\P{L}+/u, '');
 export default function Welcome() {
   const w = useWelcome();
   const cat = useMoment(5000);
+  const root = useRef<HTMLDivElement>(null);
+  useBlink(root);
   const open = !!w.name.trim();
 
   const letter = (l: Letter, onTap: () => void) => (
@@ -35,7 +37,7 @@ export default function Welcome() {
   );
 
   return (
-    <motion.div className={`nm nm-welcome ${w.dj ? 'nm-dj' : ''} ${w.huntrx ? 'nm-super' : ''}`} style={PAGE_TILES}
+    <motion.div ref={root} className={`nm nm-welcome ${w.dj ? 'nm-dj' : ''} ${w.huntrx ? 'nm-super' : ''}`} style={PAGE_TILES}
       initial={{ opacity: 0 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 1.12 }} transition={{ duration: 0.32 }}>
       <Defs />
       <div className="nm-sky" aria-hidden />

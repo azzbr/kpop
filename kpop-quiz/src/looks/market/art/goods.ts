@@ -33,7 +33,7 @@ const robot = line('M0-50V-64', '#7f8fc9', 6) + dot(0, -68, 8, N.lamp) + slab(-3
 const G: Record<string, string> = {
   coins: coin(-10, -9, 9) + coin(9, -9, 9) + coin(0, -24, 9),
   magnet: line('M-14-4v-16a14 14 0 0 1 28 0v16', '#7c1830', 15) + line('M-14-6v-14a14 14 0 0 1 28 0v14', N.coral, 9) + line('M-14-4v-2M14-4v-2', '#fff', 9),
-  heart: cut('M0-4Q-24-18-20-31T0-31 20-31 0-4z', '#ff6b81', '#8f1c45') + line('M-12-30q2-4 6-4', '#ffd0d8', 4),
+  heart: cut('M0-3C-26-18-23-38-11-37-4-36.500-1-32 0-29 1-32 4-36.500 11-37 23-38 26-18 0-3z', '#ff6b81', '#8f1c45') + line('M-14-27q0-4 4-5', '#ffd0d8', 4),
   shield: cut('M-18-36h36v18Q16-6 0-2-16-6-18-18z', N.blue, '#164a9c') + star(0, -20, 0.85, '#fff'),
   cone: cut('M-6-38H6L16-6h-32z', '#ff8a3c', '#8f3413') + line('M-9-21H9', '#fff', 6) + slab(-22, -7, 44, 6, '#ff8a3c', '#8f3413', 3),
   clock: ball(0, -19, 17, N.cream, '#7a4424') + line('M0-29v10l7 5', '#7a4424', 4),

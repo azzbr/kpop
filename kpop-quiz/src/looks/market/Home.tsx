@@ -1,7 +1,7 @@
 // The Night Market's home page: a walk down one street. The featured stall stands under the lanterns at
 // the top, today's things are round it, and every part of the arcade is a block of stalls further down.
 import { Suspense, lazy, useEffect, useRef } from 'react';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, RefObject } from 'react';
 import { motion } from 'framer-motion';
 import './skin.css';
 import './market.css';
@@ -13,6 +13,7 @@ import { playClick } from '../../utils/sounds';
 import Defs from './art/Defs';
 import { LanternString } from './art/Lantern';
 import Picture from './art/Picture';
+import { useBlink } from './art/look';
 import { AppIcon, AppleIcon, CoinIcon, DoorIcon, FlameIcon, GiftIcon, GrownUpsIcon, StarIcon } from './art/icons';
 import { BLOCKS, PAGE_TILES, ROW_AWNINGS } from './parts/blocks';
 import Featured from './parts/Featured';
@@ -27,30 +28,35 @@ const OnlineCount = lazy(() => import('../../components/ui/OnlineCount'));
 /** Good places to begin, for someone who hasn't played yet. */
 const FIRST_STOPS = ['snake_arena', 'sparkle_match', 'robo_quest', 'word_guess', 'stack_lab'];
 
-/** Stalls further down are still dark; their lights come on as she walks up to them. */
-function useLights() {
-  const root = useRef<HTMLDivElement>(null);
+/**
+ * Stalls further down are still dark; their lights come on as she walks up to them, and the lanterns of a
+ * block sway when she gets there. With reduced motion, or in a browser that can't tell, all is lit.
+ */
+function useLights(root: RefObject<HTMLDivElement | null>) {
   useEffect(() => {
     const page = root.current;
     if (!page || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const seen = new IntersectionObserver(list => list.forEach(e => {
-      if (!e.isIntersecting) return;
-      e.target.removeAttribute('data-dark');
-      seen.unobserve(e.target);
+    const seen = new IntersectionObserver(list => list.forEach(({ target, isIntersecting }) => {
+      if (!isIntersecting) return;
+      if (target.matches('.nm-row')) target.setAttribute('data-near', ''); else target.removeAttribute('data-dark');
+      seen.unobserve(target);
     }), { rootMargin: '0px 0px -12% 0px' });
-    page.querySelectorAll('.nm-row .nm-stall, .nm-row .nm-stage').forEach(el => {
-      if (el.getBoundingClientRect().top < innerHeight) return;
-      el.setAttribute('data-dark', '');
+    page.querySelectorAll('.nm-row, .nm-row .nm-stall, .nm-stage').forEach(el => {
+      if (!el.matches('.nm-row')) {
+        if (el.getBoundingClientRect().top < innerHeight) return;
+        el.setAttribute('data-dark', '');
+      }
       seen.observe(el);
     });
     return () => seen.disconnect();
-  }, []);
-  return root;
+  }, [root]);
 }
 
 export default function Home() {
   const home = useHome();
-  const root = useLights();
+  const root = useRef<HTMLDivElement>(null);
+  useLights(root);
+  useBlink(root);
   const { teacher } = home;
   const title = home.title.replace(/^\S+\s/, '');
   const all = home.sections.flatMap(s => s.games);
@@ -121,7 +127,7 @@ export default function Home() {
           {home.favourites.length > 0 ? (
             <div className="nm-cart">
               {home.favourites.map(g => (
-                <button key={g.id} type="button" className="nm-mini" data-game={g.id} onClick={() => home.open(g.id)}><span className="nm-mini-pic"><Picture id={g.id} /></span><span className="nm-mini-name">{g.title}</span></button>
+                <button key={g.id} type="button" className="nm-mini" onClick={() => home.open(g.id)}><span className="nm-mini-pic"><Picture id={g.id} /></span><span className="nm-mini-name">{g.title}</span></button>
               ))}
             </div>
           ) : <p className="nm-tip">Tap the heart on a stall, and the game will wait for you here.</p>}

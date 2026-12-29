@@ -36,3 +36,16 @@ export function useMoment(ms: number) {
   }, [n, ms]);
   return { on: n > 0, key: n, start: useCallback(() => setN(x => x + 1), []) };
 }
+
+/** Now and then everybody on the page blinks: `data-blink` for a second, nothing in between. */
+export function useBlink(ref: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    let off = 0;
+    const id = window.setInterval(() => {
+      if (document.hidden || !ref.current) return;
+      ref.current.dataset.blink = '';
+      off = window.setTimeout(() => { if (ref.current) delete ref.current.dataset.blink; }, 1000);
+    }, 4600);
+    return () => { window.clearInterval(id); window.clearTimeout(off); };
+  }, [ref]);
+}
