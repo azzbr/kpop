@@ -1,5 +1,5 @@
 /* Paper Town's welcome screen (see page.css for the paper itself). */
-.pt-welcome { display: flex; flex-direction: column; overflow: clip; --l: min(82px, calc((100vw - 2 * var(--side) - 22px) / 8.5)); --town: clamp(170px, 26dvh, 330px); }
+.pt-welcome { display: flex; flex-direction: column; overflow: hidden; overflow: clip; --l: min(82px, calc((100vw - 2 * var(--side) - 22px) / 8.5)); --town: clamp(170px, 26dvh, 330px); }
 .pt-welcome-in { position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; align-items: center; width: 100%; padding: max(38px, calc(env(safe-area-inset-top) + 14px)) var(--side) calc(var(--town) * .78); }
 
 .pt-letters { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 22px; font-size: calc(var(--l) * .86); }
