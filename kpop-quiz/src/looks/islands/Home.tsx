@@ -17,11 +17,11 @@ import { playClick, playNote, playPop } from '../../utils/sounds';
 import Flat from './Flat';
 import { useFrame } from './frame';
 import type { Frame } from './frame';
-import { theWorld, useLive, useWorld } from './host';
+import { farAway, theWorld, useLive, useWorld } from './host';
 import { Back, Coin, Dice, Find, Flame, Friends, Grown, Heart, Snow, Star } from './icons';
 import { faceOf, useMe } from './me';
 import { ORDER, PLACES, short } from './places';
-import { growInto, shrinkBack } from './portal';
+import { growInto, returning, shrinkBack } from './portal';
 import { posterOf } from './posters';
 import { boxOf, eyeFor, project } from './three/view';
 import { CodeSheet } from './Welcome';
@@ -36,6 +36,9 @@ export default function IslandsHome() {
   const home = useHome(), frame = useFrame(), live = useLive(), [sheet, setSheet] = useState<Sheet>(null), page = useRef<HTMLDivElement>(null);
   const room = home.sections.find(s => s.id === home.room), where = room ? (room.id === 'teacher' ? 'sea' : PLACES[room.id].isle) : 'sea';
   useWorld(frame, where, sheet === 'all' || sheet === 'hearts');
+  // From the raft the signs wait for the camera; from a game everything is where it was.
+  const [far] = useState(farAway), [back, setBack] = useState(returning);
+  useEffect(() => { if (!back) return; const t = window.setTimeout(() => setBack(false), 700); return () => window.clearTimeout(t); }, [back]);
   useEffect(() => { shrinkBack(id => page.current?.querySelector(`[data-game="${id}"] .isl-pic`) ?? null); }, []);
   const lean = (e: PointerEvent) => theWorld()?.lean(((e.clientX / frame.w) * 2 - 1) * 0.7, ((e.clientY / frame.h) * 2 - 1) * 0.7);
 
@@ -45,7 +48,7 @@ export default function IslandsHome() {
   const tools = { home, frame, start, setSheet };
 
   return (
-    <motion.div ref={page} data-testid="home" className={`isl-page isl-home is-${frame.shape} ${room ? 'in-room' : ''} ${sheet ? 'has-sheet' : ''}`} style={{ '--top': `${frame.top}px`, '--dock': `${frame.dock}px` } as CSSProperties} exit={{ opacity: 0 }} transition={{ duration: 0.16 }} onPointerMove={lean}>
+    <motion.div ref={page} data-testid="home" className={`isl-page isl-home is-${frame.shape} ${room ? 'in-room' : ''} ${sheet ? 'has-sheet' : ''} ${back ? 'is-back' : ''} ${far ? 'is-far' : ''}`} style={{ '--top': `${frame.top}px`, '--dock': `${frame.dock}px` } as CSSProperties} exit={{ opacity: 0 }} transition={{ duration: 0.16 }} onPointerMove={lean}>
       <Flat frame={frame} where={where} live={live} />
       <div className="isl-under" inert={!!sheet}>{room ? <Room key={room.id} {...tools} room={room} /> : <Sea {...tools} enter={enter} />}</div>
       {(sheet === 'all' || sheet === 'hearts') && <AllGames {...tools} hearts={sheet === 'hearts'} onClose={() => setSheet(null)} />}

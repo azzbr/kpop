@@ -22,6 +22,8 @@ const say = (v: boolean) => { if (live === v) return; live = v; if (layer) layer
 /** The 3D world is on the screen. */
 export const useLive = () => useSyncExternalStore(f => { all.add(f); return () => all.delete(f); }, () => live);
 export const theWorld = () => world;
+/** The camera still has to come here from the raft. */
+export const farAway = () => live && shown?.where === 'door';
 
 function drop(again: boolean) { const w = world; world = null; shown = null; say(false); w?.dispose(); w?.canvas.remove(); if (again && failed++ < 2) window.setTimeout(() => { if (holders) build(); }, 600); }
 function build() {

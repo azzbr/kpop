@@ -28,6 +28,8 @@ export function growInto(id: string, card: Element | null, look: Look) {
   const wait = () => { const t = performance.now() - began; if (!el.isConnected) return; if (t > 4000 || (t > 460 && document.querySelector(THERE) && !document.querySelector('.isl-page'))) leave(); else requestAnimationFrame(wait); };
   requestAnimationFrame(wait);
 }
+/** She comes back from a game right now: the cards are already there, they don't deal in again. */
+export const returning = () => last !== null;
 /** Back on the page: if the card of the game she left is on the screen, the game goes back into it. */
 export function shrinkBack(find: (id: string) => Element | null) {
   const l = last; last = null; if (!l || REDUCED()) return;
