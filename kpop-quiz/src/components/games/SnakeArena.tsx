@@ -7,7 +7,7 @@ import { useGameLoop, useCanvasSize } from '../../games/engine/useGameLoop';
 import { createRng } from '../../games/engine/rng';
 import { useGameStore } from '../../store';
 import { playCoin, playNote, playPerfect, playSwish, playUnlock } from '../../utils/sounds';
-import { canvas } from './art/kit';
+import { picture } from './art/kit';
 import { createWorld, step, leaderboard, lengthScore, POWER_KINDS, POWER_SECONDS, TICK_HZ, MIN_LEN } from './snakeArenaLogic';
 import type { PowerKind, SnakeWorld } from './snakeArenaLogic';
 import { MY_SKIN, POWER_LOOK, goody, head } from './snake/snakeArt';
@@ -30,14 +30,6 @@ const TIPS: Record<PowerKind, string> = { magnet: 'Pulls fruit to you', bubble: 
 
 /** How good a fruit is for the demo: near, and not behind. */
 const near = (f: { x: number; y: number }, h: { x: number; y: number }, angle: number) => { const dx = f.x - h.x, dy = f.y - h.y, d = Math.hypot(dx, dy); return d + (Math.cos(Math.atan2(dy, dx) - angle) < 0.3 ? 500 : 0) + (Math.hypot(f.x, f.y) > 1300 ? 900 : 0); };
-
-/** A drawing (about 1 in radius) as a picture for the page. */
-function picture(draw: (c: CanvasRenderingContext2D) => void) {
-  const k = canvas(160, 160), c = k.getContext('2d');
-  if (!c) return '';
-  c.translate(80, 80); c.scale(66, 66); draw(c);
-  return k.toDataURL();
-}
 
 export default function SnakeArena() {
   const userName = useGameStore(s => s.userName);

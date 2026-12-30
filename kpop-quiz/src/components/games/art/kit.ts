@@ -138,3 +138,11 @@ export class Words {
 }
 /** A short shake that dies away. */
 export class Shake { private left = 0; private power = 0; hit(power: number) { if (REDUCED()) return; this.power = Math.max(this.power, power); this.left = 0.28; } step(dt: number) { this.left = Math.max(0, this.left - dt); if (!this.left) this.power = 0; } get at(): [number, number] { const k = this.power * (this.left / 0.28); return k ? [(Math.random() - 0.5) * 2 * k, (Math.random() - 0.5) * 2 * k] : [0, 0]; } }
+
+/** A drawing (about 1 unit from the middle to the edge) as a picture for the page. */
+export function picture(draw: (c: Ctx) => void, unit = 66, px = 160): string {
+  const k = canvas(px, px), c = k.getContext('2d');
+  if (!c) return '';
+  c.translate(px / 2, px / 2); c.scale(unit, unit); draw(c);
+  return k.toDataURL();
+}

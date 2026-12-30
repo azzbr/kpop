@@ -1,8 +1,11 @@
+// 🏰 Quiz Tower Defense: right answers earn coins, coins buy towers, towers send the critters home.
+// Rules: towerDefenseLogic.ts · pictures: defense/ · this file: quiz, buttons, sounds.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import GameShell from '../../games/engine/GameShell';
 import type { ShellStatus } from '../../games/engine/GameShell';
 import { useGameLoop, useCanvasSize } from '../../games/engine/useGameLoop';
+import { useWide } from '../../games/engine/useWide';
 import { createRng } from '../../games/engine/rng';
 import type { Rng } from '../../games/engine/rng';
 import { useGameStore } from '../../store';
@@ -12,34 +15,41 @@ import { prepare, publicQuestion, toOriginal, isCorrect, correctText, shuffleIdx
 import type { PreparedQuestion } from '../../online/quiz/quizLogic';
 import AnswerPad from '../quiz/AnswerPad';
 import type { PadAnswer } from '../quiz/AnswerPad';
-import { playClick, playCoin, playCorrect, playPop, playUnlock, playWrong } from '../../utils/sounds';
+import { playClick, playCoin, playCorrect, playNote, playPerfect, playPop, playSplash, playUnlock, playWrong } from '../../utils/sounds';
+import { picture } from './art/kit';
+import { critter, towerBase, towerTop } from './defense/defenseArt';
+import { DefenseScene } from './defense/defenseScene';
+import type { Selection } from './defense/defenseScene';
 import {
-  MAPS, COLS, ROWS, TICK_HZ, MAX_WAVES, TOWERS, TOWER_KINDS, ENEMIES,
+  MAPS, TICK_HZ, MAX_WAVES, TOWERS, TOWER_KINDS, ENEMIES, RAINBOW_STREAK,
   createWorld, step, startWave, placeTower, upgradeTower, upgradeCost, sellTower, sellValue,
-  towerAt, tileFree, towerStats, enemyPos, applyAnswer, scoreOf, isBossWave, mapById,
+  towerAt, tileFree, towerStats, applyAnswer, scoreOf, isBossWave, mapById, fireRainbow, wavePreview,
 } from './towerDefenseLogic';
-import type { World, TowerKind, Difficulty, Pt } from './towerDefenseLogic';
+import type { World, TowerKind, Difficulty, EnemyKind } from './towerDefenseLogic';
 
 const params = new URLSearchParams(window.location.search);
 const DEBUG = params.has('debug');
 const SEED = params.get('seed');
-const EMOJI_FONT = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
-
 const DIFFS: { id: Difficulty; label: string; emoji: string }[] = [
   { id: 'easy', label: 'Easy', emoji: '🌱' },
   { id: 'normal', label: 'Normal', emoji: '🌳' },
   { id: 'hard', label: 'Hard', emoji: '🔥' },
 ];
 
-type Selection = { type: 'tile'; x: number; y: number; preview: TowerKind | null } | { type: 'tower'; id: number } | null;
-
-interface Hud { hearts: number; coins: number; wave: number; cleared: number; phase: World['phase']; questionsLeft: number; streak: number }
-interface Fx { kind: TowerKind | 'pop' | 'leak'; from?: Pt; hits: Pt[]; life: number; max: number; text?: string }
-interface QuizState { prep: PreparedQuestion; shownAt: number; feedback: { ok: boolean; gain: number; answer: string; fact?: string } | null }
+interface Hud { hearts: number; coins: number; wave: number; cleared: number; phase: World['phase']; questionsLeft: number; streak: number; rainbows: number }
+interface QuizState { prep: PreparedQuestion; shownAt: number; feedback: { ok: boolean; gain: number; rainbow: boolean; answer: string; fact?: string } | null }
 
 const hudOf = (w: World): Hud => ({
-  hearts: w.hearts, coins: w.coins, wave: w.wave, cleared: w.cleared, phase: w.phase, questionsLeft: w.questionsLeft, streak: w.streak,
+  hearts: w.hearts, coins: w.coins, wave: w.wave, cleared: w.cleared, phase: w.phase, questionsLeft: w.questionsLeft, streak: w.streak, rainbows: w.rainbows,
 });
+
+const GLASS = { background: 'rgba(38,20,70,.8)' };
+/** Chunky buttons with a thick bottom edge. */
+const chunky = (a: string, b: string, edge: string) => ({ background: `linear-gradient(${a}, ${b})`, boxShadow: `0 5px 0 ${edge}`, marginBottom: 5 });
+const GREEN = chunky('#5fdc7a', '#2fae57', '#1d7a3b'), BLUE = chunky('#6fb4ff', '#4263eb', '#2b3fa3'), GREY = chunky('#7a6a9c', '#5a4b7c', '#3d3159');
+
+/** Room for the buttons: below the board, or beside it on a wide screen. */
+const PANEL = 164, SIDE = 236;
 
 /** Shuffled questions from a source (polls have no right answer, so they are skipped). Own quizzes keep their order. */
 function buildDeck(source: QuizSource, fallback: QuizSource, rng: Rng): PreparedQuestion[] {
@@ -77,9 +87,10 @@ export default function TowerDefense() {
   const deck = useRef<PreparedQuestion[]>([]);
   const deckPos = useRef(0);
   const rngRef = useRef<Rng>(createRng(1));
-  const fx = useRef<Fx[]>([]);
+  const scene = useRef(new DefenseScene());
+  const hudBar = useRef<HTMLDivElement>(null);
+  const wide = useWide();
   const pausedAt = useRef(0);
-  const layout = useRef({ ox: 0, oy: 0, cs: 40 });
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const size = useCanvasSize(canvasRef);
@@ -108,7 +119,7 @@ export default function TowerDefense() {
     deckPos.current = 0;
     const w = createWorld({ mapId, difficulty });
     worldRef.current = w;
-    fx.current = [];
+    scene.current.reset();
     setSel(null);
     setSpeed(1);
     setHud(hudOf(w));
@@ -123,7 +134,7 @@ export default function TowerDefense() {
     setSel(null);
     setOver({
       score: scoreOf(w),
-      title: won ? 'You defended the castle! 🏰' : `The critters got in on wave ${w.wave} — great try!`,
+      title: won ? 'You kept the castle safe! 🏰' : `The critters got in on wave ${w.wave}. Great try!`,
       stopped: w.stopped, cleared: w.cleared, right: `${w.correct}/${w.answered}`, streak: w.bestStreak,
     });
     setStatus('over');
@@ -135,11 +146,8 @@ export default function TowerDefense() {
     let popped = false, leaked = false;
     for (let s = 0; s < speedRef.current && w.phase === 'wave'; s++) {
       step(w);
-      for (const e of w.events) {
-        if (e.type === 'shot') fx.current.push({ kind: e.kind, from: e.from, hits: e.hits, life: e.kind === 'archer' ? 5 : 9, max: e.kind === 'archer' ? 5 : 9 });
-        else if (e.type === 'pop') { popped = true; fx.current.push({ kind: 'pop', hits: [{ x: e.x, y: e.y }], life: 18, max: 18, text: e.boss ? '🌟' : '💨' }); }
-        else if (e.type === 'leak') { leaked = true; fx.current.push({ kind: 'leak', hits: [{ x: e.x, y: e.y }], life: 30, max: 30, text: `-${e.hearts} ❤️` }); }
-      }
+      scene.current.hear(w, w.events);
+      for (const e of w.events) { if (e.type === 'pop') popped = true; else if (e.type === 'leak') leaked = true; }
     }
     if (popped) playPop();
     if (leaked) playWrong();
@@ -156,192 +164,18 @@ export default function TowerDefense() {
   // ------------------------------------------------------------------ drawing
 
   const draw = useCallback((alpha: number) => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d')!;
-    const { w: cw, h: ch, dpr } = size.current;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, cw, ch);
-    const w = worldRef.current;
-    const map = w?.map ?? mapById(mapId);
-    const cs = Math.max(10, Math.floor(Math.min((cw - 8) / COLS, (ch - 8) / ROWS)));
-    const ox = Math.round((cw - cs * COLS) / 2);
-    const oy = Math.round((ch - cs * ROWS) / 2);
-    layout.current = { ox, oy, cs };
-    const X = (x: number) => ox + x * cs;
-    const Y = (y: number) => oy + y * cs;
-    const road = w?.road;
-
-    // Grass + road tiles
-    ctx.save();
-    roundRect(ctx, ox, oy, cs * COLS, cs * ROWS, cs * 0.3);
-    ctx.clip();
-    for (let y = 0; y < ROWS; y++) {
-      for (let x = 0; x < COLS; x++) {
-        const isRoad = road ? road.has(y * COLS + x) : false;
-        ctx.fillStyle = isRoad ? map.road : shade(map.grass, (x + y) % 2 ? 0.08 : 0);
-        ctx.fillRect(X(x), Y(y), cs + 0.5, cs + 0.5);
-      }
-    }
-    if (!road) {
-      // Ready screen: preview the chosen map's road.
-      ctx.strokeStyle = map.road;
-      ctx.lineWidth = cs;
-      ctx.lineJoin = 'round';
-      ctx.beginPath();
-      map.waypoints.forEach((p, i) => (i ? ctx.lineTo : ctx.moveTo).call(ctx, X(p.x + 0.5), Y(p.y + 0.5)));
-      ctx.stroke();
-    }
-    // Dashed centre line
-    ctx.strokeStyle = 'rgba(120,80,40,0.35)';
-    ctx.lineWidth = Math.max(2, cs * 0.06);
-    ctx.setLineDash([cs * 0.2, cs * 0.25]);
-    ctx.beginPath();
-    map.waypoints.forEach((p, i) => (i ? ctx.lineTo : ctx.moveTo).call(ctx, X(p.x + 0.5), Y(p.y + 0.5)));
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.restore();
-
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    const end = map.waypoints[map.waypoints.length - 1];
-    const first = map.waypoints[1] ?? map.waypoints[0];
-    const startCell = { x: Math.max(0, Math.min(COLS - 1, map.waypoints[0].x + Math.sign(first.x - map.waypoints[0].x))), y: Math.max(0, Math.min(ROWS - 1, map.waypoints[0].y + Math.sign(first.y - map.waypoints[0].y))) };
-    ctx.font = `${cs * 0.55}px ${EMOJI_FONT}`;
-    ctx.fillText('🚩', X(startCell.x + 0.25), Y(startCell.y + 0.2));
-    ctx.font = `${cs * 0.9}px ${EMOJI_FONT}`;
-    ctx.fillText('🏰', X(end.x + 0.5), Y(end.y + 0.5));
-    if (!w) return;
-
-    // Selected tile / range circle
-    const s = selRef.current;
-    let ring: { x: number; y: number; r: number; color: string } | null = null;
-    if (s?.type === 'tile') {
-      ctx.strokeStyle = '#fde047';
-      ctx.lineWidth = 3;
-      roundRect(ctx, X(s.x) + 2, Y(s.y) + 2, cs - 4, cs - 4, cs * 0.2);
-      ctx.stroke();
-      if (s.preview) ring = { x: s.x, y: s.y, r: TOWERS[s.preview].levels[0].range, color: TOWERS[s.preview].color };
-    } else if (s?.type === 'tower') {
-      const t = w.towers.find(t => t.id === s.id);
-      if (t) ring = { x: t.x, y: t.y, r: towerStats(t).range, color: TOWERS[t.kind].color };
-    }
-
-    // Towers
-    for (const t of w.towers) {
-      const def = TOWERS[t.kind];
-      const kick = t.shots > 0 && t.cooldown > towerStats(t).cooldown - 4 ? 1 : 0;
-      ctx.fillStyle = shade(def.color, -0.45);
-      roundRect(ctx, X(t.x) + cs * 0.08, Y(t.y) + cs * 0.08, cs * 0.84, cs * 0.84, cs * 0.22);
-      ctx.fill();
-      ctx.strokeStyle = def.color;
-      ctx.lineWidth = 3;
-      ctx.stroke();
-      ctx.font = `${cs * (0.55 + kick * 0.06)}px ${EMOJI_FONT}`;
-      ctx.fillText(def.emoji, X(t.x + 0.5), Y(t.y + 0.45));
-      ctx.font = `bold ${Math.max(10, cs * 0.2)}px Nunito, sans-serif`;
-      ctx.fillStyle = '#fde047';
-      ctx.fillText('★'.repeat(t.level), X(t.x + 0.5), Y(t.y + 0.83));
-    }
-
-    if (ring) {
-      ctx.fillStyle = hexA(ring.color, 0.15);
-      ctx.strokeStyle = hexA(ring.color, 0.9);
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(X(ring.x + 0.5), Y(ring.y + 0.5), ring.r * cs, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      if (s?.type === 'tile' && s.preview) {
-        ctx.globalAlpha = 0.7;
-        ctx.font = `${cs * 0.55}px ${EMOJI_FONT}`;
-        ctx.fillText(TOWERS[s.preview].emoji, X(s.x + 0.5), Y(s.y + 0.5));
-        ctx.globalAlpha = 1;
-      }
-    }
-
-    // Enemies (furthest along drawn last, on top)
-    const a = statusRef.current === 'playing' && !quizRef.current ? alpha : 1;
-    const sorted = [...w.enemies].sort((p, q) => p.dist - q.dist);
-    for (const e of sorted) {
-      const def = ENEMIES[e.kind];
-      const p = enemyPos(w, e, a);
-      const px = X(p.x), py = Y(p.y);
-      const bob = Math.sin((w.tick + a) * 0.35 + e.id) * cs * 0.04;
-      if (e.slowTicks > 0) {
-        ctx.fillStyle = 'rgba(125,211,252,0.45)';
-        ctx.beginPath();
-        ctx.arc(px, py, cs * def.size * 0.5, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.font = `${cs * def.size * 0.75}px ${EMOJI_FONT}`;
-      ctx.fillText(def.emoji, px, py + bob);
-      if (e.hp < e.maxHp) {
-        const bw = cs * def.size * 0.8, bh = Math.max(4, cs * 0.08);
-        const bx = px - bw / 2, by = py - cs * def.size * 0.5 - bh;
-        ctx.fillStyle = 'rgba(0,0,0,0.55)';
-        ctx.fillRect(bx, by, bw, bh);
-        ctx.fillStyle = e.hp / e.maxHp > 0.5 ? '#4ade80' : e.hp / e.maxHp > 0.25 ? '#facc15' : '#f87171';
-        ctx.fillRect(bx, by, bw * Math.max(0, e.hp / e.maxHp), bh);
-      }
-    }
-
-    // Effects
-    for (const f of fx.current) {
-      const k = f.life / f.max;
-      ctx.globalAlpha = Math.max(0, k);
-      if (f.kind === 'archer' && f.from) {
-        ctx.strokeStyle = '#fde68a';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(X(f.from.x), Y(f.from.y));
-        ctx.lineTo(X(f.hits[0].x), Y(f.hits[0].y));
-        ctx.stroke();
-      } else if (f.kind === 'bubble' || f.kind === 'freeze') {
-        ctx.fillStyle = f.kind === 'bubble' ? 'rgba(244,114,182,0.5)' : 'rgba(186,230,253,0.6)';
-        ctx.strokeStyle = f.kind === 'bubble' ? '#f9a8d4' : '#e0f2fe';
-        ctx.lineWidth = 2;
-        for (const h of f.hits) {
-          ctx.beginPath();
-          ctx.arc(X(h.x), Y(h.y), cs * (0.25 + (1 - k) * 0.35), 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-        }
-      } else if (f.kind === 'zapper' && f.from) {
-        ctx.strokeStyle = '#ddd6fe';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(X(f.from.x), Y(f.from.y));
-        let last = f.from;
-        for (const h of f.hits) {
-          const mx = (last.x + h.x) / 2 + (((f.life * 7 + h.x * 13) % 5) - 2.5) * 0.06;
-          const my = (last.y + h.y) / 2 + (((f.life * 11 + h.y * 17) % 5) - 2.5) * 0.06;
-          ctx.lineTo(X(mx), Y(my));
-          ctx.lineTo(X(h.x), Y(h.y));
-          last = h;
-        }
-        ctx.stroke();
-      } else if (f.text) {
-        const h = f.hits[0];
-        const rise = (1 - k) * cs * 0.6;
-        if (f.kind === 'leak') {
-          ctx.font = `bold ${Math.max(16, cs * 0.4)}px Fredoka One, Nunito, sans-serif`;
-          ctx.lineWidth = 4;
-          ctx.strokeStyle = 'rgba(0,0,0,0.6)';
-          ctx.fillStyle = '#fca5a5';
-          ctx.strokeText(f.text, X(h.x), Y(h.y) - rise - cs * 0.4);
-          ctx.fillText(f.text, X(h.x), Y(h.y) - rise - cs * 0.4);
-        } else {
-          ctx.font = `${cs * 0.5}px ${EMOJI_FONT}`;
-          ctx.fillText(f.text, X(h.x), Y(h.y) - rise);
-        }
-      }
-      // Effects fade with real frames only while the game is moving.
-      if (statusRef.current === 'playing' && !quizRef.current) f.life -= 0.5 * speedRef.current;
-    }
-    ctx.globalAlpha = 1;
-    fx.current = fx.current.filter(f => f.life > 0);
-  }, [size, mapId]);
+    const el = canvasRef.current;
+    if (!el) return;
+    const w = worldRef.current, { w: cw, h: ch, dpr } = size.current;
+    if (!cw || !ch) return;
+    const live = statusRef.current === 'playing' && !quizRef.current;
+    scene.current.draw(el.getContext('2d')!, {
+      w: cw, h: ch, dpr, turned: !wide, top: hudBar.current?.offsetHeight ?? 60, right: wide ? SIDE : 0, bottom: wide ? 0 : PANEL,
+    }, w, w?.map ?? mapById(mapId), {
+      alpha: live ? alpha : 1, sel: selRef.current, running: live, speed: speedRef.current,
+      hint: live && !!w && !w.towers.length && w.coins >= TOWERS.archer.cost,
+    });
+  }, [size, mapId, wide]);
 
   const pause = useCallback(() => {
     if (statusRef.current === 'playing') { pausedAt.current = Date.now(); setStatus('paused'); }
@@ -366,10 +200,9 @@ export default function TowerDefense() {
     const w = worldRef.current;
     if (!w || status !== 'playing') return;
     const rect = ev.currentTarget.getBoundingClientRect();
-    const { ox, oy, cs } = layout.current;
-    const x = Math.floor((ev.clientX - rect.left - ox) / cs);
-    const y = Math.floor((ev.clientY - rect.top - oy) / cs);
-    if (x < 0 || y < 0 || x >= COLS || y >= ROWS) { setSel(null); return; }
+    const at = scene.current.tileAt(ev.clientX - rect.left, ev.clientY - rect.top);
+    if (!at) { setSel(null); return; }
+    const { x, y } = at;
     const t = towerAt(w, x, y);
     if (t) { playClick(); setSel(sel?.type === 'tower' && sel.id === t.id ? null : { type: 'tower', id: t.id }); return; }
     if (tileFree(w, x, y)) {
@@ -384,7 +217,7 @@ export default function TowerDefense() {
     const w = worldRef.current;
     if (!w || sel?.type !== 'tile') return;
     const t = placeTower(w, sel.x, sel.y, kind);
-    if (t) { playCoin(); setSel({ type: 'tower', id: t.id }); sync(); }
+    if (t) { playCoin(); playNote(330, 0.12, 'triangle', 0.12); scene.current.built(sel.x, sel.y); setSel(null); sync(); }
   };
 
   const upgrade = (id: number) => {
@@ -402,19 +235,29 @@ export default function TowerDefense() {
     if (w && startWave(w)) { playClick(); setSel(null); sync(); }
   };
 
+  const rainbow = () => {
+    const w = worldRef.current;
+    if (!w || !fireRainbow(w)) return;
+    scene.current.hear(w, w.events.filter(e => e.type === 'rainbow'));
+    [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => playNote(f, 0.2, 'triangle', 0.14), i * 70));
+    playSplash();
+    sync();
+  };
+
   const submit = useCallback((pad: PadAnswer) => {
     const w = worldRef.current;
     const q = quizRef.current;
     if (!w || !q || q.feedback || statusRef.current !== 'playing') return;
     const ok = isCorrect(q.prep.q, toOriginal(q.prep, pad)) === true;
-    const gain = applyAnswer(w, ok, Date.now() - q.shownAt);
+    const had = w.rainbows, gain = applyAnswer(w, ok, Date.now() - q.shownAt);
+    if (w.rainbows > had) setTimeout(playPerfect, 350);
     if (ok) {
       playCorrect();
       playCoin();
       useGameStore.setState(s => ({ totalCorrectAnswers: s.totalCorrectAnswers + 1 }));
       useGameStore.getState().checkAndAwardBadges();
     } else playWrong();
-    setQuiz({ ...q, feedback: { ok, gain, answer: correctText(q.prep.q), fact: q.prep.q.fact } });
+    setQuiz({ ...q, feedback: { ok, gain, rainbow: w.rainbows > had, answer: correctText(q.prep.q), fact: q.prep.q.fact } });
     sync();
   }, [sync]);
 
@@ -434,6 +277,8 @@ export default function TowerDefense() {
       giveCoins: (n: number) => { if (worldRef.current) { worldRef.current.coins += n; sync(); } },
       startWave: () => { const w = worldRef.current; const ok = w ? startWave(w) : false; sync(); return ok; },
       closeQuiz: () => setQuiz(null),
+      spot: (x: number, y: number) => scene.current.spot(x, y),
+      rainbows: (n: number) => { if (worldRef.current) { worldRef.current.rainbows = n; sync(); } },
     };
     (window as unknown as { __game: typeof api }).__game = api;
     return () => { delete (window as unknown as { __game?: unknown }).__game; };
@@ -444,8 +289,93 @@ export default function TowerDefense() {
   const w = worldRef.current;
   const selTower = sel?.type === 'tower' && w ? w.towers.find(t => t.id === sel.id) ?? null : null;
   const nextWave = hud.wave + 1;
-  const chip = (on: boolean) => `min-h-[44px] px-3 rounded-xl font-fredoka text-base ${on ? 'bg-fuchsia-500' : 'bg-white/10'}`;
   const pub = quiz ? publicQuestion(quiz.prep) : null;
+  const pics = useMemo(() => ({
+    tower: Object.fromEntries(TOWER_KINDS.flatMap(k => [1, 2, 3].map(l => [`${k}${l}`, picture(c => {
+      c.translate(0, 0.08); towerBase(c, k, l); c.translate(0, k === 'zapper' ? -0.46 : k === 'bubble' ? -0.24 : -0.33); if (k === 'archer' || k === 'bubble') c.rotate(-0.5); towerTop(c, k, l);
+    }, 128)]))) as Record<string, string>,
+    enemy: Object.fromEntries((Object.keys(ENEMIES) as EnemyKind[]).map(k => [k, picture(c => critter(c, k, 0), 125)])) as Record<EnemyKind, string>,
+  }), []);
+  const pick = (on: boolean) => `min-h-[48px] rounded-2xl px-2 font-fredoka text-base border-[3px] ${on ? 'border-yellow-300 bg-white text-violet-950' : 'border-transparent bg-white/10 text-white'}`;
+  const waiting = hud.phase === 'build';
+
+  const answerButton = (
+    <button onClick={() => { playClick(); openQuiz(); }} disabled={hud.questionsLeft <= 0 || status !== 'playing'}
+      className="min-h-[56px] flex-1 rounded-2xl px-3 font-fredoka text-lg leading-tight text-white disabled:opacity-40" style={BLUE}>
+      📝 Answer <span className="opacity-85">({hud.questionsLeft})</span>
+    </button>
+  );
+
+  let panel;
+  if (sel?.type === 'tile') {
+    panel = (
+      <div className={`grid gap-2 ${wide ? 'grid-cols-2' : 'grid-cols-4'}`}>
+        {TOWER_KINDS.map(k => {
+          const def = TOWERS[k], afford = hud.coins >= def.cost, on = sel.preview === k;
+          return (
+            <button key={k} onClick={() => { playClick(); if (on && afford) build(k); else setSel({ ...sel, preview: k }); }} aria-label={`${def.name}, ${def.cost} coins`}
+              className={`flex flex-col items-center justify-between rounded-2xl border-[3px] px-1 py-1 text-center font-fredoka text-white ${on ? 'border-yellow-300 bg-white/25' : 'border-transparent bg-white/10'} ${afford ? '' : 'opacity-60'}`}>
+              <img src={pics.tower[`${k}1`]} alt="" className="h-[58px] w-[58px]" draggable={false} />
+              <span className="text-[15px] leading-tight">{on ? (afford ? 'Tap to build' : 'Need more') : def.blurb}</span>
+              <span className={`text-lg leading-tight ${afford ? 'text-yellow-300' : 'text-rose-300'}`}>💰 {def.cost}</span>
+            </button>
+          );
+        })}
+        {wide && <button onClick={() => { playClick(); setSel(null); }} className="col-span-2 min-h-[48px] rounded-2xl bg-white/15 font-fredoka text-lg text-white">Close</button>}
+      </div>
+    );
+  } else if (selTower) {
+    const def = TOWERS[selTower.kind], st = towerStats(selTower), cost = upgradeCost(selTower), next = cost !== null ? def.levels[selTower.level] : null;
+    const bar = (label: string, now: number, then: number | undefined, max: number) => (
+      <div className="flex items-center gap-2 text-[15px]"><span className="w-14 text-left">{label}</span>
+        <span className="relative h-3 flex-1 overflow-hidden rounded-full bg-white/15"><span className="absolute inset-y-0 left-0 rounded-full bg-green-400/60" style={{ width: `${((then ?? now) / max) * 100}%` }} /><span className="absolute inset-y-0 left-0 rounded-full bg-yellow-300" style={{ width: `${(now / max) * 100}%` }} /></span></div>
+    );
+    panel = (
+      <div className={`flex gap-2 text-white ${wide ? 'flex-col' : 'items-stretch'}`}>
+        <div className="flex flex-1 items-center gap-2 rounded-2xl bg-white/10 px-2 py-1 font-nunito font-bold">
+          <img src={pics.tower[`${selTower.kind}${selTower.level}`]} alt="" className="h-[72px] w-[72px] shrink-0" />
+          <div className="min-w-0 flex-1 space-y-1"><div className="truncate text-left font-fredoka text-lg leading-tight">{def.name}</div>{bar('Power', st.damage, next?.damage, 8)}{bar('Reach', st.range, next?.range, 3.2)}</div>
+        </div>
+        <div className={`flex gap-2 ${wide ? '' : 'w-[42%] flex-col sm:w-auto sm:flex-row'}`}>
+          <button onClick={() => upgrade(selTower.id)} disabled={cost === null || hud.coins < cost} className="min-h-[52px] flex-1 rounded-2xl px-3 font-fredoka text-lg leading-tight disabled:opacity-40" style={GREEN}>
+            {cost === null ? 'Top level!' : <>Upgrade <span className="whitespace-nowrap">💰 {cost}</span></>}
+          </button>
+          <button onClick={() => sell(selTower.id)} className="min-h-[52px] rounded-2xl px-3 font-fredoka text-base leading-tight" style={GREY}>Sell <span className="whitespace-nowrap">+{sellValue(selTower)}</span></button>
+        </div>
+      </div>
+    );
+  } else if (waiting) {
+    panel = (
+      <div className="flex flex-col gap-2 text-white">
+        <div className={`flex items-center rounded-2xl bg-white/10 px-3 py-1 font-fredoka ${wide ? 'flex-wrap gap-x-3 gap-y-1' : 'gap-3 overflow-hidden'}`} data-testid="next-wave">
+          <span className={`text-base leading-tight ${wide ? 'w-full' : ''}`}>{nextWave > MAX_WAVES ? 'Done!' : isBossWave(nextWave) ? 'Big wave!' : 'Next wave'}</span>
+          {wavePreview(Math.min(nextWave, MAX_WAVES)).map(p => <span key={p.kind} className="flex items-center text-lg"><img src={pics.enemy[p.kind]} alt={ENEMIES[p.kind].name} className="h-11 w-11" />×{p.n}</span>)}
+        </div>
+        <div className={`flex gap-2 ${wide ? 'flex-col' : ''}`}>
+          {answerButton}
+          <button onClick={go} disabled={status !== 'playing'} className="min-h-[56px] flex-[1.3] rounded-2xl px-3 font-fredoka text-xl text-white" style={GREEN}>▶ Start wave {nextWave}</button>
+        </div>
+        <p className="text-center font-nunito text-base leading-tight">{hud.coins >= TOWERS.archer.cost ? 'Tap a square on the grass to build a tower.' : 'Right answers earn coins for towers.'}</p>
+      </div>
+    );
+  } else {
+    panel = (
+      <div className={`flex gap-2 text-white ${wide ? 'flex-col' : ''}`}>
+        <button onClick={rainbow} disabled={hud.rainbows < 1} aria-label={`Rainbow, ${hud.rainbows} ready`}
+          className={`min-h-[84px] flex-1 rounded-2xl px-2 font-fredoka text-lg leading-tight ${hud.rainbows ? 'text-white' : 'text-white/80'}`}
+          style={hud.rainbows ? { background: 'linear-gradient(100deg,#ff6b6b,#ff922b 22%,#e8b800 42%,#37b24d 60%,#4dabf7 80%,#9775fa)', boxShadow: '0 5px 0 #5f3dc4', marginBottom: 5, textShadow: '0 2px 3px rgba(40,10,70,.7)' } : GREY}>
+          🌈 Rainbow
+          {hud.rainbows ? <span className="block text-base">{hud.rainbows > 1 ? '2 ready!' : 'Ready!'}</span> : (
+            <span className="mt-1 flex justify-center gap-1.5">{Array.from({ length: RAINBOW_STREAK }, (_, i) => <span key={i} className={`h-3.5 w-3.5 rounded-full ${i < hud.streak % RAINBOW_STREAK ? 'bg-yellow-300' : 'bg-white/25'}`} />)}</span>
+          )}
+        </button>
+        <div className="flex flex-1 flex-col gap-1">
+          <div className="flex">{answerButton}</div>
+          <button onClick={() => { playClick(); setSpeed(v => (v === 1 ? 2 : 1)); }} aria-pressed={speed === 2} className={`min-h-[48px] rounded-2xl font-fredoka text-lg ${speed === 2 ? 'bg-orange-500' : 'bg-white/15'}`}>⏩ Speed ×{speed}</button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <GameShell
@@ -459,7 +389,7 @@ export default function TowerDefense() {
       overTitle={over.title}
       overStats={[
         { label: 'Waves survived', value: `${over.cleared}/${MAX_WAVES}` },
-        { label: 'Critters stopped', value: String(over.stopped) },
+        { label: 'Critters sent home', value: String(over.stopped) },
         { label: 'Right answers', value: over.right },
         { label: 'Best streak', value: `🔥 ${over.streak}` },
       ]}
@@ -467,29 +397,26 @@ export default function TowerDefense() {
       onPause={pause}
       onResume={resume}
       readyContent={
-        <div className="text-left font-nunito text-base text-violet-100 space-y-3 max-h-[50dvh] overflow-y-auto pr-1">
-          <ul className="space-y-1">
-            <li>📝 Answer questions to earn 💰 — fast answers and streaks earn more!</li>
-            <li>🏗️ Tap a grass tile to build a tower. Tap a tower to upgrade or sell it.</li>
-            <li>🐌 Stop the critters before they reach your 🏰. You have 10 ❤️.</li>
-            <li>🐢 A Big Turtle comes every 5th wave. Survive {MAX_WAVES} waves to win!</li>
-          </ul>
+        <div className="max-h-[56dvh] space-y-3 overflow-y-auto pr-1 text-left font-nunito text-base text-violet-100">
+          <div className="grid grid-cols-3 gap-2 text-center font-bold leading-tight">
+            {([['📝', 'Right answers earn coins'], ['tower', 'Coins build towers'], ['critter', 'Towers send critters home']] as const).map(([pic, text]) => (
+              <div key={text} className="rounded-2xl bg-white/10 px-1 py-2">
+                {pic === '📝' ? <div className="flex h-14 items-center justify-center text-4xl">📝</div> : <img src={pic === 'tower' ? pics.tower.archer2 : pics.enemy.duck} alt="" className="mx-auto h-14 w-14" />}
+                {text}
+              </div>
+            ))}
+          </div>
+          <p><b>{RAINBOW_STREAK} right in a row</b> make a 🌈 rainbow. Keep your 10 hearts through {MAX_WAVES} waves!</p>
           <div>
-            <div className="font-fredoka text-lg mb-1">Map</div>
-            <div className="grid grid-cols-3 gap-2">
-              {MAPS.map(m => (
-                <button key={m.id} onClick={() => { playClick(); setMapId(m.id); }} className={`${chip(mapId === m.id)} py-2 leading-tight`}>
-                  <div className="text-2xl">{m.emoji}</div>{m.name}
-                </button>
-              ))}
+            <div className="mb-1 font-fredoka text-lg">Place</div>
+            <div className="grid grid-cols-2 gap-2">
+              {MAPS.map(m => <button key={m.id} aria-pressed={mapId === m.id} onClick={() => { playClick(); setMapId(m.id); }} className={pick(mapId === m.id)}>{m.emoji} {m.name}</button>)}
             </div>
           </div>
           <div>
-            <div className="font-fredoka text-lg mb-1">Difficulty</div>
+            <div className="mb-1 font-fredoka text-lg">How hard?</div>
             <div className="grid grid-cols-3 gap-2">
-              {DIFFS.map(d => (
-                <button key={d.id} onClick={() => { playClick(); setDifficulty(d.id); }} className={`${chip(difficulty === d.id)} min-h-[48px] text-lg`}>{d.emoji} {d.label}</button>
-              ))}
+              {DIFFS.map(d => <button key={d.id} aria-pressed={difficulty === d.id} onClick={() => { playClick(); setDifficulty(d.id); }} className={pick(difficulty === d.id)}>{d.emoji} {d.label}</button>)}
             </div>
           </div>
           <div className="font-fredoka text-lg">Questions</div>
@@ -498,9 +425,9 @@ export default function TowerDefense() {
             if (!list.length) return null;
             return (
               <div key={g}>
-                <div className="font-nunito text-sm text-violet-300 mb-1">{g}</div>
+                <div className="mb-1 font-nunito text-base text-violet-300">{g}</div>
                 <div className="flex flex-wrap gap-2">
-                  {list.map(s => <button key={s.id} onClick={() => setSourceId(s.id)} className={chip(sourceId === s.id)}>{s.emoji} {s.title}</button>)}
+                  {list.map(s => <button key={s.id} aria-pressed={sourceId === s.id} onClick={() => setSourceId(s.id)} className={pick(sourceId === s.id)}>{s.emoji} {s.title}</button>)}
                 </div>
               </div>
             );
@@ -508,132 +435,65 @@ export default function TowerDefense() {
         </div>
       }
     >
-      <div className="absolute inset-0 flex flex-col game-surface">
-        {/* HUD */}
-        <div className="flex flex-wrap items-center gap-2 px-2 py-2 bg-black/25">
-          <span className="rounded-full bg-black/40 px-3 py-2 font-fredoka text-xl">❤️ {hud.hearts}</span>
-          <span className="rounded-full bg-black/40 px-3 py-2 font-fredoka text-xl text-yellow-300">💰 {hud.coins}</span>
-          <span className="rounded-full bg-black/40 px-3 py-2 font-fredoka text-lg">
-            🌊 Wave {Math.max(1, hud.phase === 'build' ? Math.min(nextWave, MAX_WAVES) : hud.wave)}/{MAX_WAVES}
-            {hud.phase === 'build' && isBossWave(nextWave) && <span className="text-orange-300"> · 🐢 Boss!</span>}
+      <div className="absolute inset-0 game-surface overflow-hidden">
+        <canvas ref={canvasRef} className="absolute inset-0 h-full w-full block touch-none" onPointerDown={onPointerDown} />
+
+        <div ref={hudBar} className="pointer-events-none absolute left-0 top-0 flex flex-wrap items-center gap-1.5 p-2 font-fredoka text-white" style={{ right: wide ? SIDE : 0 }}>
+          <span className="rounded-full px-3.5 py-1.5 text-xl tabular-nums" style={GLASS} aria-label={`${hud.hearts} hearts`}>❤️ {hud.hearts}</span>
+          <span className="rounded-full px-3.5 py-1.5 text-xl tabular-nums text-yellow-300" style={GLASS} aria-label={`${hud.coins} coins`}>💰 {hud.coins}</span>
+          <span className="flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xl" style={GLASS}>
+            Wave {Math.max(1, waiting ? Math.min(nextWave, MAX_WAVES) : hud.wave)}
+            <span className="hidden gap-[3px] sm:flex" aria-hidden>{Array.from({ length: MAX_WAVES }, (_, i) => <span key={i} className={`h-3 rounded-full ${(i + 1) % 5 ? 'w-2' : 'w-3.5'} ${i < hud.cleared ? 'bg-green-400' : i === hud.cleared ? 'bg-yellow-300' : 'bg-white/25'}`} />)}</span>
+            <span className="text-base opacity-80 sm:hidden">/ {MAX_WAVES}</span>
           </span>
-          {hud.streak >= 2 && <span className="rounded-full bg-orange-500/80 px-3 py-2 font-fredoka text-lg">🔥 {hud.streak}</span>}
-          <div className="flex-1" />
-          <button onClick={() => { playClick(); openQuiz(); }} disabled={hud.questionsLeft <= 0 || status !== 'playing'}
-            className="min-h-[48px] px-4 rounded-full bg-gradient-to-r from-sky-500 to-indigo-500 font-fredoka text-lg disabled:opacity-40">
-            📝 Answer to earn ({hud.questionsLeft})
-          </button>
-          {hud.phase === 'wave' && (
-            <button onClick={() => { playClick(); setSpeed(s => (s === 1 ? 2 : 1)); }}
-              className={`min-h-[48px] min-w-[64px] px-3 rounded-full font-fredoka text-lg ${speed === 2 ? 'bg-orange-500' : 'bg-white/15'}`}>
-              ⏩ ×{speed}
-            </button>
-          )}
-          {hud.phase === 'build' && (
-            <button onClick={go} disabled={status !== 'playing'}
-              className="min-h-[48px] px-5 rounded-full bg-gradient-to-r from-green-500 to-emerald-500 font-fredoka text-xl shadow-lg">
-              ▶ Start wave {nextWave}
-            </button>
-          )}
+          {hud.streak >= 2 && <span className="rounded-full bg-orange-500 px-3 py-1.5 text-lg">🔥 {hud.streak}</span>}
         </div>
 
-        {/* Map */}
-        <div className="relative flex-1 min-h-0">
-          <canvas ref={canvasRef} className="absolute inset-0 w-full h-full block touch-none" onPointerDown={onPointerDown} />
+        <div className={`absolute flex flex-col rounded-t-3xl px-2 ${wide ? 'right-2 top-2 max-h-[calc(100%-16px)] justify-start overflow-y-auto rounded-3xl py-2' : 'inset-x-0 bottom-0 justify-center pt-2'}`}
+          style={{ ...GLASS, ...(wide ? { width: SIDE - 16 } : { minHeight: PANEL, paddingBottom: 'max(8px, env(safe-area-inset-bottom))' }) }}>
+          {panel}
         </div>
 
-        {/* Context panel */}
-        <div className="min-h-[112px] px-2 py-2 bg-black/30">
-          {sel?.type === 'tile' ? (
-            <div className="flex flex-wrap gap-2 items-stretch">
-              {TOWER_KINDS.map(k => {
-                const def = TOWERS[k];
-                const afford = hud.coins >= def.cost;
-                const on = sel.preview === k;
-                return (
-                  <button key={k} onClick={() => { playClick(); if (on && afford) build(k); else setSel({ ...sel, preview: k }); }}
-                    className={`flex-1 min-w-[130px] min-h-[96px] rounded-2xl px-2 py-2 font-fredoka text-center border-2
-                      ${on ? 'border-yellow-300 bg-white/25' : 'border-transparent bg-white/10'} ${afford ? '' : 'opacity-60'}`}>
-                    <div className="text-3xl">{def.emoji}</div>
-                    <div className="text-base leading-tight">{def.name}</div>
-                    <div className={`text-base ${afford ? 'text-yellow-300' : 'text-rose-300'}`}>💰 {def.cost}</div>
-                    <div className="font-nunito text-sm text-violet-200">{on ? (afford ? 'Tap again to build!' : 'Need more 💰') : def.blurb}</div>
-                  </button>
-                );
-              })}
-              <button onClick={() => { playClick(); setSel(null); }} className="min-w-[56px] min-h-[96px] rounded-2xl bg-white/10 text-2xl" aria-label="Close">✕</button>
-            </div>
-          ) : selTower ? (() => {
-            const def = TOWERS[selTower.kind];
-            const st = towerStats(selTower);
-            const cost = upgradeCost(selTower);
-            const nextSt = cost !== null ? def.levels[selTower.level] : null;
-            return (
-              <div className="flex flex-wrap gap-2 items-stretch">
-                <div className="flex-1 min-w-[180px] rounded-2xl bg-white/10 px-3 py-2">
-                  <div className="font-fredoka text-xl">{def.emoji} {def.name} <span className="text-yellow-300">{'★'.repeat(selTower.level)}</span></div>
-                  <div className="font-nunito text-base text-violet-100">
-                    Power {st.damage} · Range {st.range}{st.splash ? ' · Splash' : ''}{st.slow ? ` · Slow ${Math.round(st.slow * 100)}%` : ''}{st.chain ? ` · Chains ${st.chain}` : ''}
-                  </div>
-                  {nextSt && <div className="font-nunito text-sm text-green-300">Next: power {nextSt.damage}, range {nextSt.range}{nextSt.slow ? `, slow ${Math.round(nextSt.slow * 100)}%` : ''}{nextSt.chain ? `, chains ${nextSt.chain}` : ''}</div>}
-                </div>
-                <button onClick={() => upgrade(selTower.id)} disabled={cost === null || hud.coins < cost}
-                  className="min-w-[130px] min-h-[80px] rounded-2xl bg-gradient-to-br from-green-500 to-emerald-600 font-fredoka text-lg disabled:opacity-40">
-                  {cost === null ? '⭐ Max level' : <>⬆ Upgrade<div className="text-yellow-200">💰 {cost}</div></>}
-                </button>
-                <button onClick={() => sell(selTower.id)}
-                  className="min-w-[110px] min-h-[80px] rounded-2xl bg-white/15 font-fredoka text-lg">
-                  Sell<div className="text-yellow-300">+💰 {sellValue(selTower)}</div>
-                </button>
-                <button onClick={() => { playClick(); setSel(null); }} className="min-w-[56px] min-h-[80px] rounded-2xl bg-white/10 text-2xl" aria-label="Close">✕</button>
-              </div>
-            );
-          })() : (
-            <div className="h-full min-h-[96px] flex items-center justify-center text-center font-nunito text-lg text-violet-100 px-2">
-              {hud.phase === 'build'
-                ? hud.coins >= 50 ? '👆 Tap a green tile to build a tower, then press ▶ Start wave!' : '📝 Answer questions to earn 💰 for towers!'
-                : '👆 Tap a tile to build, or a tower to upgrade. Need 💰? Tap 📝 Answer to earn.'}
-            </div>
-          )}
-        </div>
-
-        {/* Quiz */}
         <AnimatePresence>
           {quiz && pub && status !== 'over' && (
             <motion.div key="quiz" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}
-              className="absolute inset-0 z-10 bg-indigo-950/95 overflow-y-auto px-3 py-3">
-              <div className="max-w-3xl mx-auto">
-                <div className="flex flex-wrap items-center gap-2 font-fredoka text-lg mb-2">
-                  <span className="rounded-full bg-white/10 px-3 py-1">💰 {hud.coins}</span>
-                  <span className="rounded-full bg-white/10 px-3 py-1">📝 {hud.questionsLeft} left {hud.phase === 'wave' ? 'this wave' : 'this break'}</span>
-                  {hud.streak >= 2 && <span className="rounded-full bg-orange-500/80 px-3 py-1">🔥 {hud.streak}</span>}
+              className="absolute inset-0 z-10 overflow-y-auto px-3 py-3 text-white" style={{ background: 'rgba(33,17,66,.84)' }}>
+              <div className="mx-auto max-w-3xl">
+                <div className="mb-3 flex flex-wrap items-center gap-2 font-fredoka text-lg">
+                  <span className="rounded-full bg-white/15 px-3 py-1.5 text-yellow-300">💰 {hud.coins}</span>
+                  <span className="rounded-full bg-white/15 px-3 py-1.5">📝 {hud.questionsLeft} left</span>
+                  <span className="flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5" aria-label={`Rainbow: ${hud.streak % RAINBOW_STREAK} of ${RAINBOW_STREAK}`}>🌈 {Array.from({ length: RAINBOW_STREAK }, (_, i) => <span key={i} className={`h-3.5 w-3.5 rounded-full ${i < hud.streak % RAINBOW_STREAK || (quiz.feedback?.rainbow) ? 'bg-yellow-300' : 'bg-white/25'}`} />)}</span>
                   <div className="flex-1" />
                   {!quiz.feedback && (
-                    <button onClick={closeQuiz} className="min-h-[44px] px-4 rounded-full bg-white/15 font-fredoka text-base">
-                      {hud.phase === 'wave' ? '⚔️ Back to battle' : '🏗️ Skip — go build'}
+                    <button onClick={closeQuiz} className="min-h-[48px] rounded-full bg-white/20 px-4 font-fredoka text-base">
+                      {waiting ? 'Skip and build' : 'Back to the castle'}
                     </button>
                   )}
                 </div>
-                <div className="rounded-3xl bg-white text-slate-900 px-5 py-5 mb-4 text-center shadow-xl">
-                  {pub.emoji && <div className="text-6xl mb-2">{pub.emoji}</div>}
-                  <h2 className="font-fredoka text-2xl md:text-3xl leading-tight">{pub.text}</h2>
+                <div className="mb-4 overflow-hidden rounded-3xl bg-white text-center text-slate-900 shadow-xl">
+                  <div className="px-5 pb-4 pt-5">
+                    {pub.emoji && <div className="mb-2 text-6xl">{pub.emoji}</div>}
+                    <h2 className="font-fredoka text-2xl leading-tight md:text-3xl">{pub.text}</h2>
+                  </div>
+                  {/* The faster the answer, the more extra coins: this bar runs out in 15 seconds. */}
+                  <div className="flex items-center gap-2 bg-amber-100 px-4 py-1.5 font-fredoka text-base text-amber-800">
+                    <span className="whitespace-nowrap">Speed bonus</span>
+                    <span className="h-3 flex-1 overflow-hidden rounded-full bg-amber-200"><span key={quiz.prep.q.text} className="td-bonus block h-full rounded-full bg-amber-500" style={{ animationPlayState: status === 'playing' && !quiz.feedback ? 'running' : 'paused' }} /></span>
+                  </div>
                 </div>
                 <AnimatePresence mode="wait">
                   {quiz.feedback ? (
                     <motion.div key="fb" initial={{ scale: 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.25 }}
-                      className={`rounded-3xl p-5 text-center ${quiz.feedback.ok ? 'bg-green-600' : 'bg-rose-600'}`}>
-                      <div className="text-5xl">{quiz.feedback.ok ? '🎉' : '💪'}</div>
-                      <div className="font-fredoka text-3xl">{quiz.feedback.ok ? `Right! +${quiz.feedback.gain} 💰` : `Not quite — +${quiz.feedback.gain} 💰 for trying`}</div>
-                      {!quiz.feedback.ok && quiz.feedback.answer && <div className="font-nunito text-lg">The answer was <b>{quiz.feedback.answer}</b></div>}
-                      {quiz.feedback.fact && <div className="font-nunito text-base mt-2">💡 {quiz.feedback.fact}</div>}
-                      <div className="grid grid-cols-2 gap-3 mt-4">
-                        <button onClick={another} disabled={hud.questionsLeft <= 0}
-                          className="min-h-[56px] rounded-full bg-white/25 font-fredoka text-xl disabled:opacity-40">
-                          {hud.questionsLeft > 0 ? `📝 Next (${hud.questionsLeft})` : 'No more this round'}
+                      className="rounded-3xl p-5 text-center" style={{ background: quiz.feedback.ok ? '#2b8a3e' : '#c2415b' }}>
+                      <div className="font-fredoka text-3xl">{quiz.feedback.ok ? `Right! +${quiz.feedback.gain} 💰` : `Not quite. +${quiz.feedback.gain} 💰 for trying`}</div>
+                      {quiz.feedback.rainbow && <div className="mt-1 font-fredoka text-2xl text-yellow-200">🌈 You made a rainbow!</div>}
+                      {!quiz.feedback.ok && quiz.feedback.answer && <div className="font-nunito text-xl">The answer was <b>{quiz.feedback.answer}</b></div>}
+                      {quiz.feedback.fact && <div className="mt-2 font-nunito text-lg">💡 {quiz.feedback.fact}</div>}
+                      <div className="mt-4 grid grid-cols-2 gap-3">
+                        <button onClick={another} disabled={hud.questionsLeft <= 0} className="min-h-[56px] rounded-2xl bg-white/25 font-fredoka text-xl disabled:opacity-40">
+                          {hud.questionsLeft > 0 ? `📝 Next (${hud.questionsLeft})` : 'No more now'}
                         </button>
-                        <button onClick={closeQuiz} className="min-h-[56px] rounded-full bg-white text-indigo-900 font-fredoka text-xl">
-                          {hud.phase === 'wave' ? '⚔️ Back to battle' : '🏗️ Build!'}
-                        </button>
+                        <button onClick={closeQuiz} className="min-h-[56px] rounded-2xl bg-white font-fredoka text-xl text-violet-950">{waiting ? 'Build!' : 'Back to the castle'}</button>
                       </div>
                     </motion.div>
                   ) : (
@@ -649,29 +509,4 @@ export default function TowerDefense() {
       </div>
     </GameShell>
   );
-}
-
-function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
-}
-
-function hexToRgb(hex: string): [number, number, number] {
-  const n = parseInt(hex.slice(1), 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-}
-
-function shade(hex: string, amt: number) {
-  const [r, g, b] = hexToRgb(hex).map(v => Math.round(Math.max(0, Math.min(255, v + v * amt))));
-  return `rgb(${r},${g},${b})`;
-}
-
-function hexA(hex: string, a: number) {
-  const [r, g, b] = hexToRgb(hex);
-  return `rgba(${r},${g},${b},${a})`;
 }

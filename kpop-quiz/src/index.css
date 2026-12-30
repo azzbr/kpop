@@ -196,3 +196,7 @@
   .gem-tray { width: min(calc(100dvh - 116px), calc(100vw - 300px), 760px); }
   .gem-hud { width: 240px; min-width: 0; }
 }
+
+/* Quiz Tower Defense: the speed bonus runs out in 15 seconds. */
+@keyframes td-bonus { from { width: 100%; } to { width: 0; } }
+.td-bonus { width: 100%; animation: td-bonus 15s linear forwards; }

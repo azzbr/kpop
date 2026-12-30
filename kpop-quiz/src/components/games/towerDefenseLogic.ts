@@ -14,6 +14,9 @@ export const QUESTIONS_PER_BREAK = 5;
 export const FIRST_BREAK_QUESTIONS = 8;
 /** Selling gives back this share of everything spent on the tower. */
 export const SELL_REFUND = 0.7;
+/** This many right answers in a row make a rainbow; two can be kept. */
+export const RAINBOW_STREAK = 4;
+export const MAX_RAINBOWS = 2;
 
 // ------------------------------------------------------------------ maps
 
@@ -25,23 +28,25 @@ export interface MapDef {
   emoji: string;
   /** Waypoints in tile coordinates. Consecutive points share a row or a column. The last one is the castle. */
   waypoints: Pt[];
-  /** Colours for drawing. */
-  grass: string;
-  road: string;
+  theme: 'meadow' | 'autumn' | 'creek' | 'snow';
 }
 
 export const MAPS: MapDef[] = [
   {
-    id: 'meadow', name: 'Meadow Zigzag', emoji: '🌼', grass: '#2f6b3a', road: '#e8cf9a',
+    id: 'meadow', name: 'Meadow Zigzag', emoji: '🌼', theme: 'meadow',
     waypoints: [{ x: -1, y: 1 }, { x: 9, y: 1 }, { x: 9, y: 4 }, { x: 2, y: 4 }, { x: 2, y: 6 }, { x: 11, y: 6 }],
   },
   {
-    id: 'spiral', name: 'Snail Spiral', emoji: '🌀', grass: '#3a5f2a', road: '#d9b98a',
+    id: 'spiral', name: 'Snail Spiral', emoji: '🌀', theme: 'autumn',
     waypoints: [{ x: -1, y: 7 }, { x: 1, y: 7 }, { x: 1, y: 1 }, { x: 10, y: 1 }, { x: 10, y: 6 }, { x: 4, y: 6 }, { x: 4, y: 3 }, { x: 7, y: 3 }],
   },
   {
-    id: 'river', name: 'Twisty Creek', emoji: '🌊', grass: '#2a6158', road: '#f0dca8',
+    id: 'river', name: 'Twisty Creek', emoji: '🌊', theme: 'creek',
     waypoints: [{ x: -1, y: 2 }, { x: 3, y: 2 }, { x: 3, y: 6 }, { x: 6, y: 6 }, { x: 6, y: 1 }, { x: 9, y: 1 }, { x: 9, y: 6 }, { x: 11, y: 6 }],
+  },
+  {
+    id: 'snow', name: 'Snowy Pass', emoji: '⛄', theme: 'snow',
+    waypoints: [{ x: -1, y: 4 }, { x: 2, y: 4 }, { x: 2, y: 1 }, { x: 5, y: 1 }, { x: 5, y: 6 }, { x: 8, y: 6 }, { x: 8, y: 2 }, { x: 11, y: 2 }],
   },
 ];
 
@@ -231,6 +236,7 @@ export type GameEvent =
   | { type: 'shot'; kind: TowerKind; towerId: number; from: Pt; hits: Pt[] }
   | { type: 'pop'; x: number; y: number; emoji: string; boss: boolean }
   | { type: 'leak'; x: number; y: number; hearts: number }
+  | { type: 'rainbow'; hits: Pt[] }
   | { type: 'waveClear'; wave: number }
   | { type: 'spawn'; kind: EnemyKind };
 
@@ -260,6 +266,8 @@ export interface World {
   answered: number;
   correct: number;
   earned: number;
+  /** Rainbows ready to use (one for every RAINBOW_STREAK right answers in a row). */
+  rainbows: number;
 }
 
 export function createWorld(opts: { mapId?: string; difficulty?: Difficulty; coins?: number } = {}): World {
@@ -271,7 +279,7 @@ export function createWorld(opts: { mapId?: string; difficulty?: Difficulty; coi
     wave: 0, cleared: 0, phase: 'build',
     enemies: [], towers: [], queue: [], waveTick: 0, tick: 0,
     stopped: 0, leaked: 0, nextId: 1, events: [],
-    questionsLeft: FIRST_BREAK_QUESTIONS, streak: 0, bestStreak: 0, answered: 0, correct: 0, earned: 0,
+    questionsLeft: FIRST_BREAK_QUESTIONS, streak: 0, bestStreak: 0, answered: 0, correct: 0, earned: 0, rainbows: 0,
   };
 }
 
@@ -357,10 +365,28 @@ export function applyAnswer(w: World, correct: boolean, ms: number): number {
   w.questionsLeft--;
   w.answered++;
   if (correct) { w.correct++; w.streak++; w.bestStreak = Math.max(w.bestStreak, w.streak); } else w.streak = 0;
+  if (correct && w.streak % RAINBOW_STREAK === 0) w.rainbows = Math.min(MAX_RAINBOWS, w.rainbows + 1);
   const gain = answerReward(correct, ms, w.streak);
   w.coins += gain;
   w.earned += gain;
   return gain;
+}
+
+/** The rainbow: washes over the whole road, hurts every critter and slows it down. */
+export function fireRainbow(w: World): boolean {
+  if (w.rainbows <= 0 || w.phase !== 'wave' || !w.enemies.length) return false;
+  w.rainbows--;
+  const hurt = 10 * waveHpScale(w.wave, w.difficulty);
+  for (const e of w.enemies) { e.hp -= hurt; e.slow = Math.max(e.slow, 0.5); e.slowTicks = Math.max(e.slowTicks, TICK_HZ * 3); }
+  w.events.push({ type: 'rainbow', hits: w.enemies.map(e => enemyPos(w, e)) });
+  return true;
+}
+
+/** What comes in a wave, for the preview: kind and how many. */
+export function wavePreview(wave: number): { kind: EnemyKind; n: number }[] {
+  const n = new Map<EnemyKind, number>();
+  for (const s of waveSpawns(wave)) n.set(s.kind, (n.get(s.kind) ?? 0) + 1);
+  return [...n].map(([kind, count]) => ({ kind, n: count }));
 }
 
 // ------------------------------------------------------------------ simulation

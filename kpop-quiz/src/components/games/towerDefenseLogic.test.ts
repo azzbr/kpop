@@ -6,6 +6,7 @@ import {
   createWorld, step, startWave, runWave, posAt, pathCells, pathLength, spawnEnemy, enemyPos,
   placeTower, canPlace, upgradeTower, upgradeCost, sellTower, sellValue, pickTarget, applyAnswer,
   answerReward, waveSpawns, isBossWave, scoreOf, coverage, tileFree,
+  fireRainbow, wavePreview, MAX_RAINBOWS,
 } from './towerDefenseLogic';
 import type { World, TowerKind, Difficulty } from './towerDefenseLogic';
 
@@ -371,4 +372,42 @@ it('enemyPos interpolates between ticks', () => {
   const e = spawnEnemy(w, 'slug', 2);
   e.prevDist = 1;
   expect(enemyPos(w, e, 0.5)).toEqual(posAt(w.map, 1.5));
+});
+
+describe('rainbow and wave preview', () => {
+  it('four right answers in a row make a rainbow, two can be kept', () => {
+    const w = createWorld();
+    w.questionsLeft = 99;
+    for (let i = 0; i < 3; i++) applyAnswer(w, true, 5000);
+    expect(w.rainbows).toBe(0);
+    applyAnswer(w, true, 5000);
+    expect(w.rainbows).toBe(1);
+    applyAnswer(w, false, 5000);
+    for (let i = 0; i < 3; i++) applyAnswer(w, true, 5000);
+    expect(w.rainbows).toBe(1);
+    for (let i = 0; i < 20; i++) applyAnswer(w, true, 5000);
+    expect(w.rainbows).toBe(MAX_RAINBOWS);
+  });
+
+  it('hurts and slows every critter, and only works while some are on the road', () => {
+    const w = createWorld();
+    w.rainbows = 1;
+    expect(fireRainbow(w)).toBe(false); // building
+    startWave(w);
+    expect(fireRainbow(w)).toBe(false); // nobody there yet
+    const small = spawnEnemy(w, 'slug', 3), big = spawnEnemy(w, 'turtle', 1), before = big.hp;
+    expect(fireRainbow(w)).toBe(true);
+    expect(w.rainbows).toBe(0);
+    expect(big.hp).toBeLessThan(before);
+    expect(big.hp).toBeGreaterThan(before * 0.8); // the boss barely notices
+    expect(big.slowTicks).toBeGreaterThan(0);
+    step(w);
+    expect(w.enemies).not.toContain(small);
+    expect(w.stopped).toBe(1);
+    expect(fireRainbow(w)).toBe(false);
+  });
+
+  it('the preview counts what really comes', () => {
+    for (let wave = 1; wave <= MAX_WAVES; wave++) expect(wavePreview(wave).reduce((n, p) => n + p.n, 0)).toBe(waveSpawns(wave).length);
+  });
 });
