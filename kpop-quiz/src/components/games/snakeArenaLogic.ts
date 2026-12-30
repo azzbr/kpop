@@ -8,6 +8,10 @@
 // - Boost doubles your speed but costs length (never below MIN_LEN); some of it drops behind you as food.
 // - If your HEAD touches another snake's BODY you're out, and your body turns into a trail of big food.
 //   Your own body is safe to cross (like Slither.io).
+// - Goodies lie in the garden, for the player only: a magnet pulls fruit in, a bubble saves one bump,
+//   a rocket makes boosting free, and double fruit counts twice.
+// - Every 40 seconds a golden fruit appears. Everybody races for it.
+// - After the start and after a saved bump a snake is a ghost for a moment: its head can't bump into anything.
 // - Bots respawn after 3 seconds. The human never respawns — the component ends the round instead.
 
 import type { Rng } from '../../games/engine/rng';
@@ -24,6 +28,17 @@ export const RESPAWN_TICKS = 3 * TICK_HZ;
 export const FOOD_TARGET = 650;
 const HASH_CELL = 80;
 export const BOT_APPETITE = 0.7;
+
+export type PowerKind = 'magnet' | 'bubble' | 'rocket' | 'double';
+export const POWER_KINDS: PowerKind[] = ['magnet', 'bubble', 'rocket', 'double'];
+/** How long each lasts, in seconds (the bubble pops earlier when it saves you). */
+export const POWER_SECONDS: Record<PowerKind, number> = { magnet: 8, bubble: 20, rocket: 7, double: 10 };
+export const POWERS_OUT = 7;
+export const GOLDEN_EVERY = 40 * TICK_HZ;
+export const GOLDEN_STAYS = 18 * TICK_HZ;
+export const GOLDEN_VALUE = 18;
+export const SAFE_START = 4 * TICK_HZ;
+const SAVED_GHOST = 1.6 * TICK_HZ;
 
 export type DeathCause = 'snake' | 'wall';
 
@@ -62,6 +77,9 @@ export interface Snake {
   deathCause?: DeathCause;
   killedBy?: number;
   bot: BotBrain;
+  /** Tick when each goody stops working. */
+  until: Record<PowerKind, number>;
+  ghostUntil: number;
 }
 
 export interface Food {
@@ -74,8 +92,14 @@ export interface Food {
   big: boolean;
 }
 
+export interface Power { id: number; kind: PowerKind; x: number; y: number }
+export interface Golden { x: number; y: number; until: number }
+
 export interface SnakeEvent {
-  type: 'eat' | 'death' | 'respawn';
+  type: 'eat' | 'death' | 'respawn' | 'power' | 'saved' | 'goldenOut' | 'golden' | 'goldenGone';
+  power?: PowerKind;
+  x?: number;
+  y?: number;
   snakeId: number;
   byId?: number;
   cause?: DeathCause;
@@ -86,6 +110,9 @@ export interface SnakeWorld {
   tick: number;
   snakes: Snake[];
   food: Food[];
+  powers: Power[];
+  golden: Golden | null;
+  nextGoldenAt: number;
   nextFoodId: number;
   rng: Rng;
   events: SnakeEvent[];
@@ -122,7 +149,7 @@ export function angleDiff(a: number, b: number) {
 export function createWorld(opts: {
   rng: Rng; bots?: number; humanName?: string; humanEmoji?: string; humanColor?: string; foodCount?: number;
 }): SnakeWorld {
-  const w: SnakeWorld = { tick: 0, snakes: [], food: [], nextFoodId: 1, rng: opts.rng, events: [], hash: new Map(), wallDeaths: 0 };
+  const w: SnakeWorld = { tick: 0, snakes: [], food: [], powers: [], golden: null, nextGoldenAt: GOLDEN_EVERY, nextFoodId: 1, rng: opts.rng, events: [], hash: new Map(), wallDeaths: 0 };
   const total = 1 + (opts.bots ?? 6);
   for (let i = 0; i < total; i++) {
     const bot = i === 0 ? null : BOTS[(i - 1) % BOTS.length];
@@ -142,6 +169,8 @@ export function createWorld(opts: {
       kills: 0,
       respawnAt: 0,
       bot: { foodId: -1, retargetAt: 0, huntUntil: 0, wanderAngle: 0 },
+      until: { magnet: 0, bubble: 0, rocket: 0, double: 0 },
+      ghostUntil: 0,
     });
   }
   // The human starts near the middle, bots spread around.
@@ -149,6 +178,8 @@ export function createWorld(opts: {
   for (const s of w.snakes.slice(1)) respawn(w, s, START_LEN + Math.floor(w.rng() * 20));
   const n = opts.foodCount ?? FOOD_TARGET;
   for (let i = 0; i < n; i++) addRandomFood(w);
+  w.snakes[0].ghostUntil = SAFE_START;
+  if (n) while (w.powers.length < POWERS_OUT) addPower(w);
   rebuildHash(w);
   return w;
 }
@@ -206,6 +237,17 @@ function addRandomFood(w: SnakeWorld) {
   const value = w.rng() < 0.15 ? 2 : 1;
   addFood(w, Math.cos(a) * d, Math.sin(a) * d, value, value === 2 ? 6 : 4, FOOD_COLORS[Math.floor(w.rng() * FOOD_COLORS.length)], false);
 }
+
+/** A goody somewhere in the garden, the kinds in turn so there is always one of each. */
+function addPower(w: SnakeWorld) {
+  const a = w.rng() * Math.PI * 2, d = Math.sqrt(w.rng()) * (WORLD_R - 160), id = w.nextFoodId++;
+  const count = (k: PowerKind) => w.powers.filter(p => p.kind === k).length;
+  const kind = [...POWER_KINDS].sort((x, y) => count(x) - count(y) || ((id + x.length) % 3) - ((id + y.length) % 3))[0];
+  w.powers.push({ id, kind, x: Math.cos(a) * d, y: Math.sin(a) * d });
+}
+
+export const has = (w: SnakeWorld, s: Snake, k: PowerKind) => s.until[k] > w.tick;
+export const isGhost = (w: SnakeWorld, s: Snake) => s.ghostUntil > w.tick;
 
 const hashKey = (cx: number, cy: number) => (cx + 512) * 1024 + (cy + 512);
 
@@ -268,16 +310,16 @@ export function moveSnake(w: SnakeWorld, s: Snake) {
   }
   s.angle = angleDiff(s.angle, 0);
 
-  s.boosting = s.input.boost && s.len > MIN_LEN + 0.5;
+  s.boosting = s.input.boost && (s.len > MIN_LEN + 0.5 || has(w, s, 'rocket'));
   const speed = s.boosting ? BOOST_SPEED : BASE_SPEED;
   const head = s.segs[0];
   head.x += Math.cos(s.angle) * speed;
   head.y += Math.sin(s.angle) * speed;
 
   if (s.boosting) {
-    s.len = Math.max(MIN_LEN, s.len - BOOST_COST);
+    if (!has(w, s, 'rocket')) s.len = Math.max(MIN_LEN, s.len - BOOST_COST);
     // Drop a little food behind the tail now and then (about 2/3 of what boosting costs).
-    if (w.tick % 3 === 0) {
+    if (w.tick % 3 === 0 && !has(w, s, 'rocket')) {
       const tail = s.segs[s.segs.length - 1];
       addFood(w, tail.x + (w.rng() - 0.5) * 6, tail.y + (w.rng() - 0.5) * 6, BOOST_COST * 3 * 0.66, 4, s.color, false);
     }
@@ -353,6 +395,8 @@ function thinkBot(w: SnakeWorld, s: Snake, si: number) {
     desired = Math.atan2(ty - head.y, tx - head.x);
     boost = s.len > 30 && Math.hypot(tx - head.x, ty - head.y) > 120;
   } else {
+    // The golden fruit is worth a detour.
+    const g = w.golden, near = g && Math.hypot(g.x - head.x, g.y - head.y) < 620;
     // Seek food: pick the best value-for-distance dot nearby every few ticks.
     let target = brain.foodId >= 0 ? w.food.find(f => f.id === brain.foodId) : undefined;
     if (!target || w.tick >= brain.retargetAt) {
@@ -369,7 +413,9 @@ function thinkBot(w: SnakeWorld, s: Snake, si: number) {
       brain.foodId = target ? target.id : -1;
       brain.retargetAt = w.tick + 8 + Math.floor(w.rng() * 6);
     }
-    if (target) {
+    if (g && near) {
+      desired = Math.atan2(g.y - head.y, g.x - head.x);
+    } else if (target) {
       desired = Math.atan2(target.y - head.y, target.x - head.x);
     } else {
       if (w.rng() < 0.02) brain.wanderAngle = s.angle + (w.rng() - 0.5) * 2;
@@ -407,6 +453,20 @@ function thinkBot(w: SnakeWorld, s: Snake, si: number) {
 }
 
 // ─── Step ───────────────────────────────────────────────────────────────────
+
+/** A bubble pops instead of the snake: it turns away and is a ghost for a moment. */
+function save(w: SnakeWorld, s: Snake, cause: DeathCause) {
+  const h = s.segs[0];
+  s.until.bubble = 0;
+  s.ghostUntil = w.tick + SAVED_GHOST;
+  if (cause === 'wall') {
+    const d = Math.hypot(h.x, h.y), keep = WORLD_R - radiusOf(s.len) - 14;
+    h.x *= keep / d; h.y *= keep / d;
+    s.angle = Math.atan2(-h.y, -h.x);
+    s.input.angle = s.angle;
+  }
+  w.events.push({ type: 'saved', snakeId: s.id, cause, x: h.x, y: h.y });
+}
 
 function killSnake(w: SnakeWorld, s: Snake, cause: DeathCause, byIndex: number) {
   s.alive = false;
@@ -447,11 +507,50 @@ export function step(w: SnakeWorld) {
     const h = s.segs[0];
     const r = radiusOf(s.len);
     if (Math.hypot(h.x, h.y) + r > WORLD_R) { deaths.push({ s, cause: 'wall', by: -1 }); return; }
+    if (isGhost(w, s)) return;
     const hit = bodyHit(w, h.x, h.y, r * 0.8, si);
     if (hit >= 0) deaths.push({ s, cause: 'snake', by: hit });
   });
-  for (const d of deaths) killSnake(w, d.s, d.cause, d.by);
+  for (const d of deaths) {
+    // At the wall a ghost turns round (nobody is out in the first seconds).
+    if (has(w, d.s, 'bubble') || (d.cause === 'wall' && isGhost(w, d.s))) save(w, d.s, d.cause);
+    else killSnake(w, d.s, d.cause, d.by);
+  }
   if (deaths.length) rebuildHash(w);
+
+  // Goodies: only for the player. The magnet pulls fruit towards her head.
+  const me = w.snakes[0];
+  if (me.alive && w.powers.length) {
+    const h = me.segs[0], reach = radiusOf(me.len) + 26;
+    const got = w.powers.find(p => (p.x - h.x) ** 2 + (p.y - h.y) ** 2 < reach * reach);
+    if (got) {
+      me.until[got.kind] = w.tick + POWER_SECONDS[got.kind] * TICK_HZ;
+      w.powers = w.powers.filter(p => p !== got);
+      w.events.push({ type: 'power', snakeId: me.id, power: got.kind, x: got.x, y: got.y });
+      addPower(w);
+    }
+  }
+  if (me.alive && has(w, me, 'magnet')) {
+    const h = me.segs[0];
+    for (const f of w.food) {
+      const dx = h.x - f.x, dy = h.y - f.y, d = Math.hypot(dx, dy);
+      if (d < 210 && d > 1) { const v = Math.min(d, 13); f.x += (dx / d) * v; f.y += (dy / d) * v; }
+    }
+  }
+  // The golden fruit.
+  if (!w.golden && w.tick >= w.nextGoldenAt) {
+    const a = w.rng() * Math.PI * 2, d = (0.25 + w.rng() * 0.45) * WORLD_R;
+    w.golden = { x: Math.cos(a) * d, y: Math.sin(a) * d, until: w.tick + GOLDEN_STAYS };
+    w.events.push({ type: 'goldenOut', snakeId: 0, x: w.golden.x, y: w.golden.y });
+  }
+  if (w.golden) {
+    const g = w.golden, by = w.snakes.find(s => s.alive && Math.hypot(s.segs[0].x - g.x, s.segs[0].y - g.y) < radiusOf(s.len) + 30);
+    if (by) {
+      by.len += GOLDEN_VALUE; by.maxLen = Math.max(by.maxLen, by.len);
+      w.events.push({ type: 'golden', snakeId: by.id, value: GOLDEN_VALUE, x: g.x, y: g.y });
+    } else if (w.tick >= g.until) w.events.push({ type: 'goldenGone', snakeId: 0, x: g.x, y: g.y });
+    if (by || w.tick >= g.until) { w.golden = null; w.nextGoldenAt = w.tick + GOLDEN_EVERY; }
+  }
 
   // Eating.
   const eaten = new Set<number>();
@@ -469,7 +568,7 @@ export function step(w: SnakeWorld) {
     }
     if (gained) {
       // Bots digest a bit slower, so a good player can top the leaderboard.
-      s.len += s.isHuman ? gained : gained * BOT_APPETITE;
+      s.len += s.isHuman ? gained * (has(w, s, 'double') ? 2 : 1) : gained * BOT_APPETITE;
       s.maxLen = Math.max(s.maxLen, s.len);
       w.events.push({ type: 'eat', snakeId: s.id, value: gained });
     }

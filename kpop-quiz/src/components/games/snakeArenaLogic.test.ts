@@ -3,6 +3,7 @@ import { createRng } from '../../games/engine/rng';
 import {
   createWorld, step, spawnAt, moveSnake, rebuildHash, addFood, angleDiff, turnRateOf, segCountOf, radiusOf, leaderboard,
   BASE_SPEED, BOOST_SPEED, MIN_LEN, START_LEN, WORLD_R, RESPAWN_TICKS, TICK_HZ, BOT_APPETITE,
+  GOLDEN_EVERY, GOLDEN_STAYS, GOLDEN_VALUE, POWER_KINDS, POWERS_OUT, SAFE_START, has,
 } from './snakeArenaLogic';
 import type { SnakeWorld, Snake } from './snakeArenaLogic';
 
@@ -10,7 +11,7 @@ import type { SnakeWorld, Snake } from './snakeArenaLogic';
 function emptyWorld(bots = 2): SnakeWorld {
   const w = createWorld({ rng: createRng(1), bots, foodCount: 0 });
   w.food = [];
-  for (const s of w.snakes) { s.alive = false; s.isHuman = true; } // isHuman: no AI, no respawn
+  for (const s of w.snakes) { s.alive = false; s.isHuman = true; s.ghostUntil = 0; } // isHuman: no AI, no respawn
   return w;
 }
 
@@ -315,5 +316,90 @@ describe('determinism and helpers', () => {
     s.len += 5;
     moveSnake(w, s);
     expect(s.segs.length).toBe(segCountOf(START_LEN + 5));
+  });
+});
+
+describe('goodies and the golden apple', () => {
+  const pick = (w: SnakeWorld, kind: (typeof POWER_KINDS)[number]) => { const h = w.snakes[0].segs[0]; w.powers = [{ id: 1, kind, x: h.x + 10, y: h.y }]; stepNoFood(w); };
+
+  it('there is always one of each, and a new one comes when one is taken', () => {
+    const w = createWorld({ rng: createRng(4) });
+    expect(w.powers).toHaveLength(POWERS_OUT);
+    expect(new Set(w.powers.map(p => p.kind)).size).toBe(POWER_KINDS.length);
+    const p = w.powers[2], me = w.snakes[0];
+    spawnAt(me, p.x, p.y, 0, START_LEN);
+    step(w);
+    expect(has(w, me, p.kind)).toBe(true);
+    expect(w.powers).toHaveLength(POWERS_OUT);
+  });
+
+  it('a bubble saves one bump, at another snake and at the hedge', () => {
+    const w = emptyWorld(1);
+    const [me, other] = w.snakes;
+    park(w, other, 60, 200, Math.PI / 2, 80);
+    park(w, me, 0, 0, 0);
+    pick(w, 'bubble');
+    for (let i = 0; i < 30; i++) stepNoFood(w);
+    expect(me.alive).toBe(true);
+    expect(has(w, me, 'bubble')).toBe(false); // it popped
+    const e = emptyWorld(0), s = e.snakes[0];
+    park(e, s, WORLD_R - 60, 0, 0);
+    s.until.bubble = 9999;
+    for (let i = 0; i < 60; i++) stepNoFood(e);
+    expect(s.alive).toBe(true);
+    expect(Math.abs(s.angle)).toBeGreaterThan(2); // turned back into the garden
+  });
+
+  it('nobody bumps out in the first seconds, but later they do', () => {
+    const w = createWorld({ rng: createRng(8), bots: 1 });
+    const [me, other] = w.snakes;
+    const crash = () => { other.isHuman = true; spawnAt(other, me.segs[0].x + 40, 200, Math.PI / 2, 90); rebuildHash(w); me.input.angle = 0; for (let i = 0; i < 20 && me.alive; i++) step(w); return me.alive; };
+    spawnAt(me, 0, 0, 0, START_LEN);
+    expect(crash()).toBe(true);
+    w.tick = SAFE_START + 1;
+    me.until.bubble = 0;
+    w.powers = [];
+    spawnAt(me, 0, 0, 0, START_LEN);
+    expect(crash()).toBe(false);
+  });
+
+  it('the rocket makes boosting free and double fruit count twice', () => {
+    const w = emptyWorld(0), s = w.snakes[0];
+    park(w, s, 0, 0, 0, 40);
+    s.until.rocket = 9999; s.input.boost = true;
+    stepNoFood(w, 10);
+    expect(s.len).toBe(40);
+    s.input.boost = false; s.until.double = 9999;
+    addFood(w, s.segs[0].x + 8, s.segs[0].y, 3, 4, '__keep', false);
+    step(w);
+    expect(s.len).toBeGreaterThanOrEqual(46);
+  });
+
+  it('the magnet pulls fruit in', () => {
+    const w = emptyWorld(0), s = w.snakes[0];
+    park(w, s, 0, 0, 0);
+    s.until.magnet = 9999;
+    addFood(w, 60, 150, 5, 4, '__keep', false);
+    for (let i = 0; i < 25; i++) stepNoFood(w);
+    expect(s.len).toBeGreaterThanOrEqual(START_LEN + 5);
+  });
+
+  it('a golden apple appears, waits a while and can be won', () => {
+    const w = emptyWorld(0), s = w.snakes[0];
+    park(w, s, -900, 0, Math.PI / 2);
+    w.tick = GOLDEN_EVERY - 1; s.ghostUntil = 1e9;
+    stepNoFood(w);
+    expect(w.golden).not.toBeNull();
+    const g = w.golden!;
+    park(w, s, g.x - 20, g.y, 0);
+    const before = s.len;
+    stepNoFood(w);
+    expect(s.len).toBeGreaterThanOrEqual(before + GOLDEN_VALUE);
+    expect(w.golden).toBeNull();
+    w.tick = w.nextGoldenAt; stepNoFood(w);
+    expect(w.golden).not.toBeNull();
+    park(w, s, -w.golden!.x, -w.golden!.y, 0);
+    w.tick += GOLDEN_STAYS; stepNoFood(w);
+    expect(w.golden).toBeNull();
   });
 });
