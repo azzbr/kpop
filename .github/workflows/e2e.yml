@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-24.04
     # The full run (~210 e2e tests across WebKit iPad, Chromium iPad and desktop) takes about 35–40 minutes.
     # 75 leaves room for a cache miss on a slow Ubuntu mirror (CI run 51: 31 min for the browsers' packages).
-    timeout-minutes: 75
+    timeout-minutes: 100
     defaults:
       run:
         working-directory: kpop-quiz

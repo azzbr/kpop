@@ -45,10 +45,11 @@ function apply() {
   if (!b || b.me !== a.me) w.hero(a.me.who, coatOf(a.me.coat).color, !!b);
   if (!b || b.where !== a.where || (sized && b.room !== a.room)) w.go(a.where, a.room, !b || (sized && b.where === a.where));
 }
-/** Shows the world behind this page. */
-export function useWorld(frame: Frame, where: Where) {
+/** Shows the world behind this page. `covered` = something lies over it, so it can rest. */
+export function useWorld(frame: Frame, where: Where, covered = false) {
   const me = useMe(), school = useGameStore(s => s.teacherOn), room = where === 'door' ? frame.door : where === 'sea' ? frame.sea : frame.isle;
   useEffect(() => { want = { frame, where, room, me, school }; apply(); }, [frame, where, room, me, school]);
+  useEffect(() => { if (!world) return; if (covered) world.stop(); else world.start(); }, [covered]);
   useEffect(() => {
     if (!layer) { layer = document.createElement('div'); layer.className = 'isl-world'; layer.setAttribute('aria-hidden', 'true'); document.body.prepend(layer); }
     holders++; window.clearTimeout(rest); layer.style.display = ''; if (world) world.start(); else build();

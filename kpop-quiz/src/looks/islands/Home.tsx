@@ -35,7 +35,7 @@ type Sheet = 'all' | 'hearts' | 'season' | 'code' | null;
 export default function IslandsHome() {
   const home = useHome(), frame = useFrame(), live = useLive(), [sheet, setSheet] = useState<Sheet>(null), page = useRef<HTMLDivElement>(null);
   const room = home.sections.find(s => s.id === home.room), where = room ? (room.id === 'teacher' ? 'sea' : PLACES[room.id].isle) : 'sea';
-  useWorld(frame, where);
+  useWorld(frame, where, sheet === 'all' || sheet === 'hearts');
   useEffect(() => { shrinkBack(id => page.current?.querySelector(`[data-game="${id}"] .isl-pic`) ?? null); }, []);
   const lean = (e: PointerEvent) => theWorld()?.lean(((e.clientX / frame.w) * 2 - 1) * 0.7, ((e.clientY / frame.h) * 2 - 1) * 0.7);
 

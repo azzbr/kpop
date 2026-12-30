@@ -55,6 +55,10 @@
 [data-look="islands"] :is(.fq-back, .fq-round, .fq-quiet, .fq-room):active { transform: translateY(4px); box-shadow: none; transition-duration: .06s; }
 [data-look="islands"] :is(.fq-back, .fq-round, .fq-play, .fq-quiet, .fq-room):focus-visible { outline: 4px solid #ffd75e; outline-offset: 3px; }
 
+/* Friends Arena, until it gets its own square on the island: the same water. */
+[data-look="islands"] .App > .from-emerald-900 { background: radial-gradient(60% 30% at 50% 0%, rgba(255, 122, 181, .38), transparent 72%), linear-gradient(#0f66a8, #0a4480 42%, #07264e); }
+[data-look="islands"] .App > .from-emerald-900 :is(h1, .text-amber-300) { font-family: 'Bagel Fat One', 'Fredoka One', sans-serif; font-weight: 400; }
+
 /* Start, pause and the end of a round: a glazed plate with a white rim. */
 [data-look="islands"] .fq-card {
   background: radial-gradient(90% 46% at 50% 0%, rgba(90, 210, 236, .5), transparent 72%), linear-gradient(#14569a, #0b2f63);

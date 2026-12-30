@@ -147,9 +147,9 @@ export class World {
   private draw(now: number) {
     if (this.held || this.gone) return;
     const raw = this.last ? (now - this.last) / 1000 : 0; this.last = now;
-    // Nothing going on: every second picture is enough for waves and clouds, and saves the battery.
+    // Nothing going on: every second picture is enough for waves and clouds, and every third when nobody has touched anything for a while. Saves the battery.
     const live = this.flight < 1 || !!this.leap || this.time < this.busyTill; this.odd++; this.pending += Math.min(0.1, raw);
-    if (!live && this.odd % 2 && this.seen > 4) return;
+    if (!live && this.odd % (this.time - this.busyTill > 25 ? 3 : 2) && this.seen > 4) return;
     this.tune(raw); this.move(Math.min(0.066, this.pending)); this.pending = 0;
     this.gl.shadowMap.needsUpdate = live || this.odd % 4 === 0 || this.seen < 4; this.shoot();
   }
