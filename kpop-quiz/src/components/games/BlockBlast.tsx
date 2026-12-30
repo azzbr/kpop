@@ -184,6 +184,7 @@ export default function BlockBlast() {
 
   return (
     <GameShell
+      swipeGame
       gameId="block_blast"
       title="Cube Crunch"
       icon="🧱"
