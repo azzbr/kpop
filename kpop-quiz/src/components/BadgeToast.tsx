@@ -45,7 +45,8 @@ export default function BadgeToast() {
           Taps go straight through it, so it never covers Back or Pause while it shows. */}
       <div className="fixed inset-x-0 z-[200] flex justify-center px-3 pointer-events-none"
         style={{ top: 'max(1rem, env(safe-area-inset-top))' }}>
-      <AnimatePresence>
+      {/* One at a time: two side by side would squeeze each other on a phone. */}
+      <AnimatePresence mode="wait">
         {badge && (
           <motion.div key={badge.id}
             initial={{ y: -80, opacity: 0, scale: 0.9 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: -80, opacity: 0 }}

@@ -58,6 +58,7 @@ export const TILES: Tile[] = [
   // Create & music
   { id: 'beat_maker', title: 'Beat Maker', description: 'Build a beat on a 16-step drum machine — save up to 5!', icon: '🎛️', color: 'from-red-500 to-orange-500', category: 'create' },
   { id: 'idol_diary', title: 'Adventure Diary', description: 'Choose your path in 8 adventures with 56 endings to find!', icon: '📖', color: 'from-amber-500 to-rose-500', category: 'create' },
+  { id: 'tiny_town', title: 'Tiny Town', description: "Build a little town on a floating island and make the friends’ wishes come true!", icon: '🏘️', color: 'from-sky-500 to-emerald-600', category: 'create', isNew: true },
 
   // Me
   { id: 'pet_pal', title: 'Pet Pal', description: 'Adopt a pet that grows every day you play. Feed it, decorate its room!', icon: '🐾', color: 'from-pink-500 to-amber-500', category: 'me' },

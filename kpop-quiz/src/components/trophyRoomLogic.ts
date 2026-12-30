@@ -27,6 +27,7 @@ export const GAME_NAMES: Record<string, { icon: string; name: string }> = {
   pocket_golf: { icon: '⛳', name: 'Pocket Golf' },
   cloud_cafe: { icon: '🧋', name: 'Cloud Café' },
   word_garden: { icon: '🌱', name: 'Word Garden' },
+  tiny_town: { icon: '🏘️', name: 'Tiny Town' },
   stack_lab: { icon: '🏗️', name: 'Stack Lab' },
   snow_catch: { icon: '❄️', name: 'Snow Catch' },
   robo_quest: { icon: '🤖', name: 'Robo Quest' },
