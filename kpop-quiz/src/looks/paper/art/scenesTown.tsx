@@ -28,6 +28,13 @@ export const party: Record<string, ReactNode> = {
     {bubble(46, 38, '#fff', <path d={heart(0, 0, 9)} fill={P.red} />)}{bubble(120, 24, '#fff', <path d={star(0, 0, 11)} fill={P.gold} />)}{bubble(194, 38, '#fff', <Face x={0} y={-4} s={0.62} />, -1)}
     <Pen d="M76 30q8-6 14-6M150 24q10 1 14 7" f="#fff" w={4} dash="1 8" />
   </>,
+  ludo: <>
+    {bg('#b98a5a')}<path d="M0 34h240M0 78h240M0 122h240" stroke="#a5774a" strokeWidth="3" />
+    <At x={104} y={78} r={-4}><Cut d={box(-66, -66, 132, 132, 12)} f={P.cream} z={6} /><Cut d={box(-58, -58, 46, 46, 8)} f={P.blue} z={2} /><Cut d={box(12, -58, 46, 46, 8)} f={P.mustard} z={2} /><Cut d={box(-58, 12, 46, 46, 8)} f={P.green} z={2} /><Cut d={box(12, 12, 46, 46, 8)} f={P.red} z={2} />
+      <path d={[-46, -24].flatMap(x => [-46, -24].flatMap(y => [dot(x, y, 7), dot(x + 70, y, 7), dot(x, y + 70, 7), dot(x + 70, y + 70, 7)])).join('')} fill="#fff" /><path d={`M-8-52v104M8-52v104M-52-8h104M-52 8h104`} stroke={P.sand} strokeWidth="2" /><Cut d={star(0, 0, 13)} f={P.gold} z={2} /></At>
+    <At x={196} y={48} r={14}><Cut d={box(-27, -27, 54, 54, 12)} f="#fff" z={7} /><path d={[[-13, -13], [13, -13], [0, 0], [-13, 13], [13, 13]].map(([x, y]) => dot(x, y, 5)).join('')} fill={INK} /></At>
+    {friend(172, 88, 48, 66, P.violet, 'open', 0, '#fff')}{friend(8, 96, 40, 58, P.pool, 'smile')}
+  </>,
   duels: <>
     {bg('#ee7a5f')}<path d="M136 0h104v150H100z" fill="#4f8fe0" />
     {friend(18, 48, 78, 110, P.red, 'cross', 8)}{friend(146, 48, 78, 110, P.blue, 'cross', -8, '#fff')}

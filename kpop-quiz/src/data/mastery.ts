@@ -56,6 +56,9 @@ export const MASTERY: Record<string, Mastery> = {
   stack_lab: { stars: [40, 100, 200] },
   // Pocket Golf: a course of six holes, 100 a hole in par (scripts/golfSim.ts: first tries ≈ 350, casual ≈ 570, good ≈ 750).
   pocket_golf: { stars: [300, 600, 850], max: 1200 },
+  // Ludo against computers: 100 for everybody behind you + 10 a bump (at most 100), half more in a long game
+  // (scripts/ludoSim.ts). A family game always counts 200.
+  ludo: { stars: [100, 300, 450], max: 600 },
   // Cloud Café: the tips of one day (scripts/cafeSim.ts: first tries ≈ 250–440, casual ≈ 700, good ≈ 1,150).
   cloud_cafe: { stars: [250, 600, 1000] },
   // Word Garden: garden × 100 per star. 1★ any level, 2★ ⭐⭐⭐ in the Berry Patch, 3★ ⭐⭐⭐ in the Jungle.

@@ -177,6 +177,10 @@ export const GAME_BADGES: GameBadge[] = [
   plays('pg_first', 'pocket_golf', 'First Tee', '⛳', 1, 'Finish your first Pocket Golf course'),
   best('pg_600', 'pocket_golf', 'Par Star', '🏌️', 600, 'Score 600 on a Pocket Golf course'),
   best('pg_900', 'pocket_golf', 'Putt Master', '🎯', 900, 'Score 900 on a Pocket Golf course'),
+  // 🎲 Ludo — 100 for everybody behind you + 10 a bump; a family game is 200
+  plays('ludo_first', 'ludo', 'First Throw', '🎲', 1, 'Finish your first game of Ludo'),
+  best('ludo_300', 'ludo', 'Home Run', '🏡', 300, 'Win Ludo against three others'),
+  plays('ludo_10', 'ludo', 'Game Night', '🌙', 10, 'Finish 10 games of Ludo'),
   // 🧋 Cloud Café — the tips of one day
   plays('cc_first', 'cloud_cafe', 'New Barista', '🧋', 1, 'Finish your first day at Cloud Café'),
   best('cc_600', 'cloud_cafe', 'Bubble Boss', '🫧', 600, 'Earn 600 in one day at Cloud Café'),

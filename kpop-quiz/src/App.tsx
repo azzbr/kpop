@@ -72,6 +72,7 @@ const SCREENS: Partial<Record<GameState, LazyExoticComponent<ComponentType>>> = 
   word_garden: lazy(() => import('./components/games/WordGarden')),
   cloud_cafe: lazy(() => import('./components/games/CloudCafe')),
   pocket_golf: lazy(() => import('./components/games/PocketGolf')),
+  ludo: lazy(() => import('./components/games/Ludo')),
   robo_quest: lazy(() => import('./components/games/RoboQuest')),
   flight_compass: lazy(() => import('./components/games/FlightCompass')),
   advent_calendar: lazy(() => import('./components/events/AdventCalendar')),

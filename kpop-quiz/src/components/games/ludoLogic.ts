@@ -9,6 +9,7 @@
 // put four goodies on the track and give everybody one ⭐ wish: choose your number instead of rolling.
 import type { Rng } from '../../games/engine/rng';
 import type { Guest } from './cloudCafeLogic';
+export type { Guest };
 
 export const TRACK = 52, LAST = 50, HOME = 56;
 export const SAFE = [0, 8, 13, 21, 26, 34, 39, 47] as const;

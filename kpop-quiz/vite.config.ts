@@ -17,7 +17,7 @@ function serviceWorker(): Plugin {
       // Fonts too, so they are stored at install and after every update (the app works offline).
       // Plus Blockly's few media files (Robo Quest), which it would otherwise fetch from blockly.com.
       // And the 3D models of Rush Runner, so the city works in the car too.
-      const plain = ['blockly-media', 'models/rush'].flatMap(dir => {
+      const plain = ['blockly-media', 'models/rush', 'models/ludo', 'models/ludo/faces'].flatMap(dir => {
         const at = new URL(`./public/${dir}/`, import.meta.url);
         return existsSync(at) ? readdirSync(at).map(f => ({ url: `/${dir}/${f}`, file: new URL(f, at) })) : [];
       });

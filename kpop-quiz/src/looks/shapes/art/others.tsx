@@ -38,6 +38,13 @@ export const OTHERS: Record<string, ReactNode> = {
     <g className="k-hop">{box(116, -6, 98, 98, 18, W)}{box(126, 4, 78, 78, 10, L)}{face(165, 36, 1)}</g>
     <g className="k-hop">{box(78, 118, 142, 112, 20, W)}{box(90, 130, 118, 100, 12, O)}{face(149, 164, 1.300)}</g>
   </>,
+  // The board, a big dice on it and somebody who can't wait.
+  ludo: <>
+    {box(4, 10, 212, 212, 26, W)}{box(14, 20, 78, 78, 16, C)}{box(128, 20, 78, 78, 16, Y)}{box(14, 134, 78, 78, 16, L)}{box(128, 134, 78, 78, 16, R)}
+    {[[34, 40], [72, 40], [34, 78], [72, 78]].map(([x, y]) => <g key={`${x}${y}`}>{dot(x, y, 11, W)}{dot(x + 114, y + 114, 11, W)}</g>)}
+    <g className="k-hop">{line('M150 84v-20', K, 16)}{dot(150, 40, 26, V)}<path d="M150 50 122 104h56z" fill={V} />{face(150, 38, .8)}</g>
+    <g className="k-spin">{box(66, 72, 88, 88, 20, K)}{([[88, 94], [132, 94], [110, 116], [88, 138], [132, 138]] as const).map(([x, y]) => <g key={`${x}/${y}`}>{dot(x, y, 9, W)}</g>)}</g>
+  </>,
   duels: <>
     <g className="k-right">{box(-30, 74, 112, 160, 34, C)}{dot(38, 116, 13, W)}{dot(68, 116, 13, W)}{dot(43, 118, 6.500, K)}{dot(73, 118, 6.500, K)}{line('M44 150h26', W, 7)}</g>
     <g className="k-left"><path d="M176 20 262 232H112z" fill={L} />{dot(152, 118, 12, W)}{dot(182, 118, 12, W)}{dot(147, 120, 6, K)}{dot(177, 120, 6, K)}{line('M150 152q14-12 26 0', K, 7)}</g>

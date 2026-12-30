@@ -57,6 +57,7 @@ export const CARD_GAMES: CardOption[] = [
   { id: 'ninja_slice', label: 'Ninja Slice', emoji: '🥷' },
   { id: 'stack_lab', label: 'Stack Lab', emoji: '🏗️' },
   { id: 'pocket_golf', label: 'Pocket Golf', emoji: '⛳' },
+  { id: 'ludo', label: 'Ludo', emoji: '🎲' },
   { id: 'cloud_cafe', label: 'Cloud Café', emoji: '🧋' },
   { id: 'word_garden', label: 'Word Garden', emoji: '🌱' },
   { id: 'tiny_town', label: 'Tiny Town', emoji: '🏘️' },
