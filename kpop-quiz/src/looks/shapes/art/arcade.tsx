@@ -77,4 +77,22 @@ export const ARCADE: Record<string, ReactNode> = {
       <path d="M112-8 134 16 156-8z" fill={L} transform="rotate(188 134 4)" />
     </g>
   </>,
+  // A ball that knows exactly where it wants to go.
+  pocket_golf: <>
+    <path d="M-20 232V120Q60 74 132 100t90-10v142z" fill={G} />
+    <ellipse cx="146" cy="122" rx="34" ry="17" fill={K} />
+    <g className="k-lean">{line('M146 120V6', W, 10)}<path d="M150-6 214 18l-64 24z" fill={R} /></g>
+    {line('M66 168q30-46 62-44', W, 7, '1 17')}
+    <g className="k-hop">{dot(50, 176, 38, W)}{face(50, 170, .95)}</g>
+  </>,
+  // The cloud cat's bubble tea, twice as big as the cat.
+  cloud_cafe: <>
+    <g className="k-lean">
+      {line('M150 34 172-24', V, 15)}
+      <path d="M72 42h120l-18 176H90z" fill={W} /><path d="M76 82h112l-4 40q-52 20-104 0z" fill={Y} /><path d="M80 122q52 20 104 0l-10 96H90z" fill={R} />
+      {[[104, 192], [128, 198], [152, 192], [116, 172], [142, 174]].map(([x, y]) => <circle key={x} cx={x} cy={y} r={11} fill={K} />)}
+      <path d="M84 40q-6-30 24-28Q112-12 138-6q26-2 26 22 24 2 18 24z" fill={W} />{box(62, 34, 140, 18, 9, K)}
+    </g>
+    <g className="k-hop"><path d="M-14 150l4-44 26 18h18l26-18 4 44q8 40-39 62-47-22-39-62z" fill={W} />{face(25, 154, .9)}{dot(-2, 166, 6, P)}{dot(52, 166, 6, P)}</g>
+  </>,
 };

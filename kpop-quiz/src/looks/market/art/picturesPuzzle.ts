@@ -69,4 +69,8 @@ export const PUZZLE: Partial<Record<GameState, string>> = {
     + line('M58 112Q104 34 190 72', N.glow, 4, 'stroke-dasharray="3 9"') + at(192, 70, cut('M-14-16 26 2-12 16-6 1z', '#ff8a5c', '#8f3413', 4) + line('M-6 1 26 2', '#8f3413', 3), 1, 14) + dot(58, 114, 6, N.coral) + dot(58, 114, 2.600, '#fff'),
 
   sparkle_match: sky('#4a1f5c') + box(16, 26, 208, 130, '#2e1240', 8) + box(14, 71, 212, 40, N.glow, 10, 'opacity=".28"') + GEM_ROWS.map((row, r) => row.map((g, c) => box(20 + c * 40.500, 29 + r * 42, 38, 39, '#3f1b55', 7) + gem(g, 39 + c * 40.500, 48.500 + r * 42, 0.68)).join('')).join('') + spark(210, 72, 1.3) + spark(130, 108, 0.9) + spark(22, 80, 0.8),
+
+  word_garden: sky('#1b4a4f') + dot(206, 46, 13, N.cream) + stars([30, 42, 1.4], [90, 36, 1.3], [150, 44, 1.2]) + fill('M0 104q60-22 120-6t120-8v60H0z', '#1f7a4d') + fill('M0 128q60-14 120-4t120-6v36H0z', '#2f9e5b')
+    + ([[46, 84, '#ff6b81', '#8f1c45', 1], [120, 66, '#ffd43b', '#a56a00', 1.2], [194, 88, '#c98aff', '#5a2199', 1]] as const).map(([x, y, c, e, s]) => line(`M${x} ${y + 14}V132`, '#58c26a', 6) + at(x, y, [0, 60, 120, 180, 240, 300].map(a => at(0, 0, `<ellipse cx="0" cy="-18" rx="10" ry="12" fill="${c}" stroke="${e}" stroke-width="3"/>`, 1, a)).join('') + ball(0, 0, 12, N.cream, e, 3) + face(0, 0, 0.72), s)).join('')
+    + [0, 1, 2, 3, 4].map(i => slab(52 + i * 28, 114, 25, 25, i === 2 ? N.lamp : N.cream, '#7a5bd0', 6, 3)).join('') + line('M64 126q28-14 56 0t56 0', N.violet, 5) + [64, 92, 120, 148, 176].map(x => dot(x, 126, 4.4, N.violet)).join(''),
 };

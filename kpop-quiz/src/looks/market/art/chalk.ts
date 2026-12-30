@@ -20,6 +20,9 @@ export const CHALK: Partial<Record<GameState, string>> = {
   mini_sudoku: grid(22, 4, 6, 6, 8.6, W) + line('M48 4v52M22 21h52M22 38h52', Y, 3.6) + line('M29 10v5M59 28q5-3 5 1t-5 4h6', R, 2.6),
   flight_compass: line(ring(36, 34, 21), B, 4) + line('M16 30q20 8 40 0M36 13q-12 21 0 42 12-21 0-42', B, 2.4) + line('M20 12Q50-8 78 14', Y, 3, 'stroke-dasharray="1 7"') + line('M74 8l18 10-16 6 2-8z', W, 3.4),
   kpop_rush: line('M10 56 40 8M90 56 60 8', W, 4) + line('M50 54v-8M50 38v-7M50 24v-5', Y, 4) + line(ring(28, 14, 5), Y, 3) + line(ring(74, 12, 5), Y, 3) + line('M42 42l8-8 8 8', R, 4),
+  pocket_golf: line('M70 50V8', W, 4) + line('M70 8l22 8-22 8z', R, 4) + line('M58 52q12 6 24 0', G, 4) + line(ring(18, 44, 8), W, 4) + line('M30 42q14-8 28 4', Y, 3, 'stroke-dasharray="1 7"'),
+  cloud_cafe: line('M34 18h32l-6 36H40z', W, 4) + line('M36 30h28', R, 4) + line('M44 47v.1M50 49v.1M56 47v.1', Y, 5) + line('M54 16 62 4', B, 4) + line('M10 34q-2-10 8-10 2-8 10-4M76 30q8-6 12 2 8 0 6 8', B, 3),
+  word_garden: line('M28 56V34M72 56V34', G, 4) + line(ring(28, 20, 5) + ring(28, 8, 5) + ring(28, 32, 5) + ring(16, 20, 5) + ring(40, 20, 5), R, 3) + line(ring(72, 20, 5) + ring(72, 8, 5) + ring(72, 32, 5) + ring(60, 20, 5) + ring(84, 20, 5), Y, 3) + line('M44 44h12v12H44z', W, 3),
   stack_lab: line('M30 38h20v18H30zM54 38h20v18H54z', B, 4) + line('M26 28h52v8H26z', Y, 4) + line('M38 8h22v18H38z', R, 4) + line('M46 15v.1M53 15v.1M45 20q4 3 8 0', W, 2.6),
   picture_puzzle: grid(26, 6, 5, 5, 10, W) + line('M30 14l4 4M34 14l-4 4M42 14l2 4M52 14l4 4M56 14l-4 4M32 25h2M42 25h14M66 25h2M36 35h26M46 45h6', R, 4) + line('M16 14v.1M16 26v.1M10 26v.1', Y, 4),
 };

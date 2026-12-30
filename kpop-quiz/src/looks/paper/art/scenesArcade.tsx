@@ -81,6 +81,25 @@ export const arcade: Record<string, ReactNode> = {
     <Pen d="M164 146V78M158 78h12M158 112h12M160 95h8M160 129h8" w={2.6} o={0.55} />
     <Cut d="M24 154q0-30 16-30t16 30z" f={P.leaf} z={2} /><Cut d={star(40, 116, 9)} f="#fff" z={2} />
   </>,
+  pocket_golf: <>
+    {bg(P.lime)}
+    <Cut d="M-6 156V104q60-26 124-8t128-16v76z" f={P.green} z={-2} />
+    <Cut d="M26 128q-16-34 10-60 30-26 64-14 30 12 56 2 40-14 58 16 12 32-20 48-40 14-84 14-66 4-84-6z" f={P.wood} z={5} /><path d="M36 122q-12-28 8-48 24-20 54-10 34 14 62 2 32-10 46 12 8 24-18 36-36 12-78 12-60 4-74-4z" fill="#bdec8f" />
+    <Cut d="M92 78q18-8 30 2 4 14-14 18-20 2-22-8 0-8 6-12z" f={P.sand} z={-1} />
+    <path d={dot(178, 88, 13, 8)} fill={INK} /><Strip d="M178 88V26" f="#fff" w={5} /><Cut d="M180 26l38 13-38 13z" f={P.red} z={4} />
+    <Pen d="M70 106q36-10 58 0t38-14" f="#fff" w={3.4} dash="1 11" />
+    <Cut d={dot(58, 106, 14)} f="#fff" z={5} /><Face x={58} y={103} s={0.5} />
+    <Cut d={arch(8, 34, 30, 34)} f={P.sand} /><Cut d="M-4 42Q2 14 23 14t27 28z" f={P.red} z={4} /><path d={`${dot(14, 30, 4)}${dot(30, 26, 4.5)}${dot(24, 37, 3)}`} fill="#fff" />
+  </>,
+  cloud_cafe: <>
+    {bg(P.sky)}
+    <Cut d="M160 44q4-14 18-10 8-10 20-2 14-2 14 12z" f="#fff" z={2} />
+    <Cut d="M-6 156v-40h252v40z" f={P.wood} z={5} /><path d="M-6 116h252v8H-6z" fill={P.peach} />
+    {[0, 1, 2, 3, 4, 5, 6, 7].map(i => <Cut key={i} d={`M${i * 32 - 8} -4h32v20a16 16 0 0 1-32 0z`} f={i % 2 ? '#fff' : P.pink} z={3} />)}
+    <At x={142} y={82}><Cut d="M-26-36h52l-7 74h-38z" f="#fff" z={5} /><path d="M-23-16h46l-5 50h-36z" fill={P.rose} /><path d="M-24.500-20h49l-2 14q-22 10-45 0z" fill={P.mustard} /><path d={[[-12, 26], [-3, 28], [7, 27], [14, 24], [-7, 18], [3, 19], [11, 17]].map(([x, y]) => dot(x, y, 4)).join('')} fill={P.bark} /><Cut d={box(-31, -43, 62, 10, 5)} f={P.ice} z={2} /><Cut d="M-20-42q-2-14 10-14 2-14 14-12 12 0 12 13 10 2 6 13z" f="#fff" z={3} /><Strip d="M12-48 24-72" f={P.violet} w={7} /></At>
+    <At x={62} y={86}><Cut d="M-34 34q-16-6-10-24 2-12 14-12-2-20 12-24l-2-16 14 8h12l14-8-2 16q14 6 12 24 12 0 14 12 4 18-10 24z" f="#fff" z={5} /><Face x={0} y={-6} s={0.86} cheeks={P.blush} /><Cut d="M-14 14h28l4 20h-36z" f={P.pink} z={2} /><path d={heart(0, 23, 5)} fill="#fff" /></At>
+    <Cut d={dot(212, 92, 20)} f={P.orange} z={5} /><Cut d="M196 82l-2-20 14 10zM228 82l2-20-14 10z" f={P.orange} z={2} /><Face x={212} y={90} s={0.62} mood="open" />
+  </>,
 };
 
 export const quiz: Record<string, ReactNode> = {
@@ -145,5 +164,17 @@ export const create: Record<string, ReactNode> = {
     <Cut d="M120 104Q70 86 14 106v36q56-20 106-2 50-18 106 2v-36q-56-20-106-2z" f={P.red} z={5} />
     <Cut d="M120 100Q72 84 22 102v32q50-16 98 0 48-16 98 0v-32q-50-18-98-2z" f="#fff" z={2} /><path d="M120 100v34" stroke={P.mist} strokeWidth="5" />
     <Pen d="M36 118q18-10 32 0t30-4 24 4 26-4 26 2" f={P.coral} w={4} dash="1 8" /><Pen d="M192 108l10 10M202 108l-10 10" f={P.coral} w={4.5} />
+  </>,
+  tiny_town: <>
+    {bg(P.sky)}
+    <Cut d="M22 40q4-14 18-10 8-10 20-2 14-2 14 12zM184 30q4-10 14-8 6-8 16-2 10 0 10 10z" f="#fff" z={2} />
+    <Cut d="M26 98h188l-34 30-22-4-16 28-26-18-24 14-20-26-28 2z" f={P.wood} z={5} /><Cut d="M14 98l50-26h118l46 26-46 16H60z" f={P.green} z={4} /><path d="M34 98l38-19h104l34 19-36 10H66z" fill={P.lime} />
+    <Pen d="M52 102q48 8 74-6t66-6" f={P.sand} w={10} />
+    <At x={82} y={70}><Cut d={box(-15, -8, 30, 32, 2)} f={P.cream} z={4} /><Cut d="M-21-6 0-26 21-6z" f={P.red} z={3} /><path d="M-9 8h8v16h-8zM4 2h8v8H4z" fill={P.pool} /></At>
+    <At x={126} y={54}><Cut d={box(-16, -20, 32, 56, 2)} f={P.mist} z={4} /><Cut d="M-22-18 0-40l22 22z" f={P.blue} z={3} /><path d="M-10-10h8v9h-8zM3-10h8v9H3zM-10 6h8v9h-8zM3 6h8v9H3z" fill={P.honey} /><path d="M-5 22H5v14H-5z" fill={P.plum} /></At>
+    <At x={168} y={72}><Cut d={box(-14, -6, 28, 28, 2)} f="#fff" z={4} /><Cut d="M-20-4 0-22 20-4z" f={P.violet} z={3} /><path d="M-6 6H4v16H-6z" fill={P.orange} /></At>
+    <At x={48} y={92} s={0.7}><Cut d="M-4-16h8V6h-8z" f={P.bark} /><Cut d={dot(0, -30, 20)} f={P.leaf} z={4} /></At><At x={200} y={90} s={0.62}><Cut d="M-4-16h8V6h-8z" f={P.bark} /><Cut d={dot(0, -30, 20)} f={P.leaf} z={4} /></At>
+    <At x={106} y={100}><Cut d={dot(0, -4, 10)} f={P.orange} z={3} /><Face x={0} y={-6} s={0.36} /></At>
+    <At x={214} y={44}><Cut d="M-14-4a14 16 0 1 1 28 0q-2 12-10 18h-8q-8-6-10-18z" f={P.coral} z={3} /><path d="M-4-19q-6 14 0 32h8q6-18 0-32z" fill="#fff" /><Cut d={box(-5, 18, 10, 8, 2)} f={P.bark} z={2} /></At>
   </>,
 };

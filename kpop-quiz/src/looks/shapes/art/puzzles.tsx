@@ -92,4 +92,11 @@ export const PUZZLES: Record<string, ReactNode> = {
     <path d="M148-14l34 58h-68z" fill={L} />
     {spark(186, 58, 13, W)}{spark(90, 20, 9, W)}
   </>,
+  // Letters without letters: join the dots and something flowers.
+  word_garden: <>
+    {line('M60 120v110M150 92v140', '#178a4a', 14)}
+    <g className="k-lean">{[0, 60, 120, 180, 240, 300].map(a => <ellipse key={a} cx="150" cy="22" rx="23" ry="28" fill={Y} transform={`rotate(${a} 150 62)`} />)}{dot(150, 62, 26, K)}{face(150, 57, .72, W)}</g>
+    <g className="k-hop">{[0, 72, 144, 216, 288].map(a => <ellipse key={a} cx="56" cy="78" rx="18" ry="22" fill={P} transform={`rotate(${a} 56 106)`} />)}{dot(56, 106, 18, O)}{face(56, 102, .5)}</g>
+    <g className="k-right">{[0, 1, 2, 3].map(i => tile(-4 + i * 54, 158, i === 2 ? L : W, 48))}{line('M20 182q27-16 54 0t54 0 54 0', V, 9)}{[20, 74, 128, 182].map(x => <circle key={x} cx={x} cy={182} r={9} fill={V} />)}</g>
+  </>,
 };

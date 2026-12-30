@@ -116,5 +116,14 @@ export const puzzle: Record<string, ReactNode> = {
     <path d={`${star(92, 28, 9, 0.35, 4)}${star(152, 122, 8, 0.35, 4)}${star(214, 30, 6, 0.35, 4)}${star(28, 118, 6, 0.35, 4)}`} fill="#fff" />
     <At x={24} y={16} s={0.4} r={14}>{GEM_GREEN}</At><At x={218} y={126} s={0.42} r={-12}>{GEM_RED}</At><At x={90} y={134} s={0.36}>{GEM_GOLD}</At>
   </>,
+  word_garden: <>
+    {bg('#cdeefa')}<Cut d="M-6 156v-52q64-26 126-8t126-10v70z" f={P.lime} z={-2} /><Cut d="M-6 156v-26q70-16 126-4t126-6v36z" f={P.green} z={-2} />
+    {[[44, 84, P.red, P.mustard, 1], [120, 60, P.mustard, P.bark, 1.25], [196, 82, P.violet, P.mustard, 1]].map(([x, y, f, m, s]) => (
+      <g key={x as number}><Strip d={`M${x} ${(y as number) + 18}V134`} f={P.leaf} w={7} /><Cut d={`M${x} 122q-20-2-24-18 20 0 24 18z`} f="#58c26a" z={2} />
+        <At x={x as number} y={y as number} s={s as number}>{[0, 60, 120, 180, 240, 300].map(a => <At key={a} r={a}><Cut d={dot(0, -19, 11, 13)} f={f as string} z={2} /></At>)}<Cut d={dot(0, 0, 13)} f={m as string} z={2} /><Face x={0} y={-3} s={0.46} f={m === P.bark ? '#fff' : INK} /></At></g>
+    ))}
+    {[0, 1, 2, 3, 4].map(i => <Cut key={i} d={box(54 + i * 27, 116, 24, 24, 5, 0.6)} f={i === 2 ? P.mustard : '#fff'} z={4} />)}
+    <Pen d="M66 128q26-16 54 0t54 0" f={P.violet} w={5} /><path d={[66, 93, 120, 147, 174].map(x => dot(x, 128, 4.500)).join('')} fill={P.violet} />
+  </>,
 };
 export const GEMS = { red: GEM_RED, gold: GEM_GOLD, green: GEM_GREEN };

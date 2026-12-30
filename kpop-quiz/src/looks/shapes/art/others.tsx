@@ -84,6 +84,14 @@ export const OTHERS: Record<string, ReactNode> = {
     {face(27.500, 27, .7)}{face(189.500, 81, .7)}{face(81.500, 189, .7)}
     <g className="k-lean">{line('M206 10 128 118', W, 12)}{dot(128, 118, 14, W)}</g>
   </>,
+  // Three houses, one island, room for more.
+  tiny_town: <>
+    <path d="M-20 164 100 118l130 46-46 34-30-8-24 34-34-24-34 18-26-34-40 2z" fill={K} /><path d="M-24 158 100 104l134 54-134 40z" fill={L} />
+    <g className="k-hop">{box(24, 92, 52, 58, 5, W)}<path d="M12 96 50 58l38 38z" fill={R} />{box(42, 118, 17, 32, 5, K)}</g>
+    <g className="k-lean">{box(88, 44, 62, 118, 5, C)}<path d="M76 48 119 4l43 44z" fill={Y} />{[[100, 62], [124, 62], [100, 88], [124, 88]].map(([x, y]) => <rect key={`${x}${y}`} x={x} y={y} width="16" height="17" rx="4" fill={Y} />)}{box(110, 130, 20, 32, 6, K)}</g>
+    <g className="k-hop">{box(160, 98, 48, 52, 5, P)}<path d="M150 102l34-34 34 34z" fill={V} />{face(184, 118, .55)}</g>
+    {dot(18, 154, 16, G)}{dot(212, 160, 13, G)}
+  </>,
   // A book with a whole country standing up in it.
   idol_diary: <>
     <path d="M-10 168q60-26 120 6 60-32 120-6v60H-10z" fill={K} />
