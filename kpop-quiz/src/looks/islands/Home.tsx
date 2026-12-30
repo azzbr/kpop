@@ -39,7 +39,7 @@ export default function IslandsHome() {
   // From the raft the signs wait for the camera; from a game everything is where it was.
   const [far] = useState(farAway), [back, setBack] = useState(returning);
   useEffect(() => { if (!back) return; const t = window.setTimeout(() => setBack(false), 700); return () => window.clearTimeout(t); }, [back]);
-  useEffect(() => { shrinkBack(id => page.current?.querySelector(`[data-game="${id}"] .isl-pic`) ?? null); }, []);
+  useLayoutEffect(() => { shrinkBack(id => page.current?.querySelector(`[data-game="${id}"] .isl-pic`) ?? null); }, []);
   const lean = (e: PointerEvent) => theWorld()?.lean(((e.clientX / frame.w) * 2 - 1) * 0.7, ((e.clientY / frame.h) * 2 - 1) * 0.7);
 
   const start = (g: HomeGame, from: Element | null) => { growInto(g.id, from?.querySelector('.isl-pic') ?? from, { picture: posterOf(g.id), color: PLACES[g.category].color, title: short(g.title) }); home.open(g.id); };

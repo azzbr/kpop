@@ -1,7 +1,7 @@
 // Keeps the one 3D world behind the pages: it stays when the first screen turns into the home page (so
 // the camera can fly there in one go), rests while a game runs, and is taken down for games that need
 // the graphics chip themselves. Without 3D the pages show their drawn version (Flat.tsx).
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useSyncExternalStore } from 'react';
 import { flatOnly } from '../../components/games/ludo/load3d';
 import { activeEvent } from '../../events/events';
 import { useGameStore } from '../../store';
@@ -52,7 +52,8 @@ export function useWorld(frame: Frame, where: Where, covered = false) {
   const me = useMe(), school = useGameStore(s => s.teacherOn), room = where === 'door' ? frame.door : where === 'sea' ? frame.sea : frame.isle;
   useEffect(() => { want = { frame, where, room, me, school }; apply(); }, [frame, where, room, me, school]);
   useEffect(() => { if (!world) return; if (covered) world.stop(); else world.start(); }, [covered]);
-  useEffect(() => {
+  // Before the first picture of the page, so no frame goes by without the sea.
+  useLayoutEffect(() => {
     if (!layer) { layer = document.createElement('div'); layer.className = 'isl-world'; layer.setAttribute('aria-hidden', 'true'); document.body.prepend(layer); }
     holders++; window.clearTimeout(rest); layer.style.display = ''; if (world) world.start(); else build();
     return () => { holders--; rest = window.setTimeout(() => { if (holders) return; world?.stop(); if (layer) layer.style.display = 'none'; if (HEAVY.includes(useGameStore.getState().gameState)) drop(false); }, 700); };
