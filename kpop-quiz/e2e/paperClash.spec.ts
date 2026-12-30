@@ -8,10 +8,9 @@ interface GameHook {
   step: (n?: number) => void;
   steerAngle?: (rad: number) => void;
   steerDir?: (d: number) => void;
-  steer?: (d: number) => void; // Classic squares only
   percent: () => number;
   status: string;
-  world: { players: { alive: boolean; heading: number; deathCause?: string }[] } | null;
+  world: { players: { x: number; y: number; alive: boolean; heading: number; deathCause?: string }[]; goodies: { kind: string; x: number; y: number }[] } | null;
 }
 declare global {
   interface Window { __game?: GameHook }
@@ -67,17 +66,21 @@ test('Paper Clash: claim land with a loop, then crash into your own trail', asyn
   expect(errors).toEqual([]);
 });
 
-test('Paper Clash: Classic squares can be switched on and off from the start card', async ({ page }) => {
+test('Paper Clash: a goody makes her faster, and the round shows how long it lasts', async ({ page }) => {
   const errors = watchErrors(page);
   await openGame(page);
-  await page.getByRole('button', { name: /Play Classic squares instead/ }).click();
   await page.getByRole('button', { name: '▶ Play' }).click();
-  await expect.poll(() => page.evaluate(() => !!window.__game?.steer && !window.__game?.steerAngle)).toBe(true);
-  await page.getByRole('button', { name: 'Pause' }).click();
-  await page.getByRole('button', { name: 'Quit' }).click();
-  await openTile(page, /^Paper Clash$/);
-  await page.getByRole('button', { name: /Try the new smooth Paper Clash/ }).click();
-  await page.getByRole('button', { name: '▶ Play' }).click();
-  await expect.poll(() => page.evaluate(() => !!window.__game?.steerAngle)).toBe(true);
+  await expect.poll(() => page.evaluate(() => window.__game?.status)).toBe('playing');
+  const far = await page.evaluate(() => {
+    const g = window.__game!, w = g.world!, me = w.players[0];
+    g.hold(true); g.step(2);
+    const run = () => { const x = me.x, y = me.y; g.step(10); return Math.hypot(me.x - x, me.y - y); };
+    const slow = run();
+    w.goodies = [{ kind: 'bolt', x: me.x, y: me.y }];
+    g.step(1);
+    return run() / slow;
+  });
+  expect(far).toBeGreaterThan(1.25);
+  await expect(page.getByAltText('Super speed')).toBeVisible();
   expect(errors).toEqual([]);
 });

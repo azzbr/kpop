@@ -15,6 +15,8 @@
 // - Heads meeting: the player with more land survives; a tie knocks out both.
 // - A head inside someone's freshly claimed land is out. Leaving the arena circle is out.
 // - Knocked-out land becomes neutral. Bots respawn after a delay; the human's round ends.
+// - Goodies (only in the game, not in the simulator): the human can pick up a bolt (faster), snow
+//   (everybody else slow) and a bubble (can't be knocked out). Each lasts a few seconds.
 
 import type { Rng } from '../../games/engine/rng';
 
@@ -87,8 +89,19 @@ interface BotBrain {
   exitY: number;
 }
 
+export type GoodyKind = 'bolt' | 'snow' | 'bubble';
+export const GOODY_KINDS: GoodyKind[] = ['bolt', 'snow', 'bubble'];
+export const GOODY_TICKS: Record<GoodyKind, number> = { bolt: 6 * TICK_HZ, snow: 5 * TICK_HZ, bubble: 7 * TICK_HZ };
+export const BOLT_SPEED = 1.35;
+export const SNOW_SPEED = 0.45;
+/** How many lie in the arena, and how long until a taken one is replaced. */
+const GOODIES_OUT = 4;
+const GOODY_BACK = 7 * TICK_HZ;
+export interface Goody { kind: GoodyKind; x: number; y: number }
+
 export interface GameEvent {
-  type: 'claim' | 'death';
+  type: 'claim' | 'death' | 'goody';
+  goody?: GoodyKind;
   playerId: number;
   byId?: number;
   cells?: number;
@@ -111,6 +124,11 @@ export interface World {
   rng: Rng;
   difficulty: Difficulty;
   events: GameEvent[];
+  goodies: Goody[];
+  /** Tick when the next goody appears; Infinity when the round has none. */
+  nextGoody: number;
+  boltUntil: number;
+  snowUntil: number;
   // Reused flood-fill buffers (no allocation per claim).
   seen: Uint8Array;
   queue: Int32Array;
@@ -160,6 +178,8 @@ export interface WorldOptions {
   humanColor?: string;
   /** The human can't be knocked out for this many ticks (SAFE_START_TICKS in the game; 0 in tests and the simulator). */
   safeTicks?: number;
+  /** Bolts, snow and bubbles for the human. */
+  goodies?: boolean;
   /** Simulator only: the human player is driven by the bot brain. */
   humanThinks?: boolean;
 }
@@ -185,6 +205,7 @@ export function createWorld(opts: WorldOptions): World {
     rng: opts.rng,
     difficulty: opts.difficulty ?? 'normal',
     events: [],
+    goodies: [], nextGoody: opts.goodies ? 0 : Infinity, boltUntil: 0, snowUntil: 0,
     seen: new Uint8Array(n),
     queue: new Int32Array(n),
   };
@@ -283,6 +304,28 @@ export function steerDir(p: Player, d: Dir) {
   steerAngle(p, DIR_ANGLE[d]);
 }
 
+/** How fast somebody moves right now, compared with the normal speed. */
+export const paceOf = (w: World, p: Player) => (p.isHuman ? (w.tick < w.boltUntil ? BOLT_SPEED : 1) : w.tick < w.snowUntil ? SNOW_SPEED : 1);
+
+function goodies(w: World) {
+  if (w.tick >= w.nextGoody && w.goodies.length < GOODIES_OUT) {
+    const a = w.rng() * Math.PI * 2, d = Math.sqrt(w.rng()) * (arenaRadius(w.size) - 14), n = GOODY_KINDS.map(k => w.goodies.filter(g => g.kind === k).length);
+    w.goodies.push({ kind: GOODY_KINDS[n.indexOf(Math.min(...n))], x: w.size / 2 + Math.cos(a) * d, y: w.size / 2 + Math.sin(a) * d });
+    w.nextGoody = w.goodies.length < GOODIES_OUT ? w.tick : Infinity;
+  }
+  const me = w.players[0];
+  if (!me.alive) return;
+  const got = w.goodies.find(g => Math.hypot(g.x - me.x, g.y - me.y) < 5);
+  if (!got) return;
+  w.goodies = w.goodies.filter(g => g !== got);
+  w.nextGoody = w.tick + GOODY_BACK;
+  const until = w.tick + GOODY_TICKS[got.kind];
+  if (got.kind === 'bolt') w.boltUntil = until;
+  else if (got.kind === 'snow') w.snowUntil = until;
+  else me.safeUntil = Math.max(me.safeUntil, until);
+  w.events.push({ type: 'goody', playerId: me.id, goody: got.kind });
+}
+
 export const isSafe = (w: World, p: Player) => w.tick <= p.safeUntil;
 
 function kill(w: World, p: Player, byId: number, cause: DeathCause) {
@@ -378,12 +421,15 @@ export function step(w: World) {
     const maxTurn = TURN_RATE * dt;
     p.heading = wrapAngle(p.heading + Math.max(-maxTurn, Math.min(maxTurn, diff)));
     p.prevX = p.x; p.prevY = p.y;
-    p.x += Math.cos(p.heading) * SPEED * dt;
-    p.y += Math.sin(p.heading) * SPEED * dt;
+    const v = SPEED * dt * paceOf(w, p);
+    p.x += Math.cos(p.heading) * v;
+    p.y += Math.sin(p.heading) * v;
     const cells: number[] = [];
     supercover(p.prevX, p.prevY, p.x, p.y, cells, n);
     paths.set(p, cells);
   }
+
+  if (w.nextGoody < Infinity || w.goodies.length) goodies(w);
 
   // 2. Arena edge.
   for (const p of alive) {

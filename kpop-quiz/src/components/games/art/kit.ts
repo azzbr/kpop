@@ -125,11 +125,12 @@ export class Words {
   list: Word[] = [];
   add(x: number, y: number, text: string, color = '#fff', size = 26, life = 1) { this.list = this.list.slice(-14); this.list.push({ x, y, text, color, size, t: 0, life }); }
   step(dt: number) { for (const w of this.list) w.t += dt; this.list = this.list.filter(w => w.t < w.life); }
-  draw(c: Ctx) {
+  /** `rise` = how far they drift up; leave it out in scenes measured in pixels. */
+  draw(c: Ctx, rise?: number) {
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
     for (const w of this.list) {
       const k = w.t / w.life, s = REDUCED() ? 1 : backOut(Math.min(1, w.t / 0.18));
-      c.save(); c.globalAlpha = Math.min(1, (1 - k) * 3); c.translate(w.x, w.y - 34 * easeOut(k)); c.scale(s, s);
+      c.save(); c.globalAlpha = Math.min(1, (1 - k) * 3); c.translate(w.x, w.y - (rise ?? 34) * easeOut(k)); c.scale(s, s);
       c.font = `${w.size}px "Fredoka One", Fredoka, Nunito, sans-serif`;
       c.strokeStyle = 'rgba(18,6,43,.85)'; c.lineWidth = w.size * 0.22; c.strokeText(w.text, 0, 0); c.fillStyle = w.color; c.fillText(w.text, 0, 0); c.restore();
     }
