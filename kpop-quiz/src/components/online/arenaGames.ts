@@ -37,6 +37,7 @@ export const ARENA_GAMES: ArenaGameInfo[] = [
   { id: 'tt_bingo', icon: '🎱', title: 'Times-Table Bingo', desc: 'Solve the call and find it on your card. The first full line shouts BINGO!', min: 2, max: 30, group: 'brain' },
   { id: 'copy_cat', icon: '🧠', title: 'Copy Cat', desc: 'Watch the pattern and repeat it perfectly. One slip and you’re out. Last one standing wins!', min: 2, max: 30, group: 'brain' },
   // Board games and duels
+  { id: 'ludo_online', icon: '🎲', title: 'Ludo', desc: 'The famous race round the board, in 3D. Throw the dice, bump your friends and get everybody home first!', min: 2, max: 4, group: 'duel', isNew: true },
   { id: 'monopoly_deal', icon: '🃏', title: 'Property Dash', desc: 'The card game! Collect 3 full street sets, charge rent, pull sneaky swaps and say “No way!”', min: 2, max: 4, group: 'duel' },
   { id: 'world_tour', icon: '✈️', title: 'World Tour Tycoon', desc: 'Board race from Home Town around the world to London. Buy venues, charge rent, dodge traps!', min: 2, max: 4, group: 'duel' },
   { id: 'rps_showdown', icon: '✊', title: 'Rock Paper Scissors Showdown', desc: 'Everyone picks at once and plays everyone else. Best of 5 rounds. Read the room!', min: 2, max: 30, group: 'duel' },
@@ -48,7 +49,7 @@ export const ARENA_GAMES: ArenaGameInfo[] = [
 
 /** Six to start with. Two players see games made for two. */
 const TOP_GROUP: GameId[] = ['quiz_party', 'brain_blitz', 'doodle_dash', 'imposter', 'quip_clash', 'heads_up_party'];
-const TOP_PAIR: GameId[] = ['quiz_party', 'brain_blitz', 'doodle_dash', 'connect_four', 'battleship', 'monopoly_deal'];
+const TOP_PAIR: GameId[] = ['ludo_online', 'quiz_party', 'brain_blitz', 'doodle_dash', 'connect_four', 'battleship'];
 export const topPicks = (players: number): GameId[] => (players <= 2 ? TOP_PAIR : TOP_GROUP);
 
 export const arenaGame = (id?: string) => ARENA_GAMES.find(g => g.id === id);

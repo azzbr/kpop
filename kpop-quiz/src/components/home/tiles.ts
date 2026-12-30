@@ -49,7 +49,7 @@ export const TILES: Tile[] = [
   { id: 'quiz_maker', title: 'Quiz Maker', description: 'Write your own quiz — then host it for friends in Quiz Party!', icon: '🛠️', color: 'from-fuchsia-500 to-pink-600', category: 'quiz' },
 
   // Party
-  { id: 'online_hub', title: 'Friends Arena — Online', description: 'Share a 4-letter code and play on your own devices: quizzes, doodles, bluffing games, Brain Blitz and 23 more.', icon: '🌐', color: 'from-emerald-500 to-cyan-600', category: 'party', isNew: true },
+  { id: 'online_hub', title: 'Friends Arena — Online', description: 'Share a 4-letter code and play on your own devices: quizzes, doodles, bluffing games, Ludo and 24 more.', icon: '🌐', color: 'from-emerald-500 to-cyan-600', category: 'party', isNew: true },
   { id: 'ludo', title: 'Ludo', description: 'The famous race round the board, in 3D! 1–4 players: throw real dice, bump your friends and get everybody home.', icon: '🎲', color: 'from-blue-500 to-rose-600', category: 'party', isNew: true },
   { id: 'duels', title: 'Duels', description: 'Two players, one screen: Tug-of-War, Reaction Duel or Buzzer Battle!', icon: '🤼', color: 'from-amber-500 to-pink-600', category: 'party', isNew: true },
   { id: 'heads_up', title: 'Forehead Frenzy', description: 'Hold the iPad on your forehead, friends act it out — tilt down if you get it!', icon: '🙆', color: 'from-sky-500 to-pink-500', category: 'party' },

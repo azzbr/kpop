@@ -61,7 +61,7 @@ export default function LudoTable({ feed, mine, turned = false, paused = false, 
   const [shown, setShown] = useState<{ n: number; game: Game } | null>(null);
   const [wishing, setWishing] = useState(false);
   const [box, setBox] = useState({ w: 0, h: 0 });
-  const lastFed = useRef(-1), sent = useRef(-1);
+  const lastFed = useRef(-1), sent = useRef(-1), seen = useRef(-1);
   const tells = useRef({ onAct, onShown }); tells.current = { onAct, onShown };
 
   useEffect(() => {
@@ -80,14 +80,15 @@ export default function LudoTable({ feed, mine, turned = false, paused = false, 
     const s = scene, { n, events, game } = feed;
     if (on.current !== s) { on.current = s; lastFed.current = -1; }
     if (n === lastFed.current) return;
-    const next = n === lastFed.current + 1 && lastFed.current >= 0 && events.length > 0;
+    // Far behind (this tab was asleep): straight to how things are now.
+    const next = n === lastFed.current + 1 && lastFed.current >= 0 && events.length > 0 && n - seen.current < 6;
     lastFed.current = n;
-    const show = () => { setShown({ n, game }); setWishing(false); tells.current.onShown?.(n); };
+    const show = () => { seen.current = n; setShown({ n, game }); setWishing(false); tells.current.onShown?.(n); };
     if (next) s.play(events, game, show); else { s.set(game); show(); }
   }, [feed, scene]);
 
   // Whose turn it is, and what this device may do now. Nothing is offered while things still move.
-  const game = shown?.game ?? feed.game, p = game.turn, ready = !!scene && !!shown && shown.n === feed.n && !paused && game.phase !== 'over' && mine(p);
+  const game = shown && shown.game.players.length === feed.game.players.length ? shown.game : feed.game, p = game.turn, ready = !!scene && !!shown && shown.n === feed.n && !paused && game.phase !== 'over' && mine(p);
   const list = useMemo(() => (ready ? moves(game) : []), [ready, game]);
   const act = useCallback((a: Wanted) => { if (!shown || sent.current === shown.n) return; sent.current = shown.n; if (scene) { scene.options = []; scene.waiting = false; } setWishing(false); tells.current.onAct(a, shown.game.turn); }, [shown, scene]);
   useEffect(() => { if (shown && sent.current > shown.n) sent.current = -1; }, [shown]);

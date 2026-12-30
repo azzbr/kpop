@@ -30,7 +30,8 @@ export type GameId =
   | 'heads_up_party'
   | 'monster_mash'
   | 'spy_station'
-  | 'rps_showdown';
+  | 'rps_showdown'
+  | 'ludo_online';
 
 // Optional per-game setup chosen by the host in the lobby (difficulty, etc.),
 // broadcast to everyone in the `start` message.

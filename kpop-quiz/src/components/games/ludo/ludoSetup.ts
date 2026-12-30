@@ -23,11 +23,11 @@ export function readSetup(raw: string | null): Setup {
     return { players: s.players === 2 || s.players === 3 ? s.players : 4, chairs, long: !!s.long, surprises: s.surprises !== false, opposite: !!s.opposite };
   } catch { return d; }
 }
-/** The next animal nobody else has. */
+/** The next animal nobody at the table has. A chair that isn't used right now swaps, so all four stay different. */
 export function nextAnimal(s: Setup, i: number): Setup {
-  const taken = s.chairs.filter((_, k) => k !== i).map(c => c.who), at = ANIMALS.indexOf(s.chairs[i].who);
+  const old = s.chairs[i].who, taken = s.chairs.slice(0, s.players).filter((_, k) => k !== i).map(c => c.who), at = ANIMALS.indexOf(old);
   const who = ANIMALS.map((_, n) => ANIMALS[(at + 1 + n) % ANIMALS.length]).find(a => !taken.includes(a))!;
-  return { ...s, chairs: s.chairs.map((c, k) => (k === i ? { ...c, who } : c)) };
+  return { ...s, chairs: s.chairs.map((c, k) => (k === i ? { ...c, who } : c.who === who ? { ...c, who: old } : c)) };
 }
 /** What stands on somebody's plate: the typed name, her own name for the first player, or the animal. */
 export function nameOf(s: Setup, i: number, me: string): string {

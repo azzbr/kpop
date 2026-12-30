@@ -46,7 +46,7 @@ export class LudoStage extends LudoShow {
   private bubbles: THREE.InstancedMesh; private marks: THREE.InstancedMesh; private markLook: THREE.InstancedBufferAttribute; private glow: THREE.Mesh;
   private gifts: Record<string, THREE.InstancedMesh> = {}; private crown: THREE.Mesh; private trays: { rim: THREE.Mesh; felt: THREE.Mesh }[] = [];
   private sparks = new Sparks(); private words = new Words(); private shake = new Shake();
-  private time = 0; private last = 0; private began = 0; private fired = 0; private odd = false; private slow = 0; private seen = 0; private level = 0; private dpr = 0; private w = 0; private h = 0;
+  private time = 0; private last = 0; private began = 0; private fired = 0; private odd = false; private slow = 0; private seen = 0; /** `?level=0–3` starts at a certain quality (tests, trying things out). */ private level = clamp(Number(new URLSearchParams(window.location.search).get('level')) || 0, 0, 3); private dpr = 0; private w = 0; private h = 0;
   private view: View | null = null; private laid = ''; private lookUp = 0.3; private flown = 0; private tall: number[][] = []; private way: number[][] = [];
   private was = { p: new THREE.Vector3(), q: new THREE.Quaternion() }; private env: THREE.Texture | null = null;
   /** Nothing in the scene has moved since the last picture of the shadows. */
@@ -87,6 +87,7 @@ export class LudoStage extends LudoShow {
     const profile = ([[0.8, 0.02], [0.84, 0.05], [0.86, 0.14], [0.9, 0.185], [0.95, 0.19], [0.99, 0.15], [1, 0.08], [0.98, 0]] as const).map(([x, y]) => new THREE.Vector2(x, y)).reverse(), rim = new THREE.LatheGeometry(new THREE.SplineCurve(profile).getPoints(26), 64), wood = laid({ shared, light, look: this.P.cherry, scale: 1 / 5, bump: 0.4, way: 'x', coat: 0.8, key: 'tray' }), cloth = new THREE.CircleGeometry(0.84, 48);
     for (let n = 0; n < 4; n++) { const f = new THREE.MeshStandardMaterial({ color: new THREE.Color(LANDS[n].color).multiplyScalar(0.4), roughness: 0.95, normalMap: this.P.bumps.normal, normalScale: new THREE.Vector2(0.8, 0.8) }), a = new THREE.Mesh(rim, wood), b = new THREE.Mesh(cloth, f); b.rotation.x = -Math.PI / 2; a.castShadow = a.receiveShadow = b.receiveShadow = true; a.visible = b.visible = false; scene.add(a, b); this.trays.push({ rim: a, felt: b }); }
     scene.add(this.sparks.mesh);
+    this.lens.fancy = LEVELS[this.level].fancy; sun.shadow.mapSize.setScalar(LEVELS[this.level].sun);
     this.bounce();
   }
 

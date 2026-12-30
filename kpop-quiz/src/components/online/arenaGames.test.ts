@@ -7,11 +7,11 @@ import { GAME_OPTIONS } from './arenaOptions';
 const hub = readFileSync(join(__dirname, 'OnlineHub.tsx'), 'utf8');
 
 describe('Friends Arena games', () => {
-  it('has 27 games with unique ids, titles and icons, each with a screen', () => {
-    expect(ARENA_GAMES).toHaveLength(27);
-    for (const key of ['id', 'title', 'icon'] as const) expect(new Set(ARENA_GAMES.map(g => g[key])).size, key).toBe(27);
+  it('has 28 games with unique ids, titles and icons, each with a screen', () => {
+    expect(ARENA_GAMES).toHaveLength(28);
+    for (const key of ['id', 'title', 'icon'] as const) expect(new Set(ARENA_GAMES.map(g => g[key])).size, key).toBe(28);
     for (const g of ARENA_GAMES) expect(hub.includes(`${g.id}: lazy(`), g.id).toBe(true);
-    expect(hub.match(/: lazy\(/g)).toHaveLength(27);
+    expect(hub.match(/: lazy\(/g)).toHaveLength(28);
   });
   it('every group is used and every game is in one', () => {
     for (const g of ARENA_GROUPS) expect(ARENA_GAMES.some(x => x.group === g.id), g.id).toBe(true);

@@ -50,6 +50,7 @@ const GAME_SCREENS: Partial<Record<GameId, React.LazyExoticComponent<GameComp>>>
   picture_phone: lazy(() => import('./PictureTelephone') as Promise<{ default: GameComp }>),
   connect_four: lazy(() => import('./ConnectFour') as Promise<{ default: GameComp }>),
   battleship: lazy(() => import('./Battleship') as Promise<{ default: GameComp }>),
+  ludo_online: lazy(() => import('./LudoOnline') as Promise<{ default: GameComp }>),
   dots_boxes: lazy(() => import('./DotsBoxes') as Promise<{ default: GameComp }>),
 };
 

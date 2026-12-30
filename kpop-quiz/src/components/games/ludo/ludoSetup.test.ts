@@ -6,7 +6,8 @@ import { FAMILY_SCORE, endingOf, freshSetup, nameOf, nextAnimal, readSetup, seat
 describe('choosing who plays', () => {
   it('starts with her and three computers', () => { const s = seatsOf(freshSetup(), 'layal'); expect(s.map(x => x.human)).toEqual([true, false, false, false]); expect(s[0].name).toBe('Layal'); expect(s[1].name).toBe('Fox'); });
   it('never gives two players the same animal', () => { let s = freshSetup(); for (let i = 0; i < 40; i++) { s = nextAnimal(s, i % 4); expect(new Set(s.chairs.map(c => c.who)).size).toBe(4); } });
-  it('goes through every free animal', () => { let s = freshSetup(); const seen = new Set([s.chairs[0].who]); for (let i = 0; i < 3; i++) { s = nextAnimal(s, 0); seen.add(s.chairs[0].who); } expect(seen.size).toBe(3); });
+  it('goes through every free animal', () => { let s = freshSetup(); const seen = new Set([s.chairs[0].who]); for (let i = 0; i < 3; i++) { s = nextAnimal(s, 0); seen.add(s.chairs[0].who); } expect(seen.size).toBe(3);
+    s = { ...freshSetup(), players: 2 }; const two = new Set<string>(); for (let i = 0; i < 5; i++) { s = nextAnimal(s, 0); two.add(s.chairs[0].who); expect(new Set(s.chairs.map(c => c.who)).size).toBe(4); } expect(two.size).toBe(5); });
   it('reads back what it kept, and shrugs off nonsense', () => {
     const s = { ...freshSetup(), players: 3 as const, long: true, opposite: true }; s.chairs = s.chairs.map((c, i) => (i === 1 ? { ...c, human: true, name: 'Leo' } : c));
     expect(readSetup(JSON.stringify(s))).toEqual(s);

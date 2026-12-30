@@ -54,6 +54,11 @@ export const GAME_OPTIONS: Partial<Record<GameId, OptionGroup[]>> = {
     { key: 'rounds', label: 'Rounds', choices: [{ value: '3', label: '🧟 3 rounds' }, { value: '2', label: '🧟 2 rounds' }] },
     BOARD,
   ],
+  ludo_online: [
+    { key: 'pieces', label: 'How long', choices: [{ value: '2', label: '⚡ Quick · 2 pieces' }, { value: '4', label: '🐢 Long · 4 pieces' }] },
+    { key: 'surprises', label: 'Surprises', choices: [{ value: '1', label: '🎁 With surprises' }, { value: '0', label: '🎲 Just the dice' }] },
+    { key: 'fill', label: 'Empty chairs', choices: [{ value: '1', label: '🤖 Computers join in' }, { value: '0', label: '🙂 Only us' }] },
+  ],
   team_tug: [{ key: 'mode', label: 'Mode', choices: [{ value: 'tug', label: '🪢 Team tug' }, { value: 'rocket', label: '🚀 Rocket race' }] }],
   dots_boxes: [{ key: 'difficulty', label: 'Board size', choices: [
     { value: 'small', label: '▫️ Small · 3×3' }, { value: 'medium', label: '◻️ Medium · 4×4' }, { value: 'large', label: '⬜ Large · 5×5' },

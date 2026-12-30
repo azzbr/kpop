@@ -73,9 +73,9 @@ export default function Ludo() {
   }, [status, kept, setup, me, begin]);
   const forget = () => { playClick(); keep(KEPT, null); setKept(null); setFeed(f => ({ n: f.n + 1, events: [], game: demo() })); };
 
-  const playing = status !== 'ready', mine = useCallback((p: number) => playing && live.current.feed.game.players[p].human, [playing]);
+  const playing = status !== 'ready', mine = useCallback((p: number) => playing && !!live.current.feed.game.players[p]?.human, [playing]);
   const crowd = people(feed.game.players);
-  const note = useCallback((p: number) => { const g = live.current.feed.game; return playing && g.players[p].human && crowd > 1 && g.turn === p && g.phase === 'roll' && !g.tries ? 'Your turn!' : undefined; }, [playing, crowd]);
+  const note = useCallback((p: number) => { const g = live.current.feed.game; return playing && g.players[p]?.human && crowd > 1 && g.turn === p && g.phase === 'roll' && !g.tries ? 'Your turn!' : undefined; }, [playing, crowd]);
 
   useEffect(() => {
     if (!DEBUG) return;
@@ -99,7 +99,7 @@ export default function Ludo() {
       gameId="ludo" title="Ludo" icon="🎲" xpScale={8}
       status={status} score={ending?.score ?? 0} round={round} celebrateEnd={!!ending && (ending.family || ending.title === 'You won!')}
       overTitle={ending?.title}
-      overExtra={ending && <Ranking e={ending} />}
+      overExtra={ending && <><Ranking e={ending} /><button onClick={() => { playClick(); setFeed(f => ({ n: f.n + 1, events: [], game: demo() })); setStatus('ready'); }} className="mb-3 min-h-[48px] w-full rounded-full bg-white/15 font-fredoka text-lg">👥 Change players</button></>}
       startLabel={kept ? '▶ Carry on' : '▶ Start'}
       onStart={start}
       onPause={() => { if (live.current.status === 'playing') setStatus('paused'); }}

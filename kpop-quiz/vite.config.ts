@@ -16,10 +16,10 @@ function serviceWorker(): Plugin {
     generateBundle(_options, bundle) {
       // Fonts too, so they are stored at install and after every update (the app works offline).
       // Plus Blockly's few media files (Robo Quest), which it would otherwise fetch from blockly.com.
-      // And the 3D models of Rush Runner, so the city works in the car too.
+      // And the 3D models of Rush Runner and Ludo, so they work in the car too.
       const plain = ['blockly-media', 'models/rush', 'models/ludo', 'models/ludo/faces'].flatMap(dir => {
         const at = new URL(`./public/${dir}/`, import.meta.url);
-        return existsSync(at) ? readdirSync(at).map(f => ({ url: `/${dir}/${f}`, file: new URL(f, at) })) : [];
+        return existsSync(at) ? readdirSync(at, { withFileTypes: true }).filter(f => f.isFile()).map(({ name: f }) => ({ url: `/${dir}/${f}`, file: new URL(f, at) })) : [];
       });
       const files = [...Object.keys(bundle).filter(f => /\.(js|css|woff2)$/.test(f)).map(f => `/${f}`), ...plain.map(p => p.url)].sort();
       // Built files carry a hash in their name; the plain ones don't, so their contents count too.
