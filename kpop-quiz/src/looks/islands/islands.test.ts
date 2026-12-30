@@ -33,7 +33,7 @@ describe('the camera', () => {
   it('puts a place where Three.js puts it, so signs and islands agree', () => {
     const f = frameFor(1194, 834), e = eyeFor('door', f.plan, f.door), c = new THREE.PerspectiveCamera(e.fov, f.w / f.h, 0.5, 400), v = new THREE.Vector3();
     c.position.set(e.to[0] + Math.sin(e.yaw) * Math.cos(e.pitch) * e.far, e.to[1] + Math.sin(e.pitch) * e.far, e.to[2] + Math.cos(e.yaw) * Math.cos(e.pitch) * e.far); c.lookAt(...e.to); c.setViewOffset(f.w, f.h, e.shift[0], e.shift[1], f.w, f.h); c.updateMatrixWorld();
-    for (const p of [[0, 0, 0], [3, 1.2, -4], [-7, 0, 2]] as const) { v.set(...p).project(c); const [x, y] = project(e, f.w, f.h, ...p); expect(x).toBeCloseTo((v.x * 0.5 + 0.5) * f.w, 1); expect(y).toBeCloseTo((0.5 - v.y * 0.5) * f.h, 1); }
+    for (const p of [[0, 0, 0], [3, 1.2, -4], [-7, 0, 2]] as [number, number, number][]) { v.set(...p).project(c); const [x, y] = project(e, f.w, f.h, ...p); expect(x).toBeCloseTo((v.x * 0.5 + 0.5) * f.w, 1); expect(y).toBeCloseTo((0.5 - v.y * 0.5) * f.h, 1); }
   });
   it('starts and ends a flight exactly where it should', () => {
     const f = frameFor(834, 1194), a = eyeFor('door', f.plan, f.door), b = eyeFor('sea', f.plan, f.sea);
