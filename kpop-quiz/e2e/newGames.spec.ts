@@ -47,7 +47,8 @@ test('Cloud Café: hold a tap to pour, serve a friend, the day ends with a score
   const tap = page.getByRole('group', { name: 'Taps' }).getByRole('button').first(), box = (await tap.boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
-  await expect.poll(() => run<number>(page, '__cafe', 'return g.cafe.cup.layers.length')).toBeGreaterThan(0);
+  // (Letting go at once pours nothing: a slip of the finger is not a layer.)
+  await expect.poll(() => run<number>(page, '__cafe', 'return g.cafe.cup.layers[0]?.to ?? 0'), { intervals: [100] }).toBeGreaterThan(0.1);
   await page.mouse.up();
   const level = () => run<number>(page, '__cafe', 'return g.cafe.cup.layers.at(-1).to');
   await run(page, '__cafe', 'g.hold()');
