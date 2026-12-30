@@ -34,8 +34,8 @@ const RING = `varying vec2 vUv; varying vec4 vC; uniform float uTime;
 void main() { vec2 p = vUv * 2.0 - 1.0; float r = length(p), a, k = floor(vC.a + 0.5), n = atan(p.y, p.x); vec3 c = vC.rgb;
   if (k < 0.5) { a = exp(-r * r * 4.2) * 0.62 * smoothstep(1.0, 0.75, r); gl_FragColor = vec4(vec3(0.035, 0.012, 0.03) * a, a * fract(vC.a + 0.5) * 2.0); return; } /* the soft dark under a piece */
   if (k < 1.5) { float w = 0.74 + 0.05 * sin(uTime * 6.0); a = smoothstep(0.1, 0.03, abs(r - w)); c = vec3(1.0, 0.98, 0.9) * 1.5; } /* this one can move */
-  else { float w = 0.74 + 0.05 * sin(uTime * 6.0), dash = smoothstep(-0.25, 0.1, sin(n * 9.0 - uTime * 2.4)); a = smoothstep(0.11, 0.04, abs(r - w)) * dash + smoothstep(0.76, 0.5, r) * (0.62 + 0.12 * sin(uTime * 6.0)); c = mix(c * 1.25, vec3(1.8, 1.7, 1.4), smoothstep(0.11, 0.04, abs(r - w)) * dash); if (k > 2.5) { float s = 0.4 + 0.16 * abs(cos(n * 4.0 + uTime)); a = max(a, smoothstep(s, s - 0.08, r)); c = mix(c, vec3(2.2, 1.35, 0.25), smoothstep(s, s - 0.08, r)); } } /* here it would go; with a star when somebody gets bumped */
-  gl_FragColor = vec4(c * a, a * 0.8); }`;
+  else { float w = 0.74 + 0.05 * sin(uTime * 6.0), dash = smoothstep(-0.25, 0.1, sin(n * 9.0 - uTime * 2.4)); a = smoothstep(0.11, 0.04, abs(r - w)) * dash + smoothstep(0.78, 0.6, r) * (0.8 + 0.12 * sin(uTime * 6.0)); c = mix(c * 1.15, vec3(1.8, 1.7, 1.4), smoothstep(0.11, 0.04, abs(r - w)) * dash); if (k > 2.5) { float s = 0.4 + 0.16 * abs(cos(n * 4.0 + uTime)); a = max(a, smoothstep(s, s - 0.08, r)); c = mix(c, vec3(2.2, 1.35, 0.25), smoothstep(s, s - 0.08, r)); } } /* here it would go; with a star when somebody gets bumped */
+  gl_FragColor = vec4(c * a, a * 0.95); }`;
 
 export class LudoStage extends LudoShow {
   private gl: THREE.WebGLRenderer; private scene = new THREE.Scene(); private camera = new THREE.PerspectiveCamera(FOV, 1, 4, 260);
@@ -165,8 +165,8 @@ export class LudoStage extends LudoShow {
     const g = this.game, live = this.busy || this.options.length > 0 || this.held || !!this.party || T - this.began < 1.8 || this.sparks.count > 0;
     words.setTransform(dpr, 0, 0, dpr, 0, 0); words.clearRect(0, 0, lay.w, lay.h); const k = lay.u / 100; words.save(); words.scale(k, k); this.words.draw(words, 90); words.restore();
     if (!g || !this.pawns.length) return;
-    // Nothing going on: every second picture is enough for the waves and the grass, and saves the battery.
-    this.odd = !this.odd; if (!live && !this.waiting && this.odd && this.seen > 3) return;
+    // Nothing going on: every second picture is enough for the waves, the grass and the waiting dice, and saves the battery.
+    this.odd = !this.odd; if (!live && this.odd && this.seen > 3) return;
     if (this.laid !== v.key) { this.laid = v.key; this.lookUp = v.key.endsWith('true') ? 0.62 : 0.34; this.trays.forEach((t, n) => { const [x, z] = v.at[n], r = v.wide * 0.98; t.rim.position.set(x, TABLE, z); t.rim.scale.set(r, Math.min(1.5, r), r); t.felt.position.set(x, TABLE + 0.02, z); t.felt.scale.setScalar(r); }); }
     this.tune(raw, live); this.sizeUp(lay, dpr); this.invite(g); this.aim(v, dt, calm);
     this.standPeople(g, dt, T, calm); this.moveDie(v, T, calm, raw); this.surprises(T, calm); this.party3(g, T, calm);

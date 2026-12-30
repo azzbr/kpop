@@ -63,7 +63,7 @@ export class Lens {
     if (this.plain) { this.gl.setRenderTarget(null); this.gl.render(scene, camera); return; }
     this.gl.setRenderTarget(this.full); this.gl.render(scene, camera);
     const u = this.last.uniforms, [a, b, c, d, e, f] = this.pics;
-    if (this.fancy) { this.shrink(this.full, a); this.shrink(a, c, 1.15); this.shrink(c, e); this.soften(a, b, 1.5); this.soften(c, d, 1.4); this.soften(e, f, 1.6); u.uSoft.value = a.texture; u.uGlow.value = c.texture; u.uWide.value = e.texture; }
+    if (this.fancy) { this.shrink(this.full, a); this.shrink(a, c, 1.55); this.shrink(c, e); this.soften(a, b, 1.5); this.soften(c, d, 1.4); this.soften(e, f, 1.6); u.uSoft.value = a.texture; u.uGlow.value = c.texture; u.uWide.value = e.texture; }
     u.uPic.value = this.full.texture; u.uSize.value.set(this.full.width, this.full.height); u.uTime.value = time; u.uGrain.value = this.grain; u.uFancy.value = this.fancy ? 1 : 0;
     this.pass(this.last, null);
   }

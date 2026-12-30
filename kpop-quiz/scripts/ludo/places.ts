@@ -88,7 +88,7 @@ const fence: Part[] = [{ f: any(...[-0.6, -0.2, 0.2, 0.6].map(x => (a: number, b
 /** The four lands, clockwise from the top left. */
 export const YARDS: Record<string, () => Part[]> = {
   snow: () => [...rim('#3f8cff'),
-    land((x, z) => 0.05 + 0.2 * hills(x * 0.9 + 3, z * 0.9) + 0.16 * ease(1.7, 2.6, Math.max(Math.abs(x), -z)) - 0.24 * (1 - ease(0.58, 0.74, Math.hypot((x + 1.7) / 1.25, z - 2.12))), '#f6faff', (x, _y, z, n) => blend('#dbeaff', '#ffffff', clamp(n[1] * 1.4 - 0.5 + 0.2 * noise(x * 9, z * 9))), 0.5, 0.8),
+    land((x, z) => 0.05 + 0.2 * hills(x * 0.9 + 3, z * 0.9) + 0.1 * ease(1.5, 2.2, Math.max(Math.abs(x), -z)) * (1 - ease(2.3, 2.58, Math.max(Math.abs(x), Math.abs(z)))) - 0.08 * ease(2.3, 2.58, Math.max(Math.abs(x), Math.abs(z))) - 0.24 * (1 - ease(0.58, 0.74, Math.hypot((x + 1.7) / 1.25, z - 2.12))), '#f6faff', (x, _y, z, n) => blend('#dbeaff', '#ffffff', clamp(n[1] * 1.4 - 0.5 + 0.2 * noise(x * 9, z * 9))), 0.5, 0.8),
     { f: (x, y, z) => Math.max((Math.hypot((x + 1.7) / 1.25, z - 2.12) - 0.76) * 0.9, Math.abs(y - 0.035) - 0.03), color: '#8fd0ff', rough: 0.05, ...box([-2.6, -0.01, 1.4], [-0.7, 0.08, 2.6]), cell: 0.03 },
     ...put(pine, -2.02, 0.15, -1.72, 0.98), ...put(pine, -1.22, 0.13, -2.18, 0.72, 0.8), ...put(pine, 2.22, 0.18, -2.1, 0.74, 1.9), ...put(igloo, 0.62, 0.1, -1.98, 0.74, 0.25), ...put(snowman, 2.12, 0.12, 0.18, 0.62, -0.35), ...put([rock(1)], 2.2, 0.14, 2.15, 0.9)],
   beach: () => [...rim('#ffb01f'),
