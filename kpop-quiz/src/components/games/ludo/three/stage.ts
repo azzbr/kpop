@@ -29,6 +29,8 @@ export async function fetchKit(): Promise<Kit> {
 interface View { key: string; lay: TableLayout; eye: THREE.Vector3; to: THREE.Vector3; shift: [number, number]; at: Record<number, [number, number]>; wide: number; band: [number, number] }
 /** Steps down when the pictures come too slowly: fewer pixels first, then a simpler lens, then smaller shadows. */
 const LEVELS = [{ dpr: 1.6, samples: 4, fancy: true, sun: 2048, steps: 22 }, { dpr: 1.3, samples: 4, fancy: true, sun: 2048, steps: 14 }, { dpr: 1, samples: 4, fancy: true, sun: 1024, steps: 10 }, { dpr: 1, samples: 0, fancy: false, sun: 1024, steps: 7 }];
+/** `?level=0–3` keeps one quality (tests, trying things out). */
+const ASKED = new URLSearchParams(window.location.search).get('level'), PINNED = ASKED !== null;
 const TILT = 0.62, TILT_UP = 0.5, TILT_FLAT = 0.16, FOV = 25;
 const RING = `varying vec2 vUv; varying vec4 vC; uniform float uTime;
 void main() { vec2 p = vUv * 2.0 - 1.0; float r = length(p), a, k = floor(vC.a + 0.5), n = atan(p.y, p.x); vec3 c = vC.rgb;
@@ -46,7 +48,7 @@ export class LudoStage extends LudoShow {
   private bubbles: THREE.InstancedMesh; private marks: THREE.InstancedMesh; private markLook: THREE.InstancedBufferAttribute; private glow: THREE.Mesh;
   private gifts: Record<string, THREE.InstancedMesh> = {}; private crown: THREE.Mesh; private trays: { rim: THREE.Mesh; felt: THREE.Mesh }[] = [];
   private sparks = new Sparks(); private words = new Words(); private shake = new Shake();
-  private time = 0; private last = 0; private began = 0; private fired = 0; private odd = false; private slow = 0; private seen = 0; /** `?level=0–3` starts at a certain quality (tests, trying things out). */ private level = clamp(Number(new URLSearchParams(window.location.search).get('level')) || 0, 0, 3); private dpr = 0; private w = 0; private h = 0;
+  private time = 0; private last = 0; private began = 0; private fired = 0; private odd = false; private slow = 0; private seen = 0; private level = PINNED ? clamp(Number(ASKED) || 0, 0, 3) : 0; private dpr = 0; private w = 0; private h = 0;
   private view: View | null = null; private laid = ''; private lookUp = 0.3; private flown = 0; private tall: number[][] = []; private way: number[][] = [];
   private was = { p: new THREE.Vector3(), q: new THREE.Quaternion() }; private env: THREE.Texture | null = null;
   private gone = false; private onLost: () => void;
@@ -168,7 +170,7 @@ export class LudoStage extends LudoShow {
     // Nothing going on: every second picture is enough for the waves, the grass and the waiting dice, and saves the battery.
     this.odd = !this.odd; if (!live && this.odd && this.seen > 3) return;
     if (this.laid !== v.key) { this.laid = v.key; this.lookUp = v.key.endsWith('true') ? 0.62 : 0.34; this.trays.forEach((t, n) => { const [x, z] = v.at[n], r = v.wide * 0.98; t.rim.position.set(x, TABLE, z); t.rim.scale.set(r, Math.min(1.5, r), r); t.felt.position.set(x, TABLE + 0.02, z); t.felt.scale.setScalar(r); }); }
-    this.tune(raw, live); this.sizeUp(lay, dpr); this.invite(g); this.aim(v, dt, calm);
+    this.tune(raw); this.sizeUp(lay, dpr); this.invite(g); this.aim(v, dt, calm);
     this.standPeople(g, dt, T, calm); this.moveDie(v, T, calm, raw); this.surprises(T, calm); this.party3(g, T, calm);
     const [mx, mz] = MIDS[g.players[this.turn].corner]; this.glow.position.set(mx, 0.335, mz); ((this.glow.material as THREE.ShaderMaterial).uniforms.uC.value as THREE.Color).set(LANDS[g.players[this.turn].corner].color); this.glow.visible = g.phase !== 'over';
     this.sparks.show(put => this.dizzy(put, T));
@@ -183,10 +185,11 @@ export class LudoStage extends LudoShow {
     const L = LEVELS[this.level], d = Math.min(dpr, L.dpr); if (lay.w === this.w && lay.h === this.h && d === this.dpr) return;
     this.w = lay.w; this.h = lay.h; this.dpr = d; this.gl.setPixelRatio(d); this.gl.setSize(lay.w, lay.h, false); this.lens.size(Math.round(lay.w * d), Math.round(lay.h * d), L.samples); this.stillFor = 0;
   }
-  /** About a second and a half of slow pictures: one step down. */
-  private tune(raw: number, live: boolean) {
-    if (!live || raw > 0.4 || this.seen < 20 || this.level >= LEVELS.length - 1) return;
-    this.slow = clamp(this.slow + (raw > 1 / 42 ? raw : -raw * 1.2), 0, 9); if (this.slow < 1.5) return;
+  /** About a second and a half of slow pictures: one step down. Still far too slow on the last step: the drawn board. */
+  private tune(raw: number) {
+    if (PINNED || raw > 1.5 || this.seen < 12) return;
+    const last = this.level >= LEVELS.length - 1; this.slow = clamp(this.slow + (raw > (last ? 1 / 15 : 1 / 42) ? Math.min(raw, 0.5) : -raw * 1.2), 0, 9); if (this.slow < (last ? 3 : 1.5)) return;
+    if (last) { this.slow = 0; this.onLost(); return; }
     this.slow = 0; this.seen = 4; this.level++; const L = LEVELS[this.level]; this.dpr = 0; this.lens.fancy = L.fancy; (this.board.smoke.material as THREE.ShaderMaterial).uniforms.uSteps.value = L.steps;
     if (this.sun.shadow.mapSize.x !== L.sun) { this.sun.shadow.mapSize.setScalar(L.sun); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; }
   }

@@ -28,8 +28,9 @@ test('choose who plays, throw the dice, pick a piece', async ({ page }) => {
   await expect(page.getByRole('button', { name: /^Leo is a frog/ })).toBeVisible();
   await page.getByRole('button', { name: '▶ Start' }).click();
 
-  // Mia first: press the dice, shake, let go.
+  // Mia first: press the dice, shake, let go. (The start card catches taps until it has faded away.)
   await expect.poll(() => run<string>(page, 'return g.status')).toBe('playing');
+  await expect(page.getByTestId('game-card')).toHaveCount(0);
   await run(page, 'g.hold(); g.put(x => { x.turn = 0; x.phase = "roll"; x.players[0].at = [4, 20]; x.players[1].at = [-1, 30]; x.goodies = []; })');
   await expect(table(page)).toHaveAttribute('data-ready', 'roll');
   const dice = page.getByTestId('dice'), box = (await dice.boundingBox())!, before = await run<number>(page, 'return g.n');
@@ -98,8 +99,9 @@ test('the 3D table stands, and a whole turn can be played on it', async ({ page 
   await run(page, 'g.hold(); g.put(x => { x.turn = 0; x.phase = "move"; x.dice = 5; x.goodies = []; x.players[0].at = [4, 20]; })');
   await expect(table(page)).toHaveAttribute('data-ready', 'move', { timeout: 30_000 });
   await expect.poll(() => run<number>(page, 'return g.scene.info().calls')).toBeGreaterThan(20);
-  // The camera has to stand still before a tap can be aimed.
-  await page.waitForTimeout(2500);
+  // The camera has to stand still before a tap can be aimed (it swings in at the start, in the table's own time).
+  await expect.poll(() => run<number>(page, 'return g.scene.time - g.scene.began'), { timeout: 60_000 }).toBeGreaterThan(1.7);
+  await expect(page.getByTestId('game-card')).toHaveCount(0);
   const at = await run<[number, number]>(page, 'return g.scene.spot(0, 1)'), board = (await table(page).boundingBox())!;
   expect(at[0]).toBeGreaterThan(0); expect(at[0]).toBeLessThan(board.width); expect(at[1]).toBeGreaterThan(0); expect(at[1]).toBeLessThan(board.height);
   await page.mouse.click(board.x + at[0], board.y + at[1]);
