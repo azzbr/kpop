@@ -8,6 +8,8 @@ import type { ClubMember } from '../../online/clubLogic';
 import { safeName } from '../../online/names';
 import { playClick, playUnlock, playWin, playNote, playPop } from '../../utils/sounds';
 import OnlineCount from '../ui/OnlineCount';
+import InviteCard from './InviteCard';
+import { askForRoom, askedForRoom, invite as invitedTo, setInvite } from '../../online/invite';
 import ClubPanel from './ClubPanel';
 import TypeBox from './TypeBox';
 import BalloonPop from './BalloonPop';
@@ -129,6 +131,20 @@ const OnlineHub: React.FC = () => {
     setScreen(s => (s === 'lobby' ? 'menu' : s));
     return JOIN_ERRORS[r];
   };
+
+  // Came in through a link, a scan or the code box on the first screen: straight into that room, as soon
+  // as there is a name to show.
+  const asked = useRef(invitedTo()), wantsRoom = useRef(askedForRoom());
+  useEffect(() => {
+    if (!name || editingName || savedRoom()) return;
+    // "Make a room" on the home page: no second button to press here.
+    if (wantsRoom.current) { wantsRoom.current = false; askForRoom(false); if (!asked.current) { handleCreate(); return; } }
+    const code = asked.current;
+    if (!code) return;
+    asked.current = null; setInvite(null);
+    joinCode(code).then(err => { if (err) setJoinError(err); });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [name, editingName]);
 
   // ---- Club ----
   const [activeClub, setActiveClub] = useState<string | null>(null);
@@ -532,10 +548,7 @@ const OnlineHub: React.FC = () => {
               </div>
             )}
             <div className={`${panel} mb-6 text-center`}>
-              <div className="font-nunito text-lg text-teal-200 mb-1">{clubs.length ? 'Club friends can ask to join — or share the code:' : 'Tell your friends to join with code:'}</div>
-              <div className="font-fredoka font-bold text-5xl md:text-7xl tracking-[0.35em] text-amber-300 select-all">
-                {room.code}
-              </div>
+              <InviteCard code={room.code ?? ''} clubs={clubs.length > 0} locked={room.meta.locked} />
               {room.isHost && (
                 <button type="button" onClick={() => { playClick(); room.setLocked(!room.meta.locked); }}
                   className={`mt-3 min-h-[48px] px-5 rounded-full font-fredoka text-lg ${room.meta.locked ? 'bg-amber-400 text-stone-900' : 'bg-white/15'}`}>

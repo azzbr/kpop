@@ -6,9 +6,12 @@ import './events/halloween.css'
 import './events/winter.css'
 import App from './App.tsx'
 import { initAppInstall, markUpdateReady } from './utils/appInstall'
+import { readInvite } from './online/invite'
 
 // First, so the browser's install event is never missed.
 initAppInstall()
+// ?join=CODE: a friend's room (their link, or the square they show).
+readInvite()
 
 // Canvas games draw with "Fredoka", but canvas text doesn't make the browser fetch a font: ask for it.
 document.fonts?.load('bold 16px Fredoka').catch(() => { /* falls back to sans-serif */ })

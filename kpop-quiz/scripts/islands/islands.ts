@@ -88,10 +88,10 @@ const mountain = (): Part[] => {
   const rockOf: Sdf = (x, y, z) => { const a = atan2(z, x), r = hypot(x, z), h = 2.15, t = clamp(y / h), R = 1.42 * (1 - t) ** 1.25 + 0.06, edges = 0.11 * abs(sin(a * 2.5 + 0.7 * sin(y * 2.4))) + 0.05 * abs(sin(a * 6 + y * 3)) + 0.05 * (noise(a * 3 + 7, y * 5) - 0.5); return max((r - R + edges * (1 - t * 0.6)) * 0.55, y - h, -y - 0.2); };
   const side: Sdf = (x, y, z) => { const a = atan2(z, x), r = hypot(x - 1.0, z - 0.05), h = 1.12, t = clamp(y / h), R = 0.72 * (1 - t) ** 1.2 + 0.05; return max((r - R + 0.09 * abs(sin(a * 5 + y * 3))) * 0.55, y - h, -y - 0.2); };
   const all = melt(0.14, rockOf, side), cave = any(rod([-0.05, 0.12, 0.7], [-0.05, 0.12, 2], 0.3), ball(-0.05, 0.2, 0.72, 0.34)), f = carve(all, cave, 0.05);
-  const snowLine = (x: number, z: number) => 1.08 + 0.16 * sin(atan2(z, x) * 5) + 0.12 * (noise(x * 5, z * 5) - 0.5), low = (x: number, z: number) => 0.78 + 0.06 * sin(x * 20);
+  const snowLine = (x: number, z: number) => 1.08 + 0.16 * sin(atan2(z, x) * 5) + 0.12 * (noise(x * 5, z * 5) - 0.5), low = (x: number) => 0.78 + 0.06 * sin(x * 20);
   return [
     { f, color: '#7f8fb8', paint: (x, y, z, n) => blend(blend('#56679a', '#9fb0d6', clamp(noise(x * 5 + 3, y * 7 + z * 4) * 0.8 + n[1] * 0.35)), '#c8d5f2', clamp(y - 1) * 0.4), rough: 0.88, grain: 1, ...box([-1.55, -0.15, -1.5], [1.75, 2.2, 1.5]), cell: 0.034 },
-    { f: (x, y, z) => max(all(x, y, z) - 0.05 - 0.02 * noise(x * 6, z * 6), hypot(x - 1, z) < 0.6 ? low(x, z) - y : snowLine(x, z) - y) * 0.8, color: '#ffffff', rough: 0.5, grain: 0.7, ...box([-0.95, 0.7, -0.95], [1.5, 2.26, 0.95]), cell: 0.03 },
+    { f: (x, y, z) => max(all(x, y, z) - 0.05 - 0.02 * noise(x * 6, z * 6), hypot(x - 1, z) < 0.6 ? low(x) - y : snowLine(x, z) - y) * 0.8, color: '#ffffff', rough: 0.5, grain: 0.7, ...box([-0.95, 0.7, -0.95], [1.5, 2.26, 0.95]), cell: 0.03 },
     { f: both(cave, (x, y, z) => all(x, y, z) + 0.34), color: '#2c2f6b', rough: 0.9, glow: 0.05, ...box([-0.5, -0.1, 0.2], [0.4, 0.62, 1.2]) },
   ];
 };
@@ -259,3 +259,6 @@ export const MOVERS: Record<string, () => Part[]> = {
     { f: any(rod([0.56, 0.47, 0.2], [0.59, 0.58, 0.2], 0.016), egg(0.65, 0.56, 0.2, 0.065, 0.02, 0.03)), color: '#4f9f3f', rough: 0.5, ...box([0.52, 0.44, 0.15], [0.74, 0.62, 0.25]), cell: 0.0105 },
   ],
 };
+
+/** Things that also stand in the covers of the games (scripts/buildCoverModels.ts). */
+export const PROPS: Record<string, Part[]> = { joystick, question, books, drum, xylophone, brush, pot: pot('#ff4b6e'), pencil: pencil('#ff7a2e', 1.25), tent: tent('#ff4f9a', '#fff7ef'), balloons, cottage, jigsaw: [jigsaw('#3d8bff')], stage };

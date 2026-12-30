@@ -6,6 +6,7 @@ import { useGameStore } from '../../store';
 import { useSafeTimeout } from '../../utils/useSafeTimeout';
 import { playClick, playUnlock } from '../../utils/sounds';
 import { SECRETS } from '../../data/secrets';
+import { invite, setInvite } from '../../online/invite';
 
 const FUN_FACTS = [
   "🐙 An octopus has three hearts and blue blood!",
@@ -36,6 +37,8 @@ export function useWelcome() {
   const [djMode, setDjMode] = useState(false);
   const [secretToast, setSecretToast] = useState<string | null>(null);
   const [hint, setHint] = useState<Letter | null>(null);
+  /** A friend's room she was asked into (?join=CODE, or the code box). */
+  const [room, setRoom] = useState(invite);
 
   const { setUserName, setGameState, findSecret, openSecret } = useGameStore();
   const later = useSafeTimeout();
@@ -77,9 +80,10 @@ export function useWelcome() {
       found('huntrx');
       setGameState('huntrx_splash');
     } else {
-      setGameState('game_mode');
+      setGameState(room ? 'online_hub' : 'game_mode');
     }
   };
+  const joinRoom = (code: string | null) => { setInvite(code); setRoom(code); };
 
   const tapQ = () => {
     playClick();
@@ -119,6 +123,8 @@ export function useWelcome() {
   return {
     /** The name box. Put `submit` on the <form>, so the button is type="submit". */
     name: inputName, setName: setInputName, submit: handleSubmit,
+    /** The room she goes to when she submits, instead of the home page. `joinRoom(null)` forgets it. */
+    room, joinRoom,
     /** She typed HUNTR/X: the button becomes a way into a secret. */
     huntrx: huntrxMode,
     /** The F and A of "Fun Quest Arcade" open hidden rooms; `opening` is the one being opened (600 ms). */

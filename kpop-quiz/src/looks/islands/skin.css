@@ -1,0 +1,107 @@
+/* Islands: the font, the 3D layer behind the pages, and the frame round every game and tool.
+ * Every rule starts with [data-look="islands"], so nothing here touches the classic look. */
+@font-face {
+  font-family: 'Bagel Fat One';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('./fonts/bagel-fat-one-latin-ext-400-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Bagel Fat One';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('./fonts/bagel-fat-one-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* The safe edges of the screen, so frame.ts can read them. */
+:root[data-look="islands"] { --page: #0c93c9; --isl-t: env(safe-area-inset-top, 0px); --isl-b: env(safe-area-inset-bottom, 0px); --isl-l: env(safe-area-inset-left, 0px); --isl-r: env(safe-area-inset-right, 0px); }
+[data-look="islands"] .isl-world { position: fixed; inset: 0; z-index: 0; overflow: hidden; opacity: 0; transition: opacity .6s; pointer-events: none; }
+[data-look="islands"] .isl-world canvas { position: absolute; left: 0; top: 0; display: block; }
+
+/* ---- The frame round every screen that isn't this look's own page ---- */
+
+/* Under the sea: the text on it is white, pale violet and yellow, so it stays deep. A theme picked in
+ * the Theme Lab wins over it. */
+:root[data-look="islands"][data-theme="default"],
+:root[data-look="islands"]:not([data-theme]) {
+  --arcade-glow-1: rgba(84, 214, 236, .20);
+  --arcade-glow-2: rgba(38, 150, 214, .22);
+  --arcade-1: #0d5a99;
+  --arcade-2: #0a3f78;
+  --arcade-3: #07264e;
+}
+:root[data-look="islands"] body:has(.isl-page) { background: #0c93c9 !important; }
+:root[data-look="islands"][data-theme="default"] .arcade-bg,
+:root[data-look="islands"]:not([data-theme]) .arcade-bg {
+  background-image:
+    radial-gradient(60% 34% at 22% 0%, rgba(120, 226, 244, .32), transparent 70%),
+    linear-gradient(104deg, transparent 18%, rgba(150, 236, 255, .10) 22%, transparent 31%, transparent 42%, rgba(150, 236, 255, .08) 47%, transparent 58%),
+    linear-gradient(#0f66a8, #0a4480 42%, #07264e);
+  background-color: #07264e;
+}
+
+/* The bar of a game and the header of a tool. */
+[data-look="islands"] .fq-game > .fq-bar { background: linear-gradient(rgba(5, 32, 66, .72), rgba(5, 32, 66, .42)); }
+[data-look="islands"] .fq-title { font-family: 'Bagel Fat One', 'Fredoka One', sans-serif; font-weight: 400; }
+[data-look="islands"] .fq-screen .fq-title { font-size: clamp(1.5rem, 4.4vw, 2.4rem); line-height: 1.15; }
+[data-look="islands"] .App [data-back]:not(.isl-round) { background: #fffaf0; color: #12304c; box-shadow: inset 0 2px 0 #fff, 0 4px 0 #b9ccd6; font-weight: 700; }
+[data-look="islands"] .fq-back { padding-inline: 18px; }
+[data-look="islands"] .fq-round { background: rgba(255, 255, 255, .18); min-width: 52px; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .3), 0 4px 0 rgba(3, 22, 48, .55); }
+[data-look="islands"] :is(.fq-back, .fq-round, .fq-play, .fq-quiet, .fq-room) { transition: transform .28s cubic-bezier(.3, 1.5, .5, 1), box-shadow .28s cubic-bezier(.3, 1.5, .5, 1); }
+[data-look="islands"] :is(.fq-back, .fq-round, .fq-quiet, .fq-room):active { transform: translateY(4px); box-shadow: none; transition-duration: .06s; }
+[data-look="islands"] :is(.fq-back, .fq-round, .fq-play, .fq-quiet, .fq-room):focus-visible { outline: 4px solid #ffd75e; outline-offset: 3px; }
+
+/* Start, pause and the end of a round: a glazed plate with a white rim. */
+[data-look="islands"] .fq-card {
+  background: radial-gradient(90% 46% at 50% 0%, rgba(90, 210, 236, .5), transparent 72%), linear-gradient(#14569a, #0b2f63);
+  border: 5px solid #fffaf0;
+  border-radius: 40px;
+  box-shadow: 0 8px 0 #c3d5dc, 0 30px 60px rgba(0, 18, 44, .55);
+  padding: 26px;
+}
+[data-look="islands"] .fq-card h2 { font-family: 'Bagel Fat One', 'Fredoka One', sans-serif; font-weight: 400; font-size: 2.2rem; line-height: 1.05; }
+[data-look="islands"] .fq-card > .text-6xl:first-child { filter: drop-shadow(0 8px 8px rgba(0, 18, 44, .4)); }
+[data-look="islands"] .fq-play {
+  background: linear-gradient(#4bd873, #1fae4d);
+  color: #fff;
+  font-family: 'Bagel Fat One', 'Fredoka One', sans-serif;
+  font-weight: 400;
+  min-height: 68px;
+  border-radius: 26px;
+  text-shadow: 0 2px 0 rgba(0, 70, 25, .5);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, .5), 0 7px 0 #0e7d33, 0 14px 22px rgba(0, 18, 44, .35);
+}
+[data-look="islands"] .fq-play:active { transform: translateY(7px); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .5), 0 0 0 #0e7d33; transition-duration: .06s; }
+[data-look="islands"] .fq-quiet { background: rgba(255, 255, 255, .16); border-radius: 22px; min-height: 54px; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .22), 0 4px 0 rgba(3, 22, 48, .5); margin-top: 6px; }
+[data-look="islands"] .fq-score { font-family: 'Bagel Fat One', 'Fredoka One', sans-serif; font-weight: 400; font-size: 3.8rem; line-height: 1; text-shadow: 0 4px 0 rgba(3, 22, 48, .5); }
+
+/* The games inside a menu (Quiz Arena, Duels, Chess Academy). */
+[data-look="islands"] .fq-room { background: linear-gradient(#8a6bff, #6340ec); border: 0; border-radius: 30px; box-shadow: inset 0 3px 0 rgba(255, 255, 255, .4), 0 7px 0 #3f22b4, 0 14px 24px rgba(0, 18, 44, .3); }
+[data-look="islands"] .fq-room:nth-child(4n+2) { background: linear-gradient(#ef4f86, #cc2560); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .4), 0 7px 0 #8e1140, 0 14px 24px rgba(0, 18, 44, .3); }
+[data-look="islands"] .fq-room:nth-child(4n+3) { background: linear-gradient(#1a9b55, #0c7a3d); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .4), 0 7px 0 #065227, 0 14px 24px rgba(0, 18, 44, .3); }
+[data-look="islands"] .fq-room:nth-child(4n) { background: linear-gradient(#2f7de0, #175cb8); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .4), 0 7px 0 #0b3c80, 0 14px 24px rgba(0, 18, 44, .3); }
+[data-look="islands"] .fq-room h2 { font-family: 'Bagel Fat One', 'Fredoka One', sans-serif; font-weight: 400; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-look="islands"] :is(.fq-back, .fq-round, .fq-play, .fq-quiet, .fq-room) { transition: none; }
+}
+
+/* ---- What floats over this look's own pages ---- */
+
+/* The music button: a shell-white tile in the corner that is free. */
+[data-look="islands"] .isl-page ~ div > button[aria-label^="Music:"] { width: 52px; height: 52px; background: #fffaf0; border: 0; box-shadow: inset 0 2px 0 #fff, 0 4px 0 #cfdde2, 0 8px 16px rgba(4, 50, 90, .28); opacity: 1; backdrop-filter: none; -webkit-backdrop-filter: none; }
+[data-look="islands"] .isl-page ~ div.right-2 { right: calc(env(safe-area-inset-right, 0px) + 20px); top: calc(env(safe-area-inset-top, 0px) + 90px); transform: none; }
+[data-look="islands"] .isl-page.isl-door ~ div.right-2 { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); }
+[data-look="islands"] .isl-page.has-sheet ~ div.right-2 { display: none; }
+[data-look="islands"] .isl-page.in-room.is-up ~ div.right-2 { top: calc(env(safe-area-inset-top, 0px) + 18px); }
+[data-look="islands"] .isl-page.in-room:is(.is-side, .is-flat) ~ div.right-2 { right: auto; left: calc(env(safe-area-inset-left, 0px) + 18px); top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); }
+[data-look="islands"] .isl-page.is-phone ~ div.right-2 { right: 10px; top: calc(env(safe-area-inset-top, 0px) + 108px); }
+[data-look="islands"] .isl-page.is-phone.isl-door ~ div.right-2 { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 8px); }
+[data-look="islands"] .isl-page.is-phone.in-room ~ div.right-2 { right: 10px; left: auto; top: calc(env(safe-area-inset-top, 0px) + 8px); bottom: auto; }
+[data-look="islands"] .isl-page ~ div > button[aria-label^="Music:"].animate-pulse { animation: none; background: #ffd75e; }
+[data-look="islands"] .isl-page ~ button[aria-label^="Hidden"] { background: rgba(255, 250, 240, .92); border-radius: 50%; }
+[data-look="islands"] .isl-online { background: rgba(255, 250, 240, .92); color: #12304c; font-weight: 800; padding: 9px 16px; border-radius: 99px; }

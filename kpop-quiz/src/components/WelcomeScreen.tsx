@@ -9,7 +9,7 @@ import type { Letter } from './home/useWelcome';
 const WelcomeScreen: React.FC = () => {
   const {
     name: inputName, setName: setInputName, submit: handleSubmit, huntrx: huntrxMode, openLetter, opening, tapQ,
-    fact: factBubble, tapJoystick, taps: noteClicks, dj: djMode, hint, toast: secretToast, secretHQ,
+    fact: factBubble, tapJoystick, taps: noteClicks, dj: djMode, hint, toast: secretToast, secretHQ, room,
   } = useWelcome();
 
   const letterBtn = (l: Letter, onTap: () => void, label: string) => (
@@ -185,7 +185,7 @@ const WelcomeScreen: React.FC = () => {
                 : 'btn-kid'
             }`}
           >
-            {huntrxMode ? '⭐ Enter Superstar Mode!' : 'Let\'s Play! 🚀'}
+            {huntrxMode ? '⭐ Enter Superstar Mode!' : room ? `Join room ${room}! 🚀` : 'Let\'s Play! 🚀'}
           </motion.button>
         </motion.form>
 

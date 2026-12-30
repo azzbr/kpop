@@ -16,12 +16,12 @@ function serviceWorker(): Plugin {
     generateBundle(_options, bundle) {
       // Fonts too, so they are stored at install and after every update (the app works offline).
       // Plus Blockly's few media files (Robo Quest), which it would otherwise fetch from blockly.com.
-      // And the 3D models of Rush Runner and Ludo, so they work in the car too.
-      const plain = ['blockly-media', 'models/rush', 'models/ludo', 'models/ludo/faces'].flatMap(dir => {
+      // And the 3D models of Rush Runner, Ludo and the islands, and the pictures of the games, so they work in the car too.
+      const plain = ['blockly-media', 'models/rush', 'models/ludo', 'models/ludo/faces', 'models/islands', 'models/islands/pictures'].flatMap(dir => {
         const at = new URL(`./public/${dir}/`, import.meta.url);
         return existsSync(at) ? readdirSync(at, { withFileTypes: true }).filter(f => f.isFile()).map(({ name: f }) => ({ url: `/${dir}/${f}`, file: new URL(f, at) })) : [];
       });
-      const files = [...Object.keys(bundle).filter(f => /\.(js|css|woff2)$/.test(f)).map(f => `/${f}`), ...plain.map(p => p.url)].sort();
+      const files = [...Object.keys(bundle).filter(f => /\.(js|css|woff2|webp)$/.test(f)).map(f => `/${f}`), ...plain.map(p => p.url)].sort();
       // Built files carry a hash in their name; the plain ones don't, so their contents count too.
       const hash = createHash('sha1').update(files.join('|'));
       for (const p of plain) hash.update(readFileSync(p.file));

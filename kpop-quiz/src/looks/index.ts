@@ -1,5 +1,5 @@
 // The looks of the site. Classic is the one everybody has; the others are switched on with
-// ?look=paper | market | shapes (?look=classic goes back), or in the Grown-ups corner once they are
+// ?look=paper | market | shapes | islands (?look=classic goes back), or in the Grown-ups corner once they are
 // ready. Each look is a folder of its own: see design/looks/README.md.
 import { useLayoutEffect, useSyncExternalStore } from 'react';
 import { LOOK_KEY, startLook } from './lookRules';
@@ -8,8 +8,9 @@ import type { Look } from './types';
 import paper from './paper/look';
 import market from './market/look';
 import shapes from './shapes/look';
+import islands from './islands/look';
 
-export const LOOKS: Record<LookId, Look> = { paper, market, shapes };
+export const LOOKS: Record<LookId, Look> = { paper, market, shapes, islands };
 
 const save = (id: LookId | null) => {
   try { if (id) localStorage.setItem(LOOK_KEY, id); else localStorage.removeItem(LOOK_KEY); } catch { /* storage blocked */ }

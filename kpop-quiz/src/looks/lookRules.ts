@@ -1,5 +1,5 @@
 // Which look is on, without React or the looks themselves (so it can be tested).
-export const LOOK_IDS = ['paper', 'market', 'shapes'] as const;
+export const LOOK_IDS = ['paper', 'market', 'shapes', 'islands'] as const;
 export type LookId = (typeof LOOK_IDS)[number];
 /** Saved on the device (it travels with 🔁 Move progress). Missing = the classic look. */
 export const LOOK_KEY = 'look';

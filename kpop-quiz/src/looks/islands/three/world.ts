@@ -86,14 +86,13 @@ export class World {
   }
 
   // ── what the page asks for ──
-  /** The size of the page, and the part of it that is free for the world. */
-  size(w: number, h: number, room: Room) {
-    const same = w === this.plan.w && h === this.plan.h && (['x', 'y', 'w', 'h'] as const).every(k => Math.abs(room[k] - this.room[k]) < 1); if (same) return;
-    this.plan = planFor(w, h, room); this.room = room; this.goal = eyeFor(this.where, this.plan, room); if (this.flight >= 1) this.eye = this.from = this.goal; this.lay(); this.tighten();
-    if (!this.leap) this.stand();
+  /** The size of the page; `open` = what is free for the whole sea, `room` = what is free right now. */
+  size(w: number, h: number, open: Room, room: Room) {
+    this.plan = planFor(w, h, open); this.room = room; this.goal = eyeFor(this.where, this.plan, room); this.eye = this.from = this.goal; this.flight = 1; this.lay(); this.tighten(); this.leap = null; this.stand(); this.wake(0.5);
   }
   go(where: Where, room: Room, quick = false) {
-    const was = this.where; this.room = room; this.where = where; this.from = this.eye; this.goal = eyeFor(where, this.plan, room); this.flight = 0; this.flightTime = quick ? 0.001 : REDUCED() ? 0.001 : was === 'door' ? 1.9 : where === 'door' ? 1.4 : 1.05; if (quick) { this.eye = this.from = this.goal; this.flight = 1; }
+    const was = this.where; this.room = room; this.where = where; this.from = this.eye; this.goal = eyeFor(where, this.plan, room); this.flight = 0; this.flightTime = was === 'door' ? 1.9 : where === 'door' ? 1.4 : 1.05;
+    if (quick || REDUCED()) { this.eye = this.from = this.goal; this.flight = 1; }
     const to = where === 'door' ? 'raft' : where === 'sea' ? (this.meAt === 'raft' ? 'arcade' : this.meAt) : where;
     if (to !== this.meAt) { const before = this.spotOf(this.meAt); this.meAt = to; if (quick || REDUCED()) this.stand(); else this.jump(before, this.spotOf(to), was === 'door' ? 1.45 : 0.95); }
     this.wake(3); this.tighten();
