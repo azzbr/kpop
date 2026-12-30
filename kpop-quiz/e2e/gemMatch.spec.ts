@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { openApp, enterName, grid, openTile, readSave, watchErrors } from './helpers';
+import { openApp, enterName, challengeDay, grid, openTile, readSave, watchErrors } from './helpers';
 
 // 💎 Gem Match through its ?debug hook (window.__gems): levels with goals, and the 60-second game.
 
@@ -105,7 +105,8 @@ test('Gem Match 60 seconds: the choice stays, points count, the clock ends the r
 });
 
 test('on a Gem Match challenge day the card opens the 60-second game, and a good score completes it', async ({ page }) => {
-  await page.clock.install({ time: new Date(2027, 0, 27, 17, 0) });
+  const day = challengeDay('sparkle_match');
+  await page.clock.install({ time: day.time });
   await openApp(page, '/?debug&seed=3&nosw', { seed: { gem_mode: 'levels' } });
   await enterName(page, 'Mia');
   await page.getByRole('button', { name: /Score 800 in 60 seconds of Gem Match/ }).click();
@@ -117,5 +118,5 @@ test('on a Gem Match challenge day the card opens the 60-second game, and a good
   await page.evaluate(() => window.__gems!.wait(61 * 60));
   await expect(page.getByText("Time's up!")).toBeVisible();
   expect((await readSave(page))?.state.highScores?.sparkle_match ?? 0).toBeGreaterThan(800);
-  expect((await readSave(page))?.state.dailyDoneDate).toBe('2027-01-27');
+  expect((await readSave(page))?.state.dailyDoneDate).toBe(day.key);
 });

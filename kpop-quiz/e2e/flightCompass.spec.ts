@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { openApp, enterName, grid, openTile, watchErrors, readSave } from './helpers';
+import { openApp, enterName, challengeDay, grid, openTile, watchErrors, readSave } from './helpers';
 
 // ✈️ Flight Compass: the family's own geography game. ?debug's window.__flight aims the dial
 // (aimTrue = the exact great-circle bearing) and locks, so a route can be flown without a finger.
@@ -72,8 +72,8 @@ test('daily route: ten cities flown by the true heading pay out with stars, XP a
 });
 
 test('on a Flight Compass challenge day the grid card opens the game and a good route completes it', async ({ page }) => {
-  // 11 Jan 2027 is one of the days the daily challenge picks "Score 700 in Flight Compass".
-  await page.clock.install({ time: new Date(2027, 0, 11, 17, 0) });
+  const day = challengeDay('flight_compass');
+  await page.clock.install({ time: day.time });
   await openApp(page, '/?debug&nosw');
   await enterName(page, 'Mia');
   const card = page.getByRole('button', { name: /Daily challenge/ });
@@ -83,7 +83,7 @@ test('on a Flight Compass challenge day the grid card opens the game and a good 
   await page.evaluate(() => window.__flight!.setReduceMotion(true));
   await flyDailyRoute(page);
   await expect(page.getByText('10 of 10 cities on course')).toBeVisible();
-  expect((await readSave(page))?.state.dailyDoneDate).toBe('2027-01-11');
+  expect((await readSave(page))?.state.dailyDoneDate).toBe(day.key);
 
   await page.getByRole('button', { name: '🧭 Flight Compass home' }).click();
   await page.locator('[data-back]').first().click();

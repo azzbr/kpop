@@ -23,7 +23,7 @@ test('Main Street: through a door, on to the house next door, and back out to th
   const errors = watchErrors(page);
   await town(page);
   const door = (id: string) => page.locator(`[data-room="${id}"]`);
-  await expect(door('puzzle')).toContainText('15 games');
+  await expect(door('puzzle')).toContainText(`${TILES.filter(t => t.category === 'puzzle').length} games`);
   await door('arcade').click();
   await expect(heading(page, 'Arcade').first()).toBeVisible();
   await expect(page.locator('[data-game]')).toHaveCount(TILES.filter(t => t.category === 'arcade').length);

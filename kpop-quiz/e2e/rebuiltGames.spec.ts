@@ -51,6 +51,7 @@ test('Quiz Tower Defense: answer, build with two taps, start a wave, use the rai
   const errors = watchErrors(page);
   await open(page, /^Tower Defense$/);
   await page.getByRole('button', { name: 'Skip and build' }).click();
+  await expect(page.getByRole('button', { name: 'Skip and build' })).toHaveCount(0); // the question has faded away
   await run(page, 'g.giveCoins(200); g.hold(true);');
   // Tap a square of the lawn, choose a tower, tap again to build.
   const [x, y] = await run<[number, number]>(page, 'return g.spot(5, 2)'), box = (await page.locator('canvas').first().boundingBox())!;

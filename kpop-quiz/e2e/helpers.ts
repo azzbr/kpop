@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { challengeFor } from '../src/utils/dailyChallenge';
 
 export const SAVE_KEY = 'funquest-save';
 
@@ -34,6 +35,15 @@ export function watchErrors(page: Page) {
     errors.push(`console: ${text}`);
   });
   return errors;
+}
+
+/** The first day from 10 January 2027 on whose daily challenge is this game (the days shift when a game joins). */
+export function challengeDay(gameId: string): { time: Date; key: string } {
+  for (let d = 10; d < 400; d++) {
+    const time = new Date(2027, 0, d, 17, 0), key = `${time.getFullYear()}-${String(time.getMonth() + 1).padStart(2, '0')}-${String(time.getDate()).padStart(2, '0')}`;
+    if (challengeFor(key).gameId === gameId) return { time, key };
+  }
+  throw new Error(`No day with a challenge for ${gameId}`);
 }
 
 export const grid = (page: Page) => page.getByText('Pick a game.');
