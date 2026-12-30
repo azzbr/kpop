@@ -5,13 +5,13 @@ import type { Part, Sdf, V } from './sculpt';
 import { ease, hills, levelled, meadow, noise, rounded } from '../../src/components/games/ludo/three/hills';
 
 const box = (lo: V, hi: V) => ({ lo, hi });
-const at = (p: Part, x: number, y: number, z: number, s = 1, ry = 0): Part => {
+export const at = (p: Part, x: number, y: number, z: number, s = 1, ry = 0): Part => {
   const r = Math.max(...p.lo.map(Math.abs), ...p.hi.map(Math.abs)) * (ry ? 1.42 : 1), lo: V = ry ? [-r, p.lo[1], -r] : p.lo, hi: V = ry ? [r, p.hi[1], r] : p.hi, paint = p.paint, c = Math.cos(ry), n = Math.sin(ry);
   return { ...p, f: move(p.f, x, y, z, s, ry), lo: lo.map((v, i) => v * s + [x, y, z][i]) as V, hi: hi.map((v, i) => v * s + [x, y, z][i]) as V, cell: (p.cell ?? 0.022) * s, paint: paint && ((a, b, d, m) => { const q = (a - x) / s, w = (d - z) / s; return paint(q * c - w * n, (b - y) / s, q * n + w * c, m); }) };
 };
-const put = (l: Part[], x: number, y: number, z: number, s = 1, ry = 0) => l.map(p => at(p, x, y, z, s, ry));
+export const put = (l: Part[], x: number, y: number, z: number, s = 1, ry = 0) => l.map(p => at(p, x, y, z, s, ry));
 
-const blend = (a: string, b: string, t: number) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+export const blend = (a: string, b: string, t: number) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
 
 const HALF = 2.62;
 const land = (h: (x: number, z: number) => number, color: string, paint: NonNullable<Part['paint']>, rough: number, grain: number): Part => {
@@ -26,12 +26,12 @@ const rim = (color: string): Part[] => {
 };
 
 // ── things that stand around ──
-const pine: Part[] = [
+export const pine: Part[] = [
   { f: rod([0, -0.1, 0], [0, 0.4, 0], 0.075, 0.06), color: '#7a4a2c', rough: 0.85, grain: 1, ...box([-0.1, -0.12, -0.1], [0.1, 0.42, 0.1]) },
   { f: any(...[0, 1, 2, 3].map(i => { const y = 0.24 + i * 0.25, r = 0.44 - i * 0.092; return (x: number, h: number, z: number) => { const a = Math.atan2(z, x); return cone(0, y, 0, y + 0.42, r * (0.9 + 0.1 * Math.cos(a * 9 + i)), 0.02, 0.02)(x, h + 0.05 * Math.cos(a * 9 + i) * Math.hypot(x, z), z) * 0.8; }; })), color: '#2c8a63', paint: (x, y, z) => blend('#1f7352', '#3fae79', clamp(hills(x * 7, z * 7 + y * 5))), rough: 0.75, grain: 1, ...box([-0.5, 0.16, -0.5], [0.5, 1.45, 0.5]), cell: 0.026 },
   { f: any(...[0, 1, 2, 3].map(i => { const y = 0.24 + i * 0.25, r = 0.44 - i * 0.092; return (x: number, h: number, z: number) => { const a = Math.atan2(z, x), l = 0.09 + 0.05 * Math.sin(a * 5 + i * 2); return Math.max(cone(0, y + 0.02, 0, y + 0.45, r * 0.97, 0.022, 0.028)(x, h, z) * 0.8, y + l + 0.02 - h); }; })), color: '#ffffff', rough: 0.55, grain: 0.7, ...box([-0.5, 0.26, -0.5], [0.5, 1.5, 0.5]), cell: 0.026 },
 ];
-const snowman: Part[] = [
+export const snowman: Part[] = [
   { f: melt(0.05, ball(0, 0.3, 0, 0.36), ball(0, 0.8, 0, 0.26)), color: '#ffffff', rough: 0.55, grain: 0.7, ...box([-0.4, -0.1, -0.4], [0.4, 1.1, 0.4]) },
   { f: any(post(0, 1.03, 0, 0.26, 0.025, 0.02), post(0, 1.17, 0, 0.16, 0.16, 0.03)), color: '#2b2a44', rough: 0.4, ...box([-0.28, 0.98, -0.28], [0.28, 1.36, 0.28]) },
   { f: ring(0, 1.08, 0, 0.158, 0.028), color: '#ff5a4d', rough: 0.7, grain: 1, ...box([-0.2, 1.03, -0.2], [0.2, 1.13, 0.2]), cell: 0.016 },
@@ -46,7 +46,7 @@ const brick: Sdf = (x, y, z) => { // a dome of ice blocks, every second row shif
 };
 const igloo: Part[] = [{ f: carve(melt(0.03, brick, both(rod([0, 0, 0.3], [0, 0, 0.78], 0.3), (_x, y) => -y - 0.1)), rod([0, -0.02, 0.2], [0, -0.02, 1.2], 0.2), 0.015), color: '#eef7ff', rough: 0.35, grain: 0.12, ...box([-0.66, -0.1, -0.66], [0.66, 0.66, 1.1]) },
   { f: both(rod([0, -0.02, 0.4], [0, -0.02, 0.6], 0.195), (_x, y) => -y - 0.05), color: '#29406e', rough: 0.9, ...box([-0.22, -0.08, 0.2], [0.22, 0.2, 0.82]) }];
-const palm: Part[] = [
+export const palm: Part[] = [
   { f: (x, y, z) => vine(curve([0, -0.1, 0], [-0.08, 0.7, 0], [0.24, 1.15, 0.03]), 0.085, 0.055)(x, y, z) - 0.012 * Math.max(0, Math.sin(y * 48)), color: '#b98350', rough: 0.8, grain: 1, ...box([-0.18, -0.12, -0.14], [0.36, 1.24, 0.16]) },
   ...[0, 1, 2, 3, 4, 5, 6].map((i): Part => { const a = i * 0.9 + 0.3, dx = Math.cos(a), dz = Math.sin(a), l = 0.62 + (i % 2) * 0.1; const leaf: Sdf = (x, y, z) => { const px = x - 0.24, py = y - 1.17, pz = z - 0.03, u = px * dx + pz * dz, v = -px * dz + pz * dx, t = clamp(u / l), w = 0.13 * Math.sin(Math.PI * Math.min(1, t * 0.92 + 0.08)) + 0.006, mid = 0.2 * Math.sin(t * 2.2) - t * t * 0.52, comb = 0.02 * Math.abs(Math.sin(u * 46)); return Math.max(Math.abs(py - mid + Math.abs(v) * 0.55) - 0.024, Math.abs(v) - w + comb, -u, u - l) * 0.6; }; return { f: leaf, color: '#46b85a', paint: (x, _y, z) => blend('#2f9a4b', '#7cd45e', clamp(Math.hypot(x - 0.24, z) / l)), rough: 0.5, grain: 0.3, ...box([0.24 + Math.min(0, dx * l) - 0.15, 0.76, 0.03 + Math.min(0, dz * l) - 0.15], [0.24 + Math.max(0, dx * l) + 0.15, 1.46, 0.03 + Math.max(0, dz * l) + 0.15]), cell: 0.016 }; }),
   { f: any(ball(0.18, 1.1, 0.1, 0.075), ball(0.3, 1.09, 0.08, 0.07), ball(0.25, 1.08, -0.05, 0.07)), color: '#7a4a2c', rough: 0.6, grain: 1, ...box([0.08, 0.98, -0.14], [0.4, 1.2, 0.2]), cell: 0.018 },
@@ -66,24 +66,24 @@ const volcano = (glow = true): Part[] => {
     { f: patch(hill, run, 0.02), color: '#ff7a1a', paint: (_x, y) => blend('#ff3d08', '#ffa52e', clamp(y * 0.8)), rough: 0.35, glow: glow ? 0.75 : 0, ...box([-0.98, 0, -0.98], [0.98, 1.2, 0.98]), cell: 0.02 },
     { f: post(0, 1.0, 0, 0.17, 0.03, 0.01), color: '#ffb53a', rough: 0.4, glow: 1, ...box([-0.2, 0.95, -0.2], [0.2, 1.05, 0.2]), cell: 0.02 }];
 };
-const crystals: Part[] = [[0, 0, 0.5, 0.1, 0], [0.14, 0.04, 0.34, 0.075, -0.35], [-0.12, 0.05, 0.38, 0.08, 0.32]].map(([x, z, h, r, lean], i): Part => ({ f: tilt((a, b, c) => { const q = Math.max(...[0, 1, 2].map(k => Math.abs((a - x) * Math.cos(k * Math.PI / 3) + (c - z) * Math.sin(k * Math.PI / 3)))); return Math.max(q - r, q * 0.8 + (b - h) * 0.6, -b - 0.1) * 0.8; }, [x, 0, z], 0, lean), color: ['#ff7ad9', '#b36bff', '#ff9a5c'][i], rough: 0.05, glow: 0.12, ...box([-0.4, -0.1, -0.16], [0.4, 0.66, 0.2]), cell: 0.018 }));
-const rock = (s: number): Part => ({ f: (x, y, z) => (egg(0, 0, 0, 0.2, 0.14, 0.17)(x, y, z) - 0.05 * (hills(x * 9 + s, z * 9 + y * 7) - 0.5)) * 0.75, color: '#8d7a86', paint: (x, y, z) => blend('#6d5c6b', '#a8949d', clamp(hills(x * 11 + s, y * 11 + z * 9))), rough: 0.9, grain: 1, ...box([-0.26, -0.18, -0.24], [0.26, 0.2, 0.24]) });
-const tree = (fruit: string): Part[] => [
+export const crystals: Part[] = [[0, 0, 0.5, 0.1, 0], [0.14, 0.04, 0.34, 0.075, -0.35], [-0.12, 0.05, 0.38, 0.08, 0.32]].map(([x, z, h, r, lean], i): Part => ({ f: tilt((a, b, c) => { const q = Math.max(...[0, 1, 2].map(k => Math.abs((a - x) * Math.cos(k * Math.PI / 3) + (c - z) * Math.sin(k * Math.PI / 3)))); return Math.max(q - r, q * 0.8 + (b - h) * 0.6, -b - 0.1) * 0.8; }, [x, 0, z], 0, lean), color: ['#ff7ad9', '#b36bff', '#ff9a5c'][i], rough: 0.05, glow: 0.12, ...box([-0.4, -0.1, -0.16], [0.4, 0.66, 0.2]), cell: 0.018 }));
+export const rock = (s: number): Part => ({ f: (x, y, z) => (egg(0, 0, 0, 0.2, 0.14, 0.17)(x, y, z) - 0.05 * (hills(x * 9 + s, z * 9 + y * 7) - 0.5)) * 0.75, color: '#8d7a86', paint: (x, y, z) => blend('#6d5c6b', '#a8949d', clamp(hills(x * 11 + s, y * 11 + z * 9))), rough: 0.9, grain: 1, ...box([-0.26, -0.18, -0.24], [0.26, 0.2, 0.24]) });
+export const tree = (fruit: string): Part[] => [
   { f: melt(0.06, rod([0, -0.1, 0], [0.02, 0.5, 0], 0.115, 0.075), rod([0.01, 0.36, 0], [0.2, 0.62, 0.05], 0.05, 0.035), rod([0.01, 0.4, 0], [-0.18, 0.64, 0.02], 0.045, 0.03)), color: '#8a5a36', rough: 0.88, grain: 1, ...box([-0.24, -0.12, -0.14], [0.26, 0.7, 0.14]) },
   { f: (x, y, z) => (melt(0.06, ball(0, 0.92, 0, 0.36), ball(-0.3, 0.76, 0.04, 0.25), ball(0.31, 0.78, 0.03, 0.24), ball(0.04, 0.78, 0.24, 0.24), ball(0.12, 1.14, -0.02, 0.21))(x, y, z) - 0.05 * (noise(x * 13 + 7, z * 13 + y * 11) - 0.5) - 0.03 * (noise(x * 26, y * 26 + z * 22) - 0.5)) * 0.72, color: '#4fbb58', paint: (x, y, z) => blend('#339a47', '#86dc62', clamp(noise(x * 13 + 7, z * 13 + y * 11) * 0.75 + (y - 0.6) * 0.45)), rough: 0.75, grain: 1, ...box([-0.62, 0.46, -0.42], [0.62, 1.42, 0.54]), cell: 0.026 },
   { f: any(...[[-0.36, 0.72, 0.25], [0.1, 0.72, 0.47], [0.4, 0.86, 0.2], [-0.12, 1.02, 0.33], [0.2, 1.08, 0.24], [-0.32, 0.96, 0.14]].map(([x, y, z]) => ball(x, y, z, 0.062))), color: fruit, rough: 0.12, ...box([-0.46, 0.62, 0.04], [0.5, 1.18, 0.56]), cell: 0.016 },
 ];
-const mushroom: Part[] = [
+export const mushroom: Part[] = [
   { f: rod([0, -0.06, 0], [0, 0.13, 0], 0.055, 0.045), color: '#fff3e0', rough: 0.7, ...box([-0.08, -0.12, -0.08], [0.08, 0.2, 0.08]), cell: 0.013 },
   { f: both(egg(0, 0.13, 0, 0.17, 0.14, 0.17), (_x, y) => 0.12 - y), color: '#ff4f4a', rough: 0.2, ...box([-0.19, 0.1, -0.19], [0.19, 0.3, 0.19]), cell: 0.014 },
   { f: patch(egg(0, 0.13, 0, 0.17, 0.14, 0.17), any(ball(0.02, 0.27, 0.03, 0.036), ball(-0.09, 0.22, 0.09, 0.03), ball(0.1, 0.2, 0.1, 0.028), ball(0.12, 0.22, -0.05, 0.028), ball(-0.12, 0.2, -0.04, 0.028)), 0.007), color: '#ffffff', rough: 0.4, ...box([-0.2, 0.13, -0.2], [0.2, 0.31, 0.2]), cell: 0.009 },
 ];
-const flower = (color: string): Part[] => [
+export const flower = (color: string): Part[] => [
   { f: any(rod([0, -0.08, 0], [0.01, 0.17, 0], 0.012), rod([0, 0.04, 0], [0.07, 0.1, 0.02], 0.018, 0.006)), color: '#3f9f47', rough: 0.7, ...box([-0.03, -0.1, -0.03], [0.1, 0.2, 0.05]), cell: 0.009 },
   { f: any(...[0, 1, 2, 3, 4].map(i => egg(Math.cos(i * 1.257) * 0.06, 0.185, Math.sin(i * 1.257) * 0.06, 0.045, 0.018, 0.045))), color, rough: 0.6, grain: 0.5, ...box([-0.12, 0.15, -0.12], [0.12, 0.22, 0.12]), cell: 0.0095 },
   { f: egg(0.01, 0.2, 0, 0.032, 0.022, 0.032), color: '#ffc935', rough: 0.6, ...box([-0.04, 0.17, -0.05], [0.06, 0.24, 0.05]), cell: 0.009 },
 ];
-const fence: Part[] = [{ f: any(...[-0.6, -0.2, 0.2, 0.6].map(x => (a: number, b: number, c: number) => Math.max(block(x, 0.17, 0, 0.055, 0.25, 0.025, 0.012)(a, b, c), (b - 0.36) * 0.7 + Math.abs(a - x) * 0.7)), block(0, 0.1, -0.03, 0.74, 0.026, 0.016, 0.008), block(0, 0.27, -0.03, 0.74, 0.026, 0.016, 0.008)), color: '#fff6e8', rough: 0.45, grain: 0.6, ...box([-0.78, -0.1, -0.07], [0.78, 0.44, 0.05]), cell: 0.015 }];
+export const fence: Part[] = [{ f: any(...[-0.6, -0.2, 0.2, 0.6].map(x => (a: number, b: number, c: number) => Math.max(block(x, 0.17, 0, 0.055, 0.25, 0.025, 0.012)(a, b, c), (b - 0.36) * 0.7 + Math.abs(a - x) * 0.7)), block(0, 0.1, -0.03, 0.74, 0.026, 0.016, 0.008), block(0, 0.27, -0.03, 0.74, 0.026, 0.016, 0.008)), color: '#fff6e8', rough: 0.45, grain: 0.6, ...box([-0.78, -0.1, -0.07], [0.78, 0.44, 0.05]), cell: 0.015 }];
 
 /** The four lands, clockwise from the top left. */
 export const YARDS: Record<string, () => Part[]> = {

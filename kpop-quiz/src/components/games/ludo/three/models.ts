@@ -21,9 +21,9 @@ export function readModel(buf: ArrayBuffer): THREE.BufferGeometry {
   g.computeBoundingSphere(); g.computeBoundingBox();
   return g;
 }
-export async function loadModels<T extends string>(names: readonly T[], signal?: AbortSignal): Promise<Record<T, THREE.BufferGeometry>> {
+export async function loadModels<T extends string>(names: readonly T[], folder = 'ludo'): Promise<Record<T, THREE.BufferGeometry>> {
   const all = await Promise.all(names.map(async n => {
-    const r = await fetch(`/models/ludo/${n}.bin`, { signal });
+    const r = await fetch(`/models/${folder}/${n}.bin`);
     if (!r.ok) throw new Error(`${n}: ${r.status}`);
     // Zipped; a browser that can't unzip gets the drawn board (Safari can since 16.4).
     return [n, readModel(await new Response(r.body!.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())] as const;
