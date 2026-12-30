@@ -56,6 +56,8 @@ export const MASTERY: Record<string, Mastery> = {
   stack_lab: { stars: [40, 100, 200] },
   // Pocket Golf: a course of six holes, 100 a hole in par (scripts/golfSim.ts: first tries ≈ 350, casual ≈ 570, good ≈ 750).
   pocket_golf: { stars: [300, 600, 850], max: 1200 },
+  // Cloud Café: the tips of one day (scripts/cafeSim.ts: first tries ≈ 250–440, casual ≈ 700, good ≈ 1,150).
+  cloud_cafe: { stars: [250, 600, 1000] },
   // Robo Quest: world × 100 per star for each solved level — 1★ any level, 2★ ⭐⭐⭐ in the Factory
   // (or ⭐⭐ in Space), 3★ a perfect Space level.
   robo_quest: { stars: [100, 600, 900], max: 900 },

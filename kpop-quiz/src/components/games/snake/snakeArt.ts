@@ -136,7 +136,7 @@ export function mark(c: Ctx, skin: Skin, color: string) {
 
 /** A head, always the right way up so the face is easy to read; `look` (−1…1 each way) is where it's going.
  *  1 unit = the head's radius. */
-export function head(c: Ctx, color: string, skin: Skin, mood: 'happy' | 'open' | 'dizzy', blink: boolean, look: [number, number] = [0, 0]) {
+export function head(c: Ctx, color: string, skin: Skin, mood: 'happy' | 'open' | 'dizzy' | 'worried', blink: boolean, look: [number, number] = [0, 0]) {
   const out = dark(color, 0.5), a = skin.animal, [lx, ly] = look;
   c.lineJoin = 'round'; c.lineCap = 'round'; c.strokeStyle = out; c.lineWidth = 0.13;
   const both = (draw: (s: number) => void) => { draw(-1); draw(1); };

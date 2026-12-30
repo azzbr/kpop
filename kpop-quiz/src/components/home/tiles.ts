@@ -26,6 +26,7 @@ export const TILES: Tile[] = [
   { id: 'tower_defense', title: 'Tower Defense', description: 'Answer questions to earn coins, build towers, stop the snails!', icon: '🏰', color: 'from-emerald-500 to-sky-600', category: 'arcade' },
   { id: 'stack_lab', title: 'Stack Lab', description: 'Drop wobbly pieces from the crane — build the tallest tower!', icon: '🏗️', color: 'from-amber-500 to-orange-600', category: 'arcade' },
   { id: 'pocket_golf', title: 'Pocket Golf', description: "Drag back, let go and sink it! 18 mini-golf holes with crabs, windmills and tunnels.", icon: '⛳', color: 'from-lime-500 to-teal-600', category: 'arcade', isNew: true },
+  { id: 'cloud_cafe', title: 'Cloud Café', description: "Pour bubble tea for the cloud cat’s friends. Quick, right drinks earn bigger tips!", icon: '🧋', color: 'from-pink-400 to-violet-600', category: 'arcade', isNew: true },
 
   // Puzzles
   { id: 'word_guess', title: 'Word Guess', description: 'Find the secret 5-letter word in 6 tries. New one every day!', icon: '🟩', color: 'from-green-500 to-emerald-600', category: 'puzzle' },

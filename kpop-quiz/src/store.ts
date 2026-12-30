@@ -23,6 +23,7 @@ export type GameState =
   | 'snake_arena' | 'game_2048' | 'block_blast' | 'word_guess' | 'quiz_arena' | 'would_you_rather'
   | 'real_or_fake' | 'emoji_guess' | 'quiz_maker' | 'locker'
   | 'pocket_golf'
+  | 'cloud_cafe'
   | 'tower_defense' | 'pet_pal' | 'quest_map' | 'parent_corner' | 'heads_up';
 
 export type Theme = 'default' | 'neon' | 'ocean' | 'forest' | 'sunset' | 'galaxy';
