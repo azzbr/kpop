@@ -115,7 +115,9 @@ export function CodeSheet({ onCode, onClose }: { onCode: (code: string) => void;
         <h2>What’s the room code?</h2>
         <p>Your friend sees four letters in Friends Arena. Or point the camera at the square on their screen.</p>
         <div key={bad} className={`isl-slots ${bad ? 'is-wrong' : ''}`} role="status" aria-label={text ? `Code so far: ${[...text].join(' ')}` : 'No letters yet'}>{[0, 1, 2, 3].map(i => <b key={i} className={text[i] ? 'is-in' : i === text.length ? 'is-next' : ''}>{text[i] ?? ''}</b>)}</div>
-        <OnScreenKeyboard onKey={type} onBackspace={() => setText(t => t.slice(0, -1))} onEnter={done} enterLabel="Go" />
+        <div className="isl-keys">
+          <OnScreenKeyboard onKey={type} onBackspace={() => setText(t => t.slice(0, -1))} onEnter={done} enterLabel="Go" />
+        </div>
       </div>
     </div>
   );

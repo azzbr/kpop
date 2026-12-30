@@ -52,7 +52,7 @@ export default function IslandsHome() {
       <Flat frame={frame} where={where} live={live} />
       <div className="isl-under" inert={!!sheet}>{room ? <Room key={room.id} {...tools} room={room} /> : <Sea {...tools} enter={enter} />}</div>
       {(sheet === 'all' || sheet === 'hearts') && <AllGames {...tools} hearts={sheet === 'hearts'} onClose={() => setSheet(null)} />}
-      {sheet === 'season' && <Board title="Right now" onClose={() => setSheet(null)}><div className="isl-season"><EventBanner /></div></Board>}
+      {sheet === 'season' && <Board title="Right now" onClose={() => setSheet(null)}><div className="isl-season isl-own"><EventBanner /></div></Board>}
       {sheet === 'code' && <CodeSheet onCode={join} onClose={() => setSheet(null)} />}
       <TeacherGate home={home} />
     </motion.div>

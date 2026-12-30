@@ -168,6 +168,9 @@
   padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
 }
 
+/* A hidden snowflake or pumpkin never lies on an open sheet, where a tap is meant for something else. */
+body:has([role='dialog'][aria-modal='true']) .hunt-item { visibility: hidden; }
+
 /* 100vh on iPad Safari includes the hidden toolbar; prefer the dynamic height everywhere. */
 .min-h-screen {
   min-height: 100dvh;

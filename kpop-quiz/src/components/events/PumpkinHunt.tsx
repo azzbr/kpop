@@ -66,7 +66,7 @@ export default function PumpkinHunt({ screen }: { screen: string }) {
           initial={{ scale: 0, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: 'spring', stiffness: 260, damping: 16, delay: 0.6 }}
-          className="fixed z-40 flex items-center justify-center rounded-full select-none"
+          className="hunt-item fixed z-40 flex items-center justify-center rounded-full select-none"
           style={{ ...spotStyle(item.spot), width: SIZE, height: SIZE, touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' }}
         >
           <span className="event-bob block text-4xl drop-shadow-[0_0_8px_rgba(251,146,60,0.8)]" aria-hidden>

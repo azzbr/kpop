@@ -87,6 +87,21 @@ test('friends get into a room with a link, a scan and four letters', async ({ pa
   await expect(page.getByText('Ben', { exact: true })).toBeVisible();
 });
 
+test('the sheet for the four letters has real keys, and nothing lies on top of them', async ({ page }) => {
+  await page.goto('/?nosw&look=islands&event=winter');
+  const flake = page.getByRole('button', { name: /^Hidden snowflake/ });
+  await expect(flake).toBeVisible();
+  await page.getByRole('button', { name: 'Join friends' }).click();
+  await expect(flake).toBeHidden();
+  const keys = page.getByRole('group', { name: 'Keyboard' }).getByRole('button');
+  for (const name of ['A', 'M', 'Enter', 'Backspace']) {
+    const look = await keys.and(page.getByRole('button', { name, exact: true })).evaluate(k => { const s = getComputedStyle(k); return s.backgroundImage !== 'none' || s.backgroundColor !== 'rgba(0, 0, 0, 0)'; });
+    expect(look, name).toBe(true);
+  }
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(flake).toBeVisible();
+});
+
 test('a link works in the classic look too, and a wrong one does nothing', async ({ page }) => {
   await openApp(page, '/?nosw&look=classic&join=KATS');
   await expect(page.getByRole('button', { name: /Join room KATS/ })).toBeVisible();
