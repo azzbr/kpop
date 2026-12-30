@@ -26,7 +26,7 @@ export type GameState =
   | 'cloud_cafe'
   | 'word_garden'
   | 'tiny_town'
-  | 'tower_defense' | 'pet_pal' | 'quest_map' | 'parent_corner' | 'heads_up';
+  | 'tower_defense' | 'pet_pal' | 'quest_map' | 'parent_corner' | 'heads_up' | 'my_projects';
 
 export type Theme = 'default' | 'neon' | 'ocean' | 'forest' | 'sunset' | 'galaxy';
 

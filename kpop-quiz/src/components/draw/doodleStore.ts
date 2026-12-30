@@ -17,6 +17,9 @@ export const DB_NAME = 'funquest-doodles';
 const STORE = 'doodles';
 export const MURAL_ID = 'mural';
 export const MAX_DOODLES = 30;
+/** Covers of her project plans live here too (`plan-<id>`); the gallery doesn't show or count them. */
+export const PLAN_PREFIX = 'plan-';
+const inGallery = (id: string) => id !== MURAL_ID && !id.startsWith(PLAN_PREFIX);
 
 function open(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -55,7 +58,7 @@ async function run<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRe
 export async function listDoodles(): Promise<SavedDoodle[]> {
   try {
     const all = await run<StoredDoodle[]>('readonly', s => s.getAll() as IDBRequest<StoredDoodle[]>);
-    return all.filter(d => d.id !== MURAL_ID && d.png).sort((a, b) => b.updated - a.updated).map(toSaved);
+    return all.filter(d => inGallery(d.id) && d.png).sort((a, b) => b.updated - a.updated).map(toSaved);
   } catch { return []; }
 }
 
@@ -72,7 +75,7 @@ export async function saveDoodle(d: SavedDoodle): Promise<boolean> {
     const { image, ...rest } = d;
     const stored: StoredDoodle = { ...rest, png: await image.arrayBuffer() };
     await run('readwrite', s => s.put(stored));
-    if (d.id !== MURAL_ID) {
+    if (inGallery(d.id)) {
       const all = await listDoodles();
       for (const old of all.slice(MAX_DOODLES)) await deleteDoodle(old.id);
     }

@@ -59,6 +59,7 @@ const SCREENS: Partial<Record<GameState, LazyExoticComponent<ComponentType>>> = 
   tower_defense: lazy(() => import('./components/games/TowerDefense')),
   pet_pal: lazy(() => import('./components/PetPal')),
   quest_map: lazy(() => import('./components/QuestMap')),
+  my_projects: lazy(() => import('./components/MyProjects')),
   parent_corner: lazy(() => import('./components/ParentCorner')),
   heads_up: lazy(() => import('./components/games/HeadsUp')),
   picture_puzzle: lazy(() => import('./components/games/PicturePuzzle')),

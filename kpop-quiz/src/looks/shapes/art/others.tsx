@@ -118,6 +118,15 @@ export const OTHERS: Record<string, ReactNode> = {
     {line('M18 68l24 24M42 68 18 92', R, 11)}
     <path d="M86 88l22-34 22 40z" fill={T2} />
   </>,
+  // Off to a planet of her own.
+  my_projects: <>
+    <g className="k-hop">{dot(168, 44, 40, Y)}<path d="M130 32q38 14 76 0v18q-38 14-76 0z" fill={O} />{face(168, 40, .9)}</g>
+    <g className="k-up"><g transform="rotate(42 84 126)">
+      <path d="M62 178h44q-2 34-22 56-20-22-22-56z" fill={O} /><path d="M72 178h24q-1 18-12 30-11-12-12-30z" fill={Y} />
+      <path d="M54 148 18 192l40-8zM114 148l36 44-40-8z" fill={R} /><path d="M84 18q52 46 34 132l-10 30H60l-10-30Q32 64 84 18z" fill={W} /><path d="M84 18q26 23 34 56H50q8-33 34-56z" fill={R} />{dot(84, 106, 18, K)}{dot(84, 106, 11, P)}
+    </g></g>
+    {dot(24, 30, 5, W)}{dot(88, 22, 4, W)}{dot(186, 132, 5, W)}{dot(150, 180, 4, W)}
+  </>,
   locker: <>
     {line('M76 40V22a34 34 0 0 1 68 0v18', K, 15)}
     <g className="k-lean">

@@ -63,6 +63,7 @@ export const TILES: Tile[] = [
   // Me
   { id: 'pet_pal', title: 'Pet Pal', description: 'Adopt a pet that grows every day you play. Feed it, decorate its room!', icon: '🐾', color: 'from-pink-500 to-amber-500', category: 'me' },
   { id: 'quest_map', title: 'Quest Map', description: 'Finish quests and claim coins along the trail.', icon: '🧭', color: 'from-teal-500 to-indigo-600', category: 'me' },
+  { id: 'my_projects', title: 'My Future Projects', description: 'Plan something real, tick off the steps and launch it into your own sky!', icon: '🚀', color: 'from-indigo-500 to-fuchsia-600', category: 'me', isNew: true },
   { id: 'locker', title: 'Locker', description: 'Spend coins on avatars, trails and titles, and make your Player Card.', icon: '🎒', color: 'from-yellow-500 to-fuchsia-600', category: 'me' },
   { id: 'achievement_showcase', title: 'Trophy Room', description: 'Your badges, best scores and daily streak.', icon: '🏆', color: 'from-yellow-500 to-amber-600', category: 'me' },
 

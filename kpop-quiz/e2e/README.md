@@ -43,6 +43,7 @@ the HTML report when something fails.
 - `gemMatch.spec.ts` — Gem Match levels (swipe, tap, win, next level opens) and the 60-second game (`window.__gems`).
 - `rebuiltGames.spec.ts` — Snake Arena, Quiz Tower Defense and Cube Crunch (`window.__game`).
 - `newGames.spec.ts` — Pocket Golf, Cloud Café, Word Garden and Tiny Town with real drags and taps (`__golf`, `__cafe`, `__garden`, `__town`).
+- `myProjects.spec.ts` — My Future Projects: plan, draw, tick, launch, reload, delete.
 - `firstSwipe.spec.ts` — the first swipe after Start reaches a swipe game, and a double tap on Start is not a move in a tap game.
 
 The preview server sends the live site's security headers (from `netlify.toml`), so a blocked file shows up here first.

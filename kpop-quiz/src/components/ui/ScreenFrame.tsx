@@ -32,7 +32,7 @@ export default function ScreenFrame({ title, icon, children, onBack, right, widt
       <div className={`${width} mx-auto`}>
         <header className="fq-bar flex items-center gap-3 py-2 mb-3">
           <button data-back onClick={back} className="fq-back min-h-[48px] px-4 rounded-full bg-white/15 font-fredoka text-lg shrink-0">← Back</button>
-          <h1 className="fq-title flex-1 min-w-0 font-fredoka text-2xl md:text-3xl truncate">{icon} {title}</h1>
+          <h1 className={`fq-title flex-1 min-w-0 font-fredoka ${title.length > 15 ? 'text-xl sm:text-2xl' : 'text-2xl'} md:text-3xl truncate`}>{icon} {title}</h1>
           {right}
         </header>
         {children}

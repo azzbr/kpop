@@ -16,7 +16,7 @@ const GAME_COLOUR: Record<string, Colour> = {
   quiz_arena: 'yellow', quiz_maker: 'teal', real_or_fake: 'pink', emoji_guess: 'cobalt',
   online_hub: 'cobalt', duels: 'orange', heads_up: 'teal', would_you_rather: 'violet', truth_or_dare: 'lime', tug_of_war: 'pink', reaction_duel: 'ink', trivia_battle: 'yellow',
   tiny_town: 'orange', beat_maker: 'ink', idol_diary: 'lime',
-  pet_pal: 'pink', quest_map: 'teal', locker: 'yellow', achievement_showcase: 'violet',
+  pet_pal: 'pink', quest_map: 'teal', my_projects: 'cobalt', locker: 'yellow', achievement_showcase: 'violet',
   team_maker: 'orange', jarvis_hq: 'lime', freeze_dance: 'cobalt',
 };
 const DOOR_COLOUR: Record<string, Colour> = { puzzle: 'pink', quiz: 'yellow', party: 'cobalt', create: 'teal', me: 'orange', teacher: 'lime' };

@@ -99,6 +99,14 @@ export const me: Record<string, ReactNode> = {
     <At x={42} y={92}><Cut d={dot(0, 0, 8)} f={P.mustard} /></At><At x={102} y={76}><Cut d={dot(0, 0, 7)} f={P.mustard} /></At>
     <Pen d="M190 88l14 14M204 88l-14 14" f={P.red} w={7} /><Strip d="M154 84V52" f={P.bark} w={4} /><Cut d="M155 50l24 7-24 10z" f={P.red} />
   </>,
+  my_projects: <>
+    {bg(P.navy)}<path d={[[24, 24], [70, 14], [112, 34], [206, 20], [226, 62], [14, 70], [150, 16]].map(([x, y]) => dot(x, y, 2.2)).join('')} fill="#fff" />
+    <Cut d="M-6 156v-22q60-22 124-10t128-6v40z" f={P.violet} z={-2} />
+    <At x={190} y={52}><Cut d={dot(0, 0, 26)} f={P.mustard} z={4} /><path d="M-22-13a26 26 0 0 0 0 26q22 6 44 0a26 26 0 0 0 0-26q-22 6-44 0z" fill={P.orange} /><Face x={0} y={-3} s={0.8} /><Pen d="M-32 12q-10 8 0 9 34-2 62-26 8-8-4-8" f="#fff" w={4.500} /></At>
+    <Pen d="M44 122q10-60 92-66" f="#fff" w={3.500} dash="1 10" o={0.8} />
+    <At x={104} y={86} r={38}><Cut d="M-17 26l-15 20 17-3zM17 26l15 20-17-3z" f={P.red} z={4} /><Cut d="M0-52q24 22 18 64l-7 20h-22l-7-20q-6-42 18-64z" f="#fff" z={5} /><path d="M0-52q12 11 17 27h-34q5-16 17-27z" fill={P.red} /><Cut d={dot(0, -6, 10)} f={P.pool} z={1} /><path d="M-9 34H9q0 14-9 26-9-12-9-26z" fill={P.orange} /><path d="M-5 34H5q0 8-5 15-5-7-5-15z" fill={P.mustard} /></At>
+    <At x={40} y={110} r={-8}><Cut d={box(-26, -22, 52, 46, 5)} f={P.cream} z={5} /><Pen d="M-16-10l4 4 7-8M-16 8l4 4 7-8" f={P.green} w={4} /><Pen d="M2-8h15M2 10h15" f={P.steel} w={4} /></At>
+  </>,
   locker: <>
     {bg('#ffe08a')}<Cut d="M-4 156v-26h248v26z" f={P.mustard} z={-2} />
     <Cut d={box(66, 8, 108, 134, 6)} f={P.pool} z={6} /><path d={box(76, 18, 88, 114, 4)} fill={P.deep} />
