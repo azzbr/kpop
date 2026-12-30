@@ -9,12 +9,19 @@
 //   The combo goes up by 1 each time placements in a row clear lines (1×, 2×, 3×…), and resets
 //   to 0 after a placement that clears nothing.
 // - When all 3 pieces are used, 3 new ones are dealt.
-// - Game over when none of the pieces left in the tray fit anywhere.
+// - An empty board after a clear is worth CLEAN_POINTS more.
+// - Crunch, the little cube eater, gets hungry with every cleared line. When he's ready she drags him onto
+//   the board and he eats a 3×3 square (+1 per cube; the combo stays as it is).
+// - Game over when none of the pieces left in the tray fit anywhere and Crunch isn't ready.
 
 import type { Rng } from '../../games/engine/rng';
 
 export const BOARD = 8;
 export const LINE_POINTS = 10;
+export const CLEAN_POINTS = 100;
+/** Lines until Crunch is hungry again; he can wait with two bites ready. */
+export const CRUNCH_LINES = 6;
+export const MAX_CRUNCH = 2;
 
 /** A piece's squares as [row, col] offsets from its top-left corner. */
 export type Shape = [number, number][];
@@ -35,6 +42,9 @@ export interface BlastState {
   bestCombo: number;
   lines: number;
   nextId: number;
+  /** Lines since Crunch last got hungry (0 … CRUNCH_LINES − 1) and bites that are ready. */
+  hunger: number;
+  crunches: number;
 }
 
 export const COLORS = ['', '#f43f5e', '#f97316', '#facc15', '#22c55e', '#06b6d4', '#3b82f6', '#a855f7', '#ec4899'];
@@ -170,7 +180,7 @@ export function deal(state: BlastState, rng: Rng): BlastState {
 }
 
 export function newGame(rng: Rng): BlastState {
-  return deal({ board: emptyBoard(), tray: [null, null, null], score: 0, combo: 0, bestCombo: 0, lines: 0, nextId: 1 }, rng);
+  return deal({ board: emptyBoard(), tray: [null, null, null], score: 0, combo: 0, bestCombo: 0, lines: 0, nextId: 1, hunger: 0, crunches: 0 }, rng);
 }
 
 export interface PlaceResult {
@@ -181,6 +191,10 @@ export interface PlaceResult {
   clearedRows: number[];
   clearedCols: number[];
   gained: number;
+  /** True when the clear left the whole board empty. */
+  clean: boolean;
+  /** True when this clear made Crunch ready. */
+  hungry: boolean;
   /** True when this placement used up the tray and 3 new pieces were dealt. */
   dealt: boolean;
 }
@@ -188,7 +202,7 @@ export interface PlaceResult {
 /** Places tray piece `slot` with its top-left at (row, col). Returns a new state; the old one is untouched. */
 export function place(state: BlastState, slot: number, row: number, col: number, rng: Rng): PlaceResult {
   const piece = state.tray[slot];
-  const fail: PlaceResult = { state, ok: false, cleared: [], clearedRows: [], clearedCols: [], gained: 0, dealt: false };
+  const fail: PlaceResult = { state, ok: false, cleared: [], clearedRows: [], clearedCols: [], gained: 0, clean: false, hungry: false, dealt: false };
   if (!piece || !canPlace(state.board, piece.shape, row, col)) return fail;
 
   const board = state.board.slice();
@@ -203,7 +217,11 @@ export function place(state: BlastState, slot: number, row: number, col: number,
 
   const lineCount = rows.length + cols.length;
   const combo = lineCount ? state.combo + 1 : 0;
-  const gained = piece.shape.length + lineCount * LINE_POINTS * combo;
+  const clean = lineCount > 0 && board.every(v => v === 0);
+  const gained = piece.shape.length + lineCount * LINE_POINTS * combo + (clean ? CLEAN_POINTS : 0);
+  let hunger = state.hunger + lineCount, crunches = state.crunches;
+  if (hunger >= CRUNCH_LINES) { hunger -= CRUNCH_LINES; crunches = Math.min(MAX_CRUNCH, crunches + 1); }
+  const hungry = crunches > state.crunches;
   const tray = state.tray.slice();
   tray[slot] = null;
 
@@ -215,14 +233,41 @@ export function place(state: BlastState, slot: number, row: number, col: number,
     combo,
     bestCombo: Math.max(state.bestCombo, combo),
     lines: state.lines + lineCount,
+    hunger, crunches,
   };
   const dealt = tray.every(p => p === null);
   if (dealt) next = deal(next, rng);
-  return { state: next, ok: true, cleared, clearedRows: rows, clearedCols: cols, gained, dealt };
+  return { state: next, ok: true, cleared, clearedRows: rows, clearedCols: cols, gained, clean, hungry, dealt };
 }
 
-/** Game over when none of the pieces left in the tray fit anywhere. */
+/** Crunch eats the 3×3 square around (row, col). Needs a bite that is ready and at least one cube to eat. */
+export function crunch(state: BlastState, row: number, col: number): { state: BlastState; ok: boolean; eaten: { index: number; color: number }[] } {
+  const eaten: { index: number; color: number }[] = [];
+  for (let r = Math.max(0, row - 1); r <= Math.min(BOARD - 1, row + 1); r++) for (let c = Math.max(0, col - 1); c <= Math.min(BOARD - 1, col + 1); c++) {
+    const index = r * BOARD + c;
+    if (state.board[index]) eaten.push({ index, color: state.board[index] });
+  }
+  if (!state.crunches || !eaten.length) return { state, ok: false, eaten: [] };
+  const board = state.board.slice();
+  for (const e of eaten) board[e.index] = 0;
+  return { state: { ...state, board, crunches: state.crunches - 1, score: state.score + eaten.length }, ok: true, eaten };
+}
+
+/** The lines a piece would clear if it were dropped here (for the glow while dragging). */
+export function wouldClear(board: number[], shape: Shape, row: number, col: number): Set<number> {
+  const out = new Set<number>();
+  if (!canPlace(board, shape, row, col)) return out;
+  const b = board.slice();
+  for (const [dr, dc] of shape) b[(row + dr) * BOARD + col + dc] = 1;
+  const { rows, cols } = fullLines(b);
+  for (const r of rows) for (let c = 0; c < BOARD; c++) out.add(r * BOARD + c);
+  for (const c of cols) for (let r = 0; r < BOARD; r++) out.add(r * BOARD + c);
+  return out;
+}
+
+/** Game over when none of the pieces left in the tray fit anywhere (and Crunch can't help). */
 export function isGameOver(state: BlastState): boolean {
   const left = state.tray.filter((p): p is Piece => p !== null);
+  if (state.crunches > 0 && state.board.some(v => v !== 0)) return false;
   return left.length > 0 && !left.some(p => fitsAnywhere(state.board, p.shape));
 }

@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { createRng } from '../../games/engine/rng';
 import {
   BOARD, LINE_POINTS, SHAPES, boardFrom, canPlace, emptyBoard, fitsAnywhere, fullLines, isGameOver, newGame, place, shapeSize,
+  CLEAN_POINTS, CRUNCH_LINES, MAX_CRUNCH, crunch, wouldClear,
 } from './blockBlastLogic';
 import type { BlastState, Piece, Shape } from './blockBlastLogic';
 
@@ -13,7 +14,7 @@ const BIG: Shape = [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [1, 2], [2, 0], [2, 
 
 function stateWith(board: number[], shapes: (Shape | null)[], extra: Partial<BlastState> = {}): BlastState {
   const tray: (Piece | null)[] = shapes.map((s, i) => (s ? { id: i + 1, shape: s, color: 3 } : null));
-  return { board, tray, score: 0, combo: 0, bestCombo: 0, lines: 0, nextId: 10, ...extra };
+  return { board, tray, score: 0, combo: 0, bestCombo: 0, lines: 0, nextId: 10, hunger: 0, crunches: 0, ...extra };
 }
 
 const filled = (b: number[]) => b.filter(Boolean).length;
@@ -109,7 +110,8 @@ describe('clearing lines', () => {
     expect(res.clearedRows).toEqual([0]);
     expect(res.clearedCols).toEqual([]);
     expect(filled(res.state.board)).toBe(0);
-    expect(res.gained).toBe(3 + LINE_POINTS * 1);
+    expect(res.gained).toBe(3 + LINE_POINTS * 1 + CLEAN_POINTS); // and the board is empty
+    expect(res.clean).toBe(true);
   });
   it('clears a full column', () => {
     const b = boardFrom(['X', 'X', 'X', 'X', 'X', '.', '.', '.']);
@@ -126,14 +128,15 @@ describe('clearing lines', () => {
     expect(res.clearedCols).toEqual([0]);
     expect(res.cleared).toHaveLength(15); // 8 + 8 − the shared corner
     expect(filled(res.state.board)).toBe(0);
-    expect(res.gained).toBe(1 + 2 * LINE_POINTS);
+    expect(res.gained).toBe(1 + 2 * LINE_POINTS + CLEAN_POINTS);
     expect(res.state.lines).toBe(2);
   });
   it('clears two rows at once', () => {
-    const b = boardFrom(['XXXXXX..', 'XXXXXX..']);
+    const b = boardFrom(['XXXXXX..', 'XXXXXX..', 'X.......']);
     const res = place(stateWith(b, [SQUARE, DOT, DOT]), 0, 0, 6, createRng(1));
     expect(res.clearedRows).toEqual([0, 1]);
     expect(res.gained).toBe(4 + 2 * LINE_POINTS);
+    expect(res.clean).toBe(false);
   });
   it('fullLines finds rows and columns', () => {
     const rows = Array(BOARD).fill('X.......');
@@ -210,5 +213,37 @@ describe('game over', () => {
     }
     expect(placements).toBeGreaterThan(5);
     expect(s.score).toBeGreaterThan(0);
+  });
+});
+
+describe('Crunch', () => {
+  it('gets hungry after enough lines and keeps at most two bites', () => {
+    let s = stateWith(boardFrom(['XXXXXXX.', 'X.......']), [DOT, DOT, DOT], { hunger: CRUNCH_LINES - 1 });
+    const a = place(s, 0, 0, 7, createRng(1));
+    expect(a.hungry).toBe(true);
+    expect(a.state).toMatchObject({ crunches: 1, hunger: 0 });
+    s = stateWith(boardFrom(['XXXXXXX.', 'X.......']), [DOT, DOT, DOT], { hunger: CRUNCH_LINES - 1, crunches: MAX_CRUNCH });
+    expect(place(s, 0, 0, 7, createRng(1)).state.crunches).toBe(MAX_CRUNCH);
+  });
+  it('eats a 3×3 square, also at the edge, one point a cube', () => {
+    const s = stateWith(boardFrom(['XXXX....', 'XXXX....', 'XXXX....']), [DOT, DOT, DOT], { crunches: 1, combo: 2, score: 50 });
+    const mid = crunch(s, 1, 1);
+    expect(mid.eaten).toHaveLength(9);
+    expect(mid.state).toMatchObject({ score: 59, crunches: 0, combo: 2 });
+    expect(filled(mid.state.board)).toBe(3);
+    expect(crunch(s, 0, 0).eaten).toHaveLength(4);
+    expect(crunch(s, 6, 6).ok).toBe(false); // nothing to eat there: the bite is kept
+    expect(crunch(mid.state, 0, 3).ok).toBe(false); // not hungry
+  });
+  it('keeps the game going when no block fits', () => {
+    const full = Array(BOARD * BOARD).fill(1);
+    expect(isGameOver(stateWith(full, [DOT, null, null]))).toBe(true);
+    expect(isGameOver(stateWith(full, [DOT, null, null], { crunches: 1 }))).toBe(false);
+  });
+  it('the glow shows exactly the lines that would clear', () => {
+    const b = boardFrom(['XXXXX...']);
+    expect([...wouldClear(b, LINE3, 0, 5)].sort((x, y) => x - y)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+    expect(wouldClear(b, LINE3, 1, 5).size).toBe(0);
+    expect(wouldClear(b, LINE3, 0, 4).size).toBe(0); // doesn't fit
   });
 });
