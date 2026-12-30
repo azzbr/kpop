@@ -36,6 +36,7 @@ const CHALLENGES: DailyChallenge[] = [
   { gameId: 'picture_puzzle', screen: 'picture_puzzle', icon: '🖼️', label: 'Score 250 in Picture Puzzles', target: 250, since: '2026-12-29' },
   { gameId: 'pocket_golf', screen: 'pocket_golf', icon: '⛳', label: 'Score 600 on a Pocket Golf course', target: 600, since: '2027-01-02' },
   { gameId: 'cloud_cafe', screen: 'cloud_cafe', icon: '🧋', label: 'Score 500 in Cloud Café', target: 500, since: '2027-01-02' },
+  { gameId: 'word_garden', screen: 'word_garden', icon: '🌱', label: 'Finish a Word Garden level without hints', target: 300, since: '2027-01-02' },
 ];
 
 export const DAILY_REWARD = { xp: 100, coins: 50 };

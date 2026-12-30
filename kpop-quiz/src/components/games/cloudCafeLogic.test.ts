@@ -101,7 +101,7 @@ describe('the day', () => {
   it('orders only use what is on the menu of that day', () => {
     for (let day = 1; day <= DAYS.length; day++) for (let seed = 0; seed < 6; seed++) {
       const c = createCafe(createRng(seed), day), m = dayOf(day);
-      while (!c.over) { step(c); for (const f of c.seats) if (f) { expect(Math.max(...f.order.flavours)).toBeLessThan(m.flavours); expect(new Set(f.order.flavours).size).toBe(f.order.flavours.length); expect(f.order.pearls).toBeLessThan(m.pearls); expect(f.order.topping).toBeLessThan(m.toppings); if (!m.two) expect(f.order.flavours).toHaveLength(1); } }
+      while (!c.over) { step(c); for (const e of c.events) if (e.type === 'arrive') { const f = c.seats[e.seat]!; expect(Math.max(...f.order.flavours)).toBeLessThan(m.flavours); expect(new Set(f.order.flavours).size).toBe(f.order.flavours.length); expect(f.order.pearls).toBeLessThan(m.pearls); expect(f.order.topping).toBeLessThan(m.toppings); if (!m.two) expect(f.order.flavours).toHaveLength(1); } }
     }
   });
   it('every new day brings something, until the menu is complete', () => {

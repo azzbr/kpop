@@ -24,6 +24,7 @@ export type GameState =
   | 'real_or_fake' | 'emoji_guess' | 'quiz_maker' | 'locker'
   | 'pocket_golf'
   | 'cloud_cafe'
+  | 'word_garden'
   | 'tower_defense' | 'pet_pal' | 'quest_map' | 'parent_corner' | 'heads_up';
 
 export type Theme = 'default' | 'neon' | 'ocean' | 'forest' | 'sunset' | 'galaxy';

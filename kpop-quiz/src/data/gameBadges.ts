@@ -181,6 +181,10 @@ export const GAME_BADGES: GameBadge[] = [
   plays('cc_first', 'cloud_cafe', 'New Barista', '🧋', 1, 'Finish your first day at Cloud Café'),
   best('cc_600', 'cloud_cafe', 'Bubble Boss', '🫧', 600, 'Earn 600 in one day at Cloud Café'),
   best('cc_1000', 'cloud_cafe', 'Cloud Chef', '☁️', 1000, 'Earn 1,000 in one day at Cloud Café'),
+  // 🌱 Word Garden — garden × 100 per star of a level
+  plays('wg2_first', 'word_garden', 'Green Thumb', '🌱', 1, 'Finish your first Word Garden level'),
+  plays('wg2_12', 'word_garden', 'Flower Bed', '🌷', 12, 'Finish 12 Word Garden levels'),
+  best('wg2_900', 'word_garden', 'Jungle Gardener', '🌴', 900, 'Finish a Jungle level with ⭐⭐⭐ in Word Garden'),
   plays('sl_first', 'stack_lab', 'Crane Cadet', '🏗️', 1, 'Build your first tower in Stack Lab'),
   best('sl_100', 'stack_lab', 'Metre Maker', '📏', 100, 'Build a tower 100 cm tall in Stack Lab'),
   best('sl_200', 'stack_lab', 'Sky Builder', '🌤️', 200, 'Build a tower 200 cm tall in Stack Lab'),

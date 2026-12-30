@@ -30,6 +30,7 @@ export const TILES: Tile[] = [
 
   // Puzzles
   { id: 'word_guess', title: 'Word Guess', description: 'Find the secret 5-letter word in 6 tries. New one every day!', icon: '🟩', color: 'from-green-500 to-emerald-600', category: 'puzzle' },
+  { id: 'word_garden', title: 'Word Garden', description: "Swipe letters into words, fill the crossword and grow a flower in every level!", icon: '🌱', color: 'from-lime-500 to-emerald-600', category: 'puzzle', isNew: true },
   { id: 'game_2048', title: '2048', description: 'Swipe to slide and merge the numbers. Reach 2048!', icon: '🧮', color: 'from-amber-500 to-orange-600', category: 'puzzle' },
   { id: 'block_blast', title: 'Cube Crunch', description: 'Drag blocks onto the board and clear whole rows and columns.', icon: '🧱', color: 'from-blue-500 to-violet-600', category: 'puzzle' },
   { id: 'mini_sudoku', title: 'Mini Sudoku', description: '6×6 sudoku with exactly one answer. Easy to Hard.', icon: '🔢', color: 'from-emerald-500 to-teal-600', category: 'puzzle' },

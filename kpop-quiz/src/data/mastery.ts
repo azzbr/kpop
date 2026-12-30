@@ -58,6 +58,8 @@ export const MASTERY: Record<string, Mastery> = {
   pocket_golf: { stars: [300, 600, 850], max: 1200 },
   // Cloud Café: the tips of one day (scripts/cafeSim.ts: first tries ≈ 250–440, casual ≈ 700, good ≈ 1,150).
   cloud_cafe: { stars: [250, 600, 1000] },
+  // Word Garden: garden × 100 per star. 1★ any level, 2★ ⭐⭐⭐ in the Berry Patch, 3★ ⭐⭐⭐ in the Jungle.
+  word_garden: { stars: [100, 600, 900], max: 1200 },
   // Robo Quest: world × 100 per star for each solved level — 1★ any level, 2★ ⭐⭐⭐ in the Factory
   // (or ⭐⭐ in Space), 3★ a perfect Space level.
   robo_quest: { stars: [100, 600, 900], max: 900 },
