@@ -10,9 +10,11 @@ import { K, MOVES, balloon, iso, lawn, playground, road, sails, still, water, wh
 
 interface Walker { who: Guest; from: number; to: number; t: number; wait: number; hop: number }
 const HALF = (SIZE - 1) / 2;
+/** How far a thing reaches up (the rest fit in 2.3): its picture is no bigger than it has to be. */
+const UP: Partial<Record<Kind, number>> = { windmill: 4.1, lighthouse: 4.1, clock: 4.1 };
 
 export class TownScene {
-  u = 40; private cx = 0; private cy = 0; private art = new Sprites(80); private sky: HTMLCanvasElement | null = null; private key = '';
+  u = 40; private cx = 0; private cy = 0; private art = new Sprites(80); private sky: HTMLCanvasElement | null = null; private ground: HTMLCanvasElement | null = null; private key = ''; private groundKey = '';
   private bits = new Bits(); private words = new Words(); private walkers: Walker[] = []; private born = new Map<number, number>(); private last = 0; private clock = 0; private dark = 0; private ducks: { i: number; t: number }[] = [];
 
   /** The middle of a square on the screen. */
@@ -36,14 +38,14 @@ export class TownScene {
     this.bits.step(dt); this.words.step(dt);
     // Clouds drift behind the island.
     c.fillStyle = 'rgba(255,255,255,.7)'; for (let i = 0; i < 5; i++) { const x = ((i * 0.27 + (calm ? 0 : time * 0.004 * (1 + i * 0.3))) % 1.3 - 0.15) * v.w, y = v.h * [0.13, 0.82, 0.3, 0.68, 0.93][i], r = u * (0.6 + (i % 3) * 0.25); for (const [a, b, q] of [[-1.1, 0.15, 0.6], [0, -0.15, 0.95], [1.1, 0.15, 0.7]]) { circle(c, x + a * r, y + b * r, q * r); c.fill(); } }
-    this.island(c);
+    c.drawImage(this.land(t, v), 0, 0, v.w, v.h);
 
     const at = (i: number, draw: () => void, scale = 1, lift = 0) => { const [x, y] = this.spot(i); c.save(); c.translate(x, y - lift * u); c.scale(u, u * scale); draw(); c.restore(); };
+    c.lineCap = 'round'; c.lineWidth = u * 0.045;
     for (let i = 0; i < t.length; i++) {
-      const q = t[i], [x, y] = this.spot(i), n = this.sides(t, i);
-      stamp(c, this.art.get(`g${(i + Math.floor(i / SIZE)) % 2}`, 2.06, 2 * K + 0.06, k => lawn(k, !!((i + Math.floor(i / SIZE)) % 2))), x, y, u);
-      if (q.kind === 'water' || q.bridge) { const side = n.map(k => (k < 0 ? false : t[k].kind === 'water' || !!t[k].bridge)); stamp(c, this.art.get(`w${side.map(Number).join('')}`, 2.06, 2 * K + 0.06, k => water(k, side)), x, y, u); if (!calm || i % 3 === 0) { const k = Math.sin(time * 1.4 + i * 1.7); c.strokeStyle = `rgba(255,255,255,${0.35 + k * 0.2})`; c.lineWidth = u * 0.045; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - u * (0.3 - k * 0.06), y + u * 0.04); c.quadraticCurveTo(x, y + u * (0.1 + k * 0.03), x + u * (0.3 - k * 0.06), y + u * 0.04); c.stroke(); } }
-      if (q.kind === 'road') { const side = n.map(k => k >= 0 && t[k].kind === 'road'); stamp(c, this.art.get(`r${side.map(Number).join('')}${q.bridge ? 1 : 0}`, 2.06, 2 * K + 0.4, k => road(k, side, !!q.bridge)), x, y, u); }
+      if (t[i].kind !== 'water' && !t[i].bridge) continue;
+      const [x, y] = this.spot(i);
+      if (!calm || i % 3 === 0) { const k = Math.sin(time * 1.4 + i * 1.7); c.strokeStyle = `rgba(255,255,255,${0.35 + k * 0.2})`; c.beginPath(); c.moveTo(x - u * (0.3 - k * 0.06), y + u * 0.04); c.quadraticCurveTo(x, y + u * (0.1 + k * 0.03), x + u * (0.3 - k * 0.06), y + u * 0.04); c.stroke(); }
     }
     if (o.ghost && o.ghost.i >= 0) at(o.ghost.i, () => { c.fillStyle = o.ghost!.ok ? 'rgba(255,255,255,.45)' : 'rgba(255,107,107,.45)'; poly(c, [iso(-0.5, -0.5), iso(0.5, -0.5), iso(0.5, 0.5), iso(-0.5, 0.5)]); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 0.07; c.lineJoin = 'round'; c.stroke(); });
 
@@ -56,7 +58,7 @@ export class TownScene {
         const b = this.born.get(i); let pop = 1; if (b !== undefined) { const k = b + dt / 0.35; if (k >= 1) this.born.delete(i); else { this.born.set(i, k); pop = calm ? 1 : backOut(k); } }
         const [x, yy] = this.spot(i), n = (i * 7 + Math.floor(i / SIZE) * 3) % 12;
         if (MOVES.has(q.kind)) at(i, () => { if (q.kind === 'playground') playground(c, calm ? 0.3 : time); else if (q.kind === 'wheel') wheel(c, calm ? 0.2 : time * 0.35, night); else balloon(c, calm ? 0 : time + i, i); }, pop);
-        else { const sp = this.art.get(`${q.kind}${q.floors}${q.color}${q.kind === 'tree' || q.kind === 'flowers' ? n % 4 : 0}${night ? 1 : 0}`, 2.3, 5.2, k => { k.translate(0, 1.5); still(k, q, n, night); }); stamp(c, sp, x, yy - (1.5 * u) * pop, u, 0, pop); }
+        else { const up = UP[q.kind] ?? (q.kind === 'house' ? 1.6 + q.floors * 0.5 : 2.3), mid = (up - 1.1) / 2, sp = this.art.get(`${q.kind}${q.floors}${q.color}${q.kind === 'tree' || q.kind === 'flowers' ? n % 4 : 0}${night ? 1 : 0}`, 2.3, up + 1.1, k => { k.translate(0, mid); still(k, q, n, night); }); stamp(c, sp, x, yy - mid * u * pop, u, 0, pop); }
         if (q.kind === 'windmill') at(i, () => sails(c, calm ? 0.4 : time * 0.9), pop);
         if (q.kind === 'fountain' && !calm) for (let k = 0; k < 5; k++) { const f = (time * 1.2 + k / 5) % 1, a = (k / 5) * TAU + time * 0.3; c.fillStyle = `rgba(214,242,255,${1 - f * 0.6})`; circle(c, x + Math.cos(a) * f * u * 0.4, yy - u * (0.62 + Math.sin(f * Math.PI) * 0.36 - f * 0.55), u * 0.055); c.fill(); }
         if (q.kind === 'house') { for (let f = 0; f < q.floors; f++) lights.push([x, yy - u * (0.2 + f * 0.46), u * 0.62, '#d99a35']); if (!calm && q.floors % 2) { const f = (time * 0.35 + i * 0.13) % 1; c.fillStyle = `rgba(255,255,255,${0.5 * (1 - f)})`; circle(c, x + u * (0.26 + f * 0.2), yy - u * (q.floors * 0.46 + 0.55 + f * 0.6), u * (0.07 + f * 0.13)); c.fill(); } }
@@ -99,6 +101,24 @@ export class TownScene {
     this.ducks = this.ducks.filter(d => t[d.i].kind === 'water').slice(0, want); while (this.ducks.length < want) this.ducks.push({ i: lakes[(this.ducks.length * 3) % lakes.length], t: Math.random() * 6 }); for (const d of this.ducks) d.t += dt;
   }
   private duck(c: Ctx, d: { i: number; t: number }, time: number) { const [x0, y0] = this.spot(d.i), u = this.u, a = REDUCED() ? 1 : d.t * 0.7, x = x0 + Math.cos(a) * u * 0.34, y = y0 + Math.sin(a) * u * 0.2, dir = Math.sin(a) > 0 ? -1 : 1, r = u * 0.14; c.save(); c.translate(x, y + Math.sin(time * 3 + d.i) * u * 0.012); c.scale(dir * r, r); c.fillStyle = 'rgba(255,255,255,.45)'; oval(c, 0, 0.35, 1.35, 0.4); c.fill(); c.fillStyle = '#ffd43b'; c.strokeStyle = '#a86a00'; c.lineWidth = 0.13; c.beginPath(); c.moveTo(-1.1, -0.25); c.quadraticCurveTo(-0.9, 0.55, 0, 0.5); c.quadraticCurveTo(0.95, 0.45, 0.75, -0.2); c.quadraticCurveTo(-0.2, -0.45, -1.1, -0.25); c.fill(); c.stroke(); circle(c, 0.6, -0.65, 0.5); c.fill(); c.stroke(); c.fillStyle = '#ff922b'; oval(c, 1.16, -0.56, 0.28, 0.15); c.fill(); c.fillStyle = '#2b1440'; circle(c, 0.72, -0.76, 0.1); c.fill(); c.restore(); }
+
+  // The island with its grass, roads and water, painted once and kept until something on the ground changes.
+  private land(t: Town, v: { w: number; h: number; dpr: number }): HTMLCanvasElement {
+    const key = this.key + t.map(q => (q.kind === 'road' ? (q.bridge ? 'b' : 'r') : q.kind === 'water' ? 'w' : '-')).join('');
+    if (this.ground && key === this.groundKey) return this.ground;
+    if (!this.ground || this.ground.width !== this.sky!.width || this.ground.height !== this.sky!.height) this.ground = canvas(v.w * v.dpr, v.h * v.dpr);
+    this.groundKey = key;
+    const c = this.ground.getContext('2d')!, u = this.u;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, this.ground.width, this.ground.height); c.setTransform(v.dpr, 0, 0, v.dpr, 0, 0);
+    this.island(c);
+    for (let i = 0; i < t.length; i++) {
+      const q = t[i], [x, y] = this.spot(i), n = this.sides(t, i);
+      stamp(c, this.art.get(`g${(i + Math.floor(i / SIZE)) % 2}`, 2.06, 2 * K + 0.06, k => lawn(k, !!((i + Math.floor(i / SIZE)) % 2))), x, y, u);
+      if (q.kind === 'water' || q.bridge) { const side = n.map(k => (k < 0 ? false : t[k].kind === 'water' || !!t[k].bridge)); stamp(c, this.art.get(`w${side.map(Number).join('')}`, 2.06, 2 * K + 0.06, k => water(k, side)), x, y, u); }
+      if (q.kind === 'road') { const side = n.map(k => k >= 0 && t[k].kind === 'road'); stamp(c, this.art.get(`r${side.map(Number).join('')}${q.bridge ? 1 : 0}`, 2.06, 2 * K + 0.4, k => road(k, side, !!q.bridge)), x, y, u); }
+    }
+    return this.ground;
+  }
 
   // ── the island and the sky ──
   private island(c: Ctx) {
