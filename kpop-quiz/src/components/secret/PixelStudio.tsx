@@ -149,6 +149,8 @@ export default function PixelStudio() {
   const endStroke = (e: ReactPointerEvent<HTMLDivElement>) => {
     const s = stroke.current;
     if (!s || s.pointerId !== e.pointerId) return;
+    // Safari can leave out the last move of a fast stroke: paint up to where the finger lifted.
+    if (e.type === 'pointerup') onPointerMove(e);
     stroke.current = null;
     if (pixelsRef.current !== s.before) {
       setUndo(u => pushUndo(u, s.before));
