@@ -186,7 +186,7 @@ export default function ParentCorner() {
 
             <section className="rounded-3xl bg-red-500/15 border border-red-400/40 p-5">
               <h2 className="font-fredoka text-2xl mb-2">Start over</h2>
-              <p className="font-nunito text-violet-100 mb-3">Deletes all progress on this device: XP, coins, best scores, badges, Locker items, pet and saved quizzes.</p>
+              <p className="font-nunito text-violet-100 mb-3">Deletes all progress on this device: XP, coins, best scores, levels, badges, Locker items, pet, drawings and saved quizzes.</p>
               <button onClick={() => { if (confirmReset >= 1) resetProgress(); else setConfirmReset(1); }}
                 className="min-h-[52px] px-6 rounded-full bg-red-600 font-fredoka text-lg">
                 {confirmReset ? 'Tap again to really delete everything' : '🗑️ Reset all progress'}

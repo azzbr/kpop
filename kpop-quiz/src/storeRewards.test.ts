@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { useGameStore, STAR_COINS } from './store';
+import { useGameStore, STAR_COINS, keysToReset } from './store';
 import { gameOfTheWeek } from './utils/weeklyGame';
 import { challengeFor } from './utils/dailyChallenge';
 import { MASTERY, MASTERY_IDS } from './data/mastery';
@@ -62,5 +62,12 @@ describe('finishRound rewards', () => {
   it('games without mastery stars report 0 stars', () => {
     const r = useGameStore.getState().finishRound('truth_or_dare', 50, 1);
     expect([r.starsBefore, r.starsAfter]).toEqual([0, 0]);
+  });
+});
+
+describe('Reset all progress', () => {
+  it('clears every save a game keeps, also of games that are new, and leaves the look alone', () => {
+    const games = ['funquest-save', 'gem_stars', 'robo_stars', 'chess_lessons', 'bridges_level', 'flight-compass.best', 'tinytown', 'cafe_day', 'wordgarden_stars', 'a_game_from_next_year'];
+    expect(keysToReset([...games, 'look', '__probe'])).toEqual(games);
   });
 });

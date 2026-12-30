@@ -51,3 +51,25 @@ test('old scattered localStorage keys are imported once, then removed', async ({
   expect(again.state.xp).toBe(321);
   expect(await page.evaluate(() => localStorage.getItem('kpop_xp'))).toBeNull();
 });
+
+test('Reset all progress really starts over: scores, levels, the town, everything but the look', async ({ page }) => {
+  await openApp(page, '/?nosw', { seed: {
+    [SAVE_KEY]: JSON.stringify({ state: { userName: 'Mia', xp: 900, userCurrency: 300, highScores: { gem_quest: 900 } }, version: 8 }),
+    gem_stars: '{"c1":3}', robo_stars: '{"g1":3}', wordgarden_stars: '{"1":3}', cafe_day: '4', tinytown: '{"w":5}', look: 'classic',
+  } });
+  await enterName(page, 'Mia');
+  await page.getByRole('button', { name: '👪 Grown-ups' }).click();
+  const [a, b] = (await page.getByText(/\d+ × \d+ = \?/).innerText()).match(/\d+/g)!.map(Number);
+  for (const d of String(a * b)) await page.getByRole('button', { name: d, exact: true }).click();
+  await page.getByRole('button', { name: 'OK', exact: true }).click();
+  await page.getByRole('button', { name: '🗑️ Reset all progress' }).click();
+  await page.getByRole('button', { name: 'Tap again to really delete everything' }).click();
+  await expect(page.locator('#player-name')).toBeVisible();
+  await expect(page.locator('#player-name')).toHaveValue('');
+  // (The welcome screen has started counting its visits again.)
+  const left = await page.evaluate(() => Object.keys(localStorage).filter(k => !['funquest-save', 'funquest-welcome-visits'].includes(k) && !k.startsWith('__')));
+  expect(left).toEqual(['look']);
+  const save = await readSave(page);
+  expect(save?.state.xp ?? 0).toBe(0);
+  expect(save?.state.highScores ?? {}).toEqual({});
+});

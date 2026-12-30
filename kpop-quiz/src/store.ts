@@ -399,12 +399,10 @@ export function migrateSave(persisted: unknown, version: number): Partial<GameSt
   return s;
 }
 
-/** Content keys outside the main save that "Reset all progress" also clears. */
-const RESET_KEYS = [
-  'cipher_*', 'ciphers_solved', 'jarvis_students', 'jarvis_seen_intro', 'style_saves', 'style_*', 'funquest-quests-claimed',
-  'diary_list', 'diary_entries', 'zip_best', 'wordladder_solved', 'funquest-idol_*', 'funquest-player-card',
-  'funquest-style_studio-struts', 'funquest-beats', 'funquest-welcome-visits',
-];
+/** "Reset all progress" clears everything the site keeps on this device, except how it looks. A list of
+ *  what to delete went out of date with every new game; this way a new game needs nothing. */
+const KEEP_ON_RESET = ['look'];
+export const keysToReset = (keys: string[]) => keys.filter(k => !k.startsWith('__') && !KEEP_ON_RESET.includes(k));
 const RESET_DBS = ['funquest-doodles', 'TLDRAW_DOCUMENT_v2kpop-fun-quest-mural-v2'];
 
 
@@ -690,9 +688,7 @@ export const useGameStore = create<GameStore>()(
       },
       resetProgress: () => {
         try {
-          localStorage.removeItem(SAVE_KEY);
-          // Per-screen content keys outside the main save.
-          for (const k of Object.keys(localStorage)) if (RESET_KEYS.some(r => (r.endsWith('*') ? k.startsWith(r.slice(0, -1)) : k === r))) localStorage.removeItem(k);
+          for (const k of keysToReset(Object.keys(localStorage))) localStorage.removeItem(k);
           for (const db of RESET_DBS) indexedDB.deleteDatabase(db);
         } catch { /* ignore */ }
         window.location.reload();
