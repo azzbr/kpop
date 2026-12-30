@@ -36,6 +36,7 @@ export class Lens {
   band = new THREE.Vector2(0, 1);
   grain = 0.03;
   fancy = true;
+  plain = false;
   private gl: THREE.WebGLRenderer;
   constructor(gl: THREE.WebGLRenderer) {
     this.gl = gl;
@@ -51,11 +52,15 @@ export class Lens {
     const t = (d: number) => new THREE.WebGLRenderTarget(Math.max(2, Math.round(w / d)), Math.max(2, Math.round(h / d)), { type: THREE.HalfFloatType, depthBuffer: false });
     this.full = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples });
     this.pics = [t(2), t(2), t(4), t(4), t(10), t(10)];
+    // A graphics chip that can't take pictures in full light gets them straight on the screen.
+    const c = this.gl.getContext(); this.gl.setRenderTarget(this.full); this.plain = c.checkFramebufferStatus(c.FRAMEBUFFER) !== c.FRAMEBUFFER_COMPLETE; this.gl.setRenderTarget(null);
+    this.gl.toneMapping = this.plain ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping;
   }
   private pass(m: THREE.ShaderMaterial, to: THREE.WebGLRenderTarget | null) { this.quad.material = m; this.gl.setRenderTarget(to); this.gl.render(this.scene, this.camera); }
   private shrink(from: THREE.WebGLRenderTarget, to: THREE.WebGLRenderTarget, bright = 0) { const u = this.small.uniforms; u.uPic.value = from.texture; u.uStep.value.set(1 / from.width, 1 / from.height); u.uFrom.value = bright; this.pass(this.small, to); }
   private soften(a: THREE.WebGLRenderTarget, b: THREE.WebGLRenderTarget, r: number) { const u = this.blur.uniforms; u.uPic.value = a.texture; u.uStep.value.set(r / a.width, 0); this.pass(this.blur, b); u.uPic.value = b.texture; u.uStep.value.set(0, r / a.height); this.pass(this.blur, a); }
   shoot(scene: THREE.Scene, camera: THREE.Camera, time: number) {
+    if (this.plain) { this.gl.setRenderTarget(null); this.gl.render(scene, camera); return; }
     this.gl.setRenderTarget(this.full); this.gl.render(scene, camera);
     const u = this.last.uniforms, [a, b, c, d, e, f] = this.pics;
     if (this.fancy) { this.shrink(this.full, a); this.shrink(a, c, 1.15); this.shrink(c, e); this.soften(a, b, 1.5); this.soften(c, d, 1.4); this.soften(e, f, 1.6); u.uSoft.value = a.texture; u.uGlow.value = c.texture; u.uWide.value = e.texture; }

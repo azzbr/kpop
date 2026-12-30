@@ -49,13 +49,14 @@ export class LudoStage extends LudoShow {
   private time = 0; private last = 0; private began = 0; private fired = 0; private odd = false; private slow = 0; private seen = 0; /** `?level=0–3` starts at a certain quality (tests, trying things out). */ private level = clamp(Number(new URLSearchParams(window.location.search).get('level')) || 0, 0, 3); private dpr = 0; private w = 0; private h = 0;
   private view: View | null = null; private laid = ''; private lookUp = 0.3; private flown = 0; private tall: number[][] = []; private way: number[][] = [];
   private was = { p: new THREE.Vector3(), q: new THREE.Quaternion() }; private env: THREE.Texture | null = null;
+  private gone = false; private onLost: () => void;
   /** Nothing in the scene has moved since the last picture of the shadows. */
   private stillFor = 0;
 
   constructor(canvas: HTMLCanvasElement, kit: Kit, onLost: () => void) {
     super();
     const gl = this.gl = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false });
-    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); onLost(); }, { once: true });
+    this.onLost = onLost; canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (!this.gone) onLost(); }, { once: true });
     gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap; gl.shadowMap.autoUpdate = false; gl.info.autoReset = false;
     this.G = kit.models; this.lens = new Lens(gl); this.lens.grain = REDUCED() ? 0.008 : 0.016;
     this.P = Object.fromEntries((['bumps', 'soil', 'glaze', 'wood', 'cherry'] as const).map(k => [k, paint(gl, k, k === 'wood' || k === 'cherry' ? 1024 : 512)])) as Pictures;
@@ -174,7 +175,9 @@ export class LudoStage extends LudoShow {
     this.stillFor = live || this.waiting ? 0 : this.stillFor + 1; this.gl.shadowMap.needsUpdate = this.stillFor < 3;
     // The lens follows the dice while it flies.
     const [fx, fy] = this.flatOf(this.spotted.copy(this.dieMesh.position)); this.lens.focus.set(fx / lay.w, 1 - fy / lay.h, calm ? 0 : this.flown * clamp01(this.die.fast * 1.6) * 0.6); this.lens.band.set(...v.band);
-    this.gl.info.reset(); this.lens.shoot(this.scene, this.camera, calm ? 0 : T); this.seen++;
+    this.gl.info.reset(); this.lens.shoot(this.scene, this.camera, calm ? 0 : T);
+    // A shader this graphics chip can't run: the drawn board takes over.
+    if (this.seen++ === 1 && this.gl.info.programs?.some(p => (p as unknown as { diagnostics?: { runnable: boolean } }).diagnostics?.runnable === false)) this.onLost();
   }
   private sizeUp(lay: TableLayout, dpr: number) {
     const L = LEVELS[this.level], d = Math.min(dpr, L.dpr); if (lay.w === this.w && lay.h === this.h && d === this.dpr) return;
@@ -246,7 +249,7 @@ export class LudoStage extends LudoShow {
   info() { return { level: this.level, dpr: this.dpr, calls: this.gl.info.render.calls, triangles: this.gl.info.render.triangles, textures: this.gl.info.memory.textures }; }
   dispose() {
     this.scene.traverse(o => { const m = o as THREE.Mesh; if (!m.isMesh) return; m.geometry.dispose(); (Array.isArray(m.material) ? m.material : [m.material]).forEach(q => q.dispose()); if ((m as THREE.InstancedMesh).isInstancedMesh) (m as THREE.InstancedMesh).dispose(); });
-    for (const p of Object.values(this.P)) { p.map.dispose(); p.normal.dispose(); } this.env?.dispose(); this.scene.environment?.dispose(); this.shared.ground.value?.dispose(); this.lightPic.dispose(); this.sun.shadow.map?.dispose(); this.sparks.dispose(); this.lens.dispose(); this.gl.dispose();
+    for (const p of Object.values(this.P)) { p.map.dispose(); p.normal.dispose(); } this.env?.dispose(); this.scene.environment?.dispose(); this.shared.ground.value?.dispose(); this.lightPic.dispose(); this.sun.shadow.map?.dispose(); this.sparks.dispose(); this.lens.dispose(); this.gone = true; this.gl.dispose(); this.gl.forceContextLoss();
   }
 }
 const WHITE = new THREE.Color('#fff');

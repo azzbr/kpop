@@ -43,6 +43,7 @@ the HTML report when something fails.
 - `gemMatch.spec.ts` — Gem Match levels (swipe, tap, win, next level opens) and the 60-second game (`window.__gems`).
 - `rebuiltGames.spec.ts` — Snake Arena, Quiz Tower Defense and Cube Crunch (`window.__game`).
 - `newGames.spec.ts` — Pocket Golf, Cloud Café, Word Garden and Tiny Town with real drags and taps (`__golf`, `__cafe`, `__garden`, `__town`).
+- `ludo.spec.ts` — Ludo: choosing who plays, throwing, picking a piece, a wish, keeping a game (all with `?flat`, the drawn board), one turn on the 3D table (skipped without WebGL 2) and an online game with two devices (`__ludo`).
 - `myProjects.spec.ts` — My Future Projects: plan, draw, tick, launch, reload, delete.
 - `firstSwipe.spec.ts` — the first swipe after Start reaches a swipe game, and a double tap on Start is not a move in a tap game.
 
