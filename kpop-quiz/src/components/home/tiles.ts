@@ -25,6 +25,7 @@ export const TILES: Tile[] = [
   { id: 'ninja_slice', title: 'Ninja Slice', description: 'Swipe to slice fruit. Dodge the bombs!', icon: '🥷', color: 'from-red-500 to-orange-500', category: 'arcade' },
   { id: 'tower_defense', title: 'Tower Defense', description: 'Answer questions to earn coins, build towers, stop the snails!', icon: '🏰', color: 'from-emerald-500 to-sky-600', category: 'arcade' },
   { id: 'stack_lab', title: 'Stack Lab', description: 'Drop wobbly pieces from the crane — build the tallest tower!', icon: '🏗️', color: 'from-amber-500 to-orange-600', category: 'arcade' },
+  { id: 'pocket_golf', title: 'Pocket Golf', description: "Drag back, let go and sink it! 18 mini-golf holes with crabs, windmills and tunnels.", icon: '⛳', color: 'from-lime-500 to-teal-600', category: 'arcade', isNew: true },
 
   // Puzzles
   { id: 'word_guess', title: 'Word Guess', description: 'Find the secret 5-letter word in 6 tries. New one every day!', icon: '🟩', color: 'from-green-500 to-emerald-600', category: 'puzzle' },

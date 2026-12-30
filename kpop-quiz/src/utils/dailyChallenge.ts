@@ -34,6 +34,7 @@ const CHALLENGES: DailyChallenge[] = [
   { gameId: 'rush_3d', screen: 'kpop_rush', icon: '🏃', label: 'Score 1,000 in Rush Runner', target: 1000, since: '2026-12-29' },
   { gameId: 'stack_lab', screen: 'stack_lab', icon: '🏗️', label: 'Build a 100 cm tower in Stack Lab', target: 100, since: '2026-12-29' },
   { gameId: 'picture_puzzle', screen: 'picture_puzzle', icon: '🖼️', label: 'Score 250 in Picture Puzzles', target: 250, since: '2026-12-29' },
+  { gameId: 'pocket_golf', screen: 'pocket_golf', icon: '⛳', label: 'Score 600 on a Pocket Golf course', target: 600, since: '2027-01-02' },
 ];
 
 export const DAILY_REWARD = { xp: 100, coins: 50 };

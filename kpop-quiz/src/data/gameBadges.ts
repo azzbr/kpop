@@ -173,6 +173,10 @@ export const GAME_BADGES: GameBadge[] = [
   best('chb_hoot', 'chess_bot', 'Wise Owl', '🦉', 450, 'Beat Professor Hoot at chess'),
   plays('chl_first', 'chess_learn', 'First Lesson', '🎓', 1, 'Finish a chess lesson level'),
   plays('chl_10', 'chess_learn', 'Chess Scholar', '📚', 10, 'Finish 10 chess lesson levels'),
+  // ⛳ Pocket Golf — points for a course of six holes (a hole in par = 100, a hole in one = 200)
+  plays('pg_first', 'pocket_golf', 'First Tee', '⛳', 1, 'Finish your first Pocket Golf course'),
+  best('pg_600', 'pocket_golf', 'Par Star', '🏌️', 600, 'Score 600 on a Pocket Golf course'),
+  best('pg_900', 'pocket_golf', 'Putt Master', '🎯', 900, 'Score 900 on a Pocket Golf course'),
   plays('sl_first', 'stack_lab', 'Crane Cadet', '🏗️', 1, 'Build your first tower in Stack Lab'),
   best('sl_100', 'stack_lab', 'Metre Maker', '📏', 100, 'Build a tower 100 cm tall in Stack Lab'),
   best('sl_200', 'stack_lab', 'Sky Builder', '🌤️', 200, 'Build a tower 200 cm tall in Stack Lab'),

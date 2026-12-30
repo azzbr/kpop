@@ -22,6 +22,7 @@ export type GameState =
   | 'freeze_dance' | 'paper_clash' | 'duels' | 'tug_of_war' | 'online_hub'
   | 'snake_arena' | 'game_2048' | 'block_blast' | 'word_guess' | 'quiz_arena' | 'would_you_rather'
   | 'real_or_fake' | 'emoji_guess' | 'quiz_maker' | 'locker'
+  | 'pocket_golf'
   | 'tower_defense' | 'pet_pal' | 'quest_map' | 'parent_corner' | 'heads_up';
 
 export type Theme = 'default' | 'neon' | 'ocean' | 'forest' | 'sunset' | 'galaxy';

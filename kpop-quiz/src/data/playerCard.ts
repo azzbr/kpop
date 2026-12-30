@@ -56,6 +56,7 @@ export const CARD_GAMES: CardOption[] = [
   { id: 'kpop_rush', label: 'Rush Runner', emoji: '🏃' },
   { id: 'ninja_slice', label: 'Ninja Slice', emoji: '🥷' },
   { id: 'stack_lab', label: 'Stack Lab', emoji: '🏗️' },
+  { id: 'pocket_golf', label: 'Pocket Golf', emoji: '⛳' },
   { id: 'tower_defense', label: 'Tower Defense', emoji: '🏰' },
   { id: 'word_guess', label: 'Word Guess', emoji: '🟩' },
   { id: 'game_2048', label: '2048', emoji: '🧮' },
