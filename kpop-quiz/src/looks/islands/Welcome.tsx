@@ -51,6 +51,7 @@ export default function IslandsWelcome() {
   return (
     <motion.div className={`isl-page isl-door is-${frame.shape} ${picking ? 'is-picking' : ''} ${w.dj ? 'is-dj' : ''}`} data-coat={me.coat} exit={{ opacity: 0 }} transition={{ duration: 0.16 }} onPointerMove={lean}>
       <Flat frame={frame} where="door" live={live} />
+      <div className="isl-under" inert={codeOpen}>
       {w.huntrx && <ConfettiBurst count={50} durationMs={3000} />}
       {w.dj && <div className="isl-disco" aria-hidden="true" />}
       <div className="isl-toasts" role="status">{w.toast && <p key={w.toast} className="isl-toast">{words(w.toast)}</p>}{w.dj && <p className="isl-toast">DJ mode is on!</p>}{!w.dj && w.taps > 0 && w.taps < 5 && <p className="isl-toast is-small">{5 - w.taps} more…</p>}</div>
@@ -92,6 +93,7 @@ export default function IslandsWelcome() {
         <button type="button" className="isl-hq" onClick={w.secretHQ}><Hat />Secret HQ</button>
         <Suspense fallback={null}><OnlineCount className="isl-online" /></Suspense>
       </footer>
+      </div>
       {codeOpen && <CodeSheet onCode={enter} onClose={() => setCodeOpen(false)} />}
     </motion.div>
   );

@@ -47,7 +47,7 @@ export default function IslandsHome() {
   return (
     <motion.div ref={page} data-testid="home" className={`isl-page isl-home is-${frame.shape} ${room ? 'in-room' : ''} ${sheet ? 'has-sheet' : ''}`} style={{ '--top': `${frame.top}px`, '--dock': `${frame.dock}px` } as CSSProperties} exit={{ opacity: 0 }} transition={{ duration: 0.16 }} onPointerMove={lean}>
       <Flat frame={frame} where={where} live={live} />
-      {room ? <Room key={room.id} {...tools} room={room} /> : <Sea {...tools} enter={enter} />}
+      <div className="isl-under" inert={!!sheet}>{room ? <Room key={room.id} {...tools} room={room} /> : <Sea {...tools} enter={enter} />}</div>
       {(sheet === 'all' || sheet === 'hearts') && <AllGames {...tools} hearts={sheet === 'hearts'} onClose={() => setSheet(null)} />}
       {sheet === 'season' && <Board title="Right now" onClose={() => setSheet(null)}><div className="isl-season"><EventBanner /></div></Board>}
       {sheet === 'code' && <CodeSheet onCode={join} onClose={() => setSheet(null)} />}

@@ -26,7 +26,11 @@ async function home(page: Page, look: string) {
 /** Opens the room a section lives in, when this look shows it as a room. */
 async function show(page: Page, category: string, game: string) {
   const button = page.locator(`[data-game="${game}"]`).first();
-  if (!(await button.count())) await page.locator(`[data-room="${category}"]`).first().click();
+  if (!(await button.count())) {
+    // In another room: out of that one first (a look where every section is a room).
+    if (!(await page.locator(`[data-room="${category}"]`).count())) await closeRoom(page);
+    await page.locator(`[data-room="${category}"]`).first().click();
+  }
   await expect(button, `${game} can be reached`).toBeVisible();
   return button;
 }

@@ -25,9 +25,12 @@
 .isl-emoji { font-size: 1.35em; line-height: 1; }
 .isl-hide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+/* The page under an open sheet: still there, but not for fingers or readers. */
+.isl-under { display: contents; }
+
 /* ── the drawn sea, while the 3D one loads and where it can't run ── */
 .isl-flat { position: absolute; inset: 0; z-index: 0; isolation: isolate; pointer-events: none; overflow: hidden; background: radial-gradient(120% 80% at 50% 45%, #35bfdc 0, #129fd0 45%, #0a72b8 100%); transition: opacity .7s .15s; }
-.isl-flat.is-door { background: linear-gradient(#5cbcf8 0, #b9e6f8 40%, #46c1dc 41%, #0f94c9 70%, #0a72b8 100%); }
+.isl-flat.is-door { background: linear-gradient(#4fb3f6 0, #bfe9fa var(--horizon), #52c6de var(--horizon), #0f94c9 calc(var(--horizon) + 34%), #0a72b8 100%); }
 .isl-flat.is-off { opacity: 0; visibility: hidden; transition: opacity .7s .15s, visibility 0s 1s; }
 .isl-flat img { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; transition: transform .9s cubic-bezier(.6, 0, .15, 1); }
 .isl-flat .is-hero { animation: isl-drop .5s cubic-bezier(.5, 0, .7, 1) both; }
@@ -128,7 +131,7 @@
 .isl-door.is-phone .isl-more .isl-soft { padding: 0 14px; font-size: 16px; }
 .isl-door.is-flat .isl-logo { justify-content: flex-start; padding-left: calc(var(--isl-l) + 24px); top: calc(var(--isl-t) + 8px); }
 .isl-door.is-flat .isl-logo h1 { font-size: min(7.4vw, 60px); }
-.isl-door.is-flat .isl-gate { right: calc(var(--isl-r) + 14px); top: calc(var(--isl-t) + 74px); bottom: calc(var(--isl-b) + 10px); width: 52%; padding: 12px 16px; gap: 8px; border-radius: 26px; overflow: auto; }
+.isl-door.is-flat .isl-gate { right: calc(var(--isl-r) + 14px); top: calc(var(--isl-t) + 74px); max-height: calc(100% - 84px - var(--isl-t) - var(--isl-b)); width: 52%; padding: 12px 16px; gap: 8px; border-radius: 26px; overflow: auto; }
 .isl-door.is-flat .isl-go { min-height: 56px; font-size: 27px; flex: none; border-radius: 22px; }
 .isl-door.is-flat .isl-name input { height: 48px; font-size: 21px; }
 .isl-door.is-flat .isl-gate h2 { font-size: 20px; }
@@ -165,7 +168,7 @@
 @keyframes isl-fade { from { opacity: 0; translate: 0 14px; } }
 
 /* the cards along the bottom */
-.isl-quick .isl-badge { position: absolute; right: 0; bottom: 0; display: flex; align-items: center; gap: 3px; background: #ffd75e; border-radius: 12px 0 0 0; padding: 3px 7px 3px 8px; font-size: 14px; line-height: 1.2; } .isl-badge .isl-icon { width: 15px; height: 15px; }
+.isl-quick .isl-badge { position: absolute; right: 0; bottom: 0; display: flex; align-items: center; gap: 3px; background: #ffd75e; border-radius: 12px 0 0 0; padding: 3px 7px 3px 8px; font-size: 14px; line-height: 1.2; white-space: nowrap; } .isl-badge .isl-icon { width: 15px; height: 15px; }
 .isl-dock { position: absolute; z-index: 4; left: calc(var(--isl-l) + 20px); right: calc(var(--isl-r) + 20px); bottom: calc(var(--isl-b) + 20px); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
 .isl-page .isl-quick { display: flex; align-items: center; gap: 12px; min-width: 0; height: 98px; text-align: left; background: var(--shell); border-radius: 26px; padding: 9px; box-shadow: inset 0 2px 0 #fff, 0 6px 0 #cbdbe1, 0 14px 24px rgba(4, 46, 86, .32); transition: transform .28s var(--pop), box-shadow .28s var(--pop); animation: isl-rise .6s calc(var(--i) * 60ms + .55s) var(--pop) both; }
 .isl-page .isl-quick:active { transform: translateY(6px); box-shadow: inset 0 2px 0 #fff, 0 0 0 #cbdbe1; transition-duration: .06s; }
@@ -245,7 +248,7 @@
 .isl-home.is-phone .isl-rooms { padding: 14px 14px 18px; } .isl-home.is-phone .isl-rooms h2 { font-size: 20px; } .isl-home.is-phone .isl-btn { flex: 1; padding: 0 10px; font-size: 18px; white-space: nowrap; }
 .isl-home.is-phone .isl-board { border-radius: 28px; padding: 16px 12px 22px; } .is-phone .is-wide .isl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .is-phone .isl-slots b { width: 62px; height: 76px; font-size: 44px; } .is-phone .isl-board > h2 { font-size: 24px; }
 .isl-home.is-flat .isl-bar { top: calc(var(--isl-t) + 6px); } .isl-home.is-flat .isl-me { width: 46px; height: 46px; } .isl-home.is-flat .isl-hello h1 { font-size: 21px; } .isl-home.is-flat .isl-hello p { display: none; } .isl-home.is-flat .isl-tool span { display: none; }
-.isl-home.is-flat .isl-quick { height: 70px; } .isl-home.is-flat .isl-quick .isl-pic { width: 54px; height: 54px; } .isl-home.is-flat .isl-dock { bottom: 4px; }
+.isl-home.is-flat .isl-quick { height: 70px; } .isl-home.is-flat .isl-quick .isl-pic { width: 54px; height: 54px; } .isl-home.is-flat .isl-badge { font-size: 11px; padding: 2px 4px; } .isl-home.is-flat .isl-dock { bottom: 4px; }
 .isl-home.is-flat .isl-sign { bottom: -12px; padding: 3px 10px 4px; border-radius: 14px; } .isl-home.is-flat .isl-sign strong { font-size: 15px; } .isl-home.is-flat .isl-sign small { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
