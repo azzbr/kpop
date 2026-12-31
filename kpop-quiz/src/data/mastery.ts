@@ -58,6 +58,8 @@ export const MASTERY: Record<string, Mastery> = {
   pocket_golf: { stars: [300, 600, 850], max: 1200 },
   // Ludo against computers: 100 for everybody behind you + 10 a bump (at most 100), half more in a long game
   // (scripts/ludoSim.ts). A family game always counts 200.
+  // Against the computer: 140 for all your balls + 100 / 200 / 320 for beating Rookie / Pro / Legend.
+  billiards: { stars: [70, 240, 420], max: 460 },
   ludo: { stars: [100, 300, 450], max: 600 },
   // Cloud Café: the tips of one day (scripts/cafeSim.ts: first tries ≈ 250–440, casual ≈ 700, good ≈ 1,150).
   cloud_cafe: { stars: [250, 600, 1000] },

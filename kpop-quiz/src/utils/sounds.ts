@@ -236,3 +236,7 @@ export const playSwish = () => hiss(900, 4200, 0.13, 0.16, 1.1);
 export const playSquish = () => hiss(1500, 320, 0.15, 0.5, 0.8);
 /** A big wet splash (ink). */
 export const playSplash = () => { hiss(700, 120, 0.42, 0.7, 0.6); schedule([{ freq: 130, dur: 0.22, type: 'sine', vol: 0.3 }], 0); };
+/** Pool: two balls meet, a cushion, a ball drops into its pocket. `hard` is 0–1. */
+export const playClack = (hard: number) => { hiss(6200, 2600, 0.026, 0.12 + hard * 0.75, 2.2); schedule([{ freq: 2350 + hard * 500, dur: 0.028, type: 'sine', vol: 0.03 + hard * 0.2 }], 0); };
+export const playCushion = (hard: number) => { hiss(420, 160, 0.08, 0.1 + hard * 0.5, 0.9); schedule([{ freq: 118, dur: 0.07, type: 'sine', vol: 0.04 + hard * 0.16 }], 0); };
+export const playPocket = () => { hiss(900, 200, 0.12, 0.35, 0.8); schedule([{ freq: 170, dur: 0.1, type: 'sine', vol: 0.22 }, { freq: 120, dur: 0.13, type: 'sine', vol: 0.18 }], 0.07); };

@@ -10,7 +10,7 @@ export type Colour = 'cobalt' | 'orange' | 'yellow' | 'lime' | 'pink' | 'violet'
 const ART: Record<string, ReactNode> = { ...ARCADE, ...PUZZLES, ...OTHERS };
 
 const GAME_COLOUR: Record<string, Colour> = {
-  paper_clash: 'mist', snake_arena: 'violet', kpop_rush: 'pink', ninja_slice: 'orange', tower_defense: 'teal', stack_lab: 'yellow', pocket_golf: 'lime', cloud_cafe: 'pink',
+  paper_clash: 'mist', snake_arena: 'violet', kpop_rush: 'pink', ninja_slice: 'orange', tower_defense: 'teal', stack_lab: 'yellow', pocket_golf: 'lime', billiards: 'cobalt', cloud_cafe: 'pink',
   word_garden: 'teal', word_guess: 'ink', game_2048: 'orange', block_blast: 'cobalt', mini_sudoku: 'lime', zip_game: 'pink', picture_puzzle: 'yellow', bridges: 'teal', light_up: 'ink',
   untangle: 'violet', chess_academy: 'cobalt', robo_quest: 'orange', flight_compass: 'lime', sparkle_match: 'violet',
   quiz_arena: 'yellow', quiz_maker: 'teal', real_or_fake: 'pink', emoji_guess: 'cobalt',

@@ -26,6 +26,7 @@ export const GAME_NAMES: Record<string, { icon: string; name: string }> = {
   chess_duo: { icon: '👫', name: 'Chess for two' },
   pocket_golf: { icon: '⛳', name: 'Pocket Golf' },
   ludo: { icon: '🎲', name: 'Ludo' },
+  billiards: { icon: '🎱', name: 'Billiards' },
   cloud_cafe: { icon: '🧋', name: 'Cloud Café' },
   word_garden: { icon: '🌱', name: 'Word Garden' },
   tiny_town: { icon: '🏘️', name: 'Tiny Town' },

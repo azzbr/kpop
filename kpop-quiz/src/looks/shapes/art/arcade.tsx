@@ -78,6 +78,13 @@ export const ARCADE: Record<string, ReactNode> = {
     </g>
   </>,
   // A ball that knows exactly where it wants to go.
+  // Three balls, a pocket, and the cue on its way.
+  billiards: <>
+    {dot(196, 30, 46, K)}{line('M-30 214 92 118', S, 18)}{line('M78 129l14-11', W, 18)}
+    <g className="k-hop">{dot(122, 98, 34, W)}{dot(116, 90, 6, R)}</g>
+    <g className="k-lean">{dot(176, 150, 36, Y)}{dot(176, 150, 17, W)}{line('M176 142v16', K, 7)}</g>
+    <g className="k-hop">{dot(56, 52, 36, K)}{dot(56, 52, 17, W)}{dot(56, 46, 4.500, K)}{dot(56, 57, 5.500, K)}</g>
+  </>,
   pocket_golf: <>
     <path d="M-20 232V120Q60 74 132 100t90-10v142z" fill={G} />
     <ellipse cx="146" cy="122" rx="34" ry="17" fill={K} />
