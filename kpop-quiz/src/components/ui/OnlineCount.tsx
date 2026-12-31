@@ -7,7 +7,7 @@ export default function OnlineCount({ rooms, className = '' }: { rooms?: boolean
   return (
     <div className={`inline-flex items-center gap-3 rounded-full bg-black/30 px-4 py-1.5 font-fredoka text-base text-white ${className}`} role="status" aria-label="Players online">
       <span><span className="inline-block w-2.5 h-2.5 rounded-full bg-green-400 mr-1.5 animate-pulse" />{c.online} playing now</span>
-      {rooms && <span>🏠 {c.rooms} {c.rooms === 1 ? 'room' : 'rooms'} open</span>}
+      {rooms && <span><span className="fq-emoji">🏠 </span>{c.rooms} {c.rooms === 1 ? 'room' : 'rooms'} open</span>}
     </div>
   );
 }

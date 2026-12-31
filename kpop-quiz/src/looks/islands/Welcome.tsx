@@ -7,16 +7,15 @@ import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent } from 'react';
 import { motion } from 'framer-motion';
 import ConfettiBurst from '../../components/ConfettiBurst';
-import OnScreenKeyboard from '../../components/ui/OnScreenKeyboard';
 import { useWelcome } from '../../components/home/useWelcome';
 import type { Letter } from '../../components/home/useWelcome';
-import { asCode } from '../../online/invite';
 import { useGameStore } from '../../store';
 import { playClick, playNote, playPop, playUnlock } from '../../utils/sounds';
+import CodeSheet from './CodeSheet';
 import Flat from './Flat';
 import { useFrame } from './frame';
 import { theWorld, useLive, useWorld } from './host';
-import { Back, Dice, Friends, Hat, Play, Shirt, Stick } from './icons';
+import { Dice, Friends, Hat, Play, Shirt, Stick } from './icons';
 import Look from './Look';
 import { HEROES, funName, useMe } from './me';
 import { NOTES } from './places';
@@ -92,29 +91,5 @@ export default function IslandsWelcome() {
       </div>
       {codeOpen && <CodeSheet onCode={enter} onClose={() => setCodeOpen(false)} />}
     </motion.div>
-  );
-}
-
-/** Four letters on the page's own keys, so the iPad's keyboard never covers them. */
-export function CodeSheet({ onCode, onClose }: { onCode: (code: string) => void; onClose: () => void }) {
-  const [text, setText] = useState(''), [bad, setBad] = useState(0);
-  const type = (c: string) => {
-    if (!asCode(c.repeat(4))) { setBad(b => b + 1); return; } // no I or O in room codes
-    const next = (text + c).slice(0, 4); playNote(440 + next.length * 70, 0.12); setText(next); if (next.length === 4) window.setTimeout(() => onCode(next), 260);
-  };
-  const done = () => { const code = asCode(text); if (code) onCode(code); else setBad(b => b + 1); };
-  return (
-    <div className="isl-sheet is-code" role="dialog" aria-modal="true" aria-label="Join friends">
-      <button type="button" className="isl-veil" aria-label="Close" tabIndex={-1} onClick={onClose} />
-      <div className="isl-board p">
-        <button type="button" data-back className="isl-round p" aria-label="Back" onClick={() => { playClick(); onClose(); }}><Back /></button>
-        <h2>What’s the room code?</h2>
-        <p>Your friend sees four letters in Friends Arena. You can also scan the square on their screen.</p>
-        <div key={bad} className={`isl-slots ${bad ? 'is-wrong' : ''}`} role="status" aria-label={text ? `Code so far: ${[...text].join(' ')}` : 'No letters yet'}>{[0, 1, 2, 3].map(i => <b key={i} className={text[i] ? 'is-in' : i === text.length ? 'is-next' : ''}>{text[i] ?? ''}</b>)}</div>
-        <div className="isl-keys">
-          <OnScreenKeyboard onKey={type} onBackspace={() => setText(t => t.slice(0, -1))} onEnter={done} enterLabel="Go" />
-        </div>
-      </div>
-    </div>
   );
 }

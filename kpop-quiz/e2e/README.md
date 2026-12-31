@@ -34,6 +34,7 @@ the HTML report when something fails.
 - `paperClash.spec.ts` — uses the `?debug&seed=42` hook (`window.__game`) to play a loop and a crash.
 - `looks.spec.ts` — the same checks on the classic pages and on every look (`?look=…`): all games reachable,
   sizes, secrets, nothing loaded from another site. A look's own details go in `look-<id>.spec.ts`.
+- `look-islands-arena.spec.ts` — Friends Arena in the look of the two worlds: heroes, codes, clubs, locks, sizes.
 - `wordGuess.spec.ts` — a daily guess is restored after a reload.
 - `quizParty.spec.ts` — Friends Arena with `?localroom` (BroadcastChannel between pages of one
   browser context): a host and two players play Classic and Gold Rush.

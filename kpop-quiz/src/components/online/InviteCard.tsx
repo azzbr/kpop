@@ -1,25 +1,15 @@
 // The ways into a room, in the lobby: the letters, a square to scan with the camera, and a link to send.
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { encode } from 'uqr';
-import { joinLink } from '../../online/invite';
-import { playClick, playPop } from '../../utils/sounds';
-import { useSafeTimeout } from '../../utils/useSafeTimeout';
+import { useSendLink } from './useSendLink';
 
 /** The square, drawn as one path. */
-function Square({ text }: { text: string }) {
+export function Square({ text }: { text: string }) {
   const { path, size } = useMemo(() => { const q = encode(text, { ecc: 'M', border: 2 }); let d = ''; q.data.forEach((row, y) => row.forEach((on, x) => { if (on) d += `M${x} ${y}h1v1h-1z`; })); return { path: d, size: q.size }; }, [text]);
   return <svg viewBox={`0 0 ${size} ${size}`} role="img" aria-label="Scan this with a camera to join" className="block w-full h-full" shapeRendering="crispEdges" data-testid="join-square" data-link={text}><rect width={size} height={size} fill="#fff" /><path d={path} fill="#10233f" /></svg>;
 }
 export default function InviteCard({ code, clubs, locked }: { code: string; clubs: boolean; locked: boolean }) {
-  const link = joinLink(code), [said, setSaid] = useState(''), later = useSafeTimeout();
-  const send = async () => {
-    playClick();
-    try {
-      if (navigator.share) { await navigator.share({ title: 'Fun Quest Arcade', text: `Come and play! Room ${code}`, url: link }); return; }
-      await navigator.clipboard.writeText(link); playPop(); setSaid('✅ Copied! Send it to a friend');
-    } catch (e) { if ((e as Error).name === 'AbortError') return; setSaid(link.replace(/^https?:\/\//, '')); }
-    later(() => setSaid(''), 6000);
-  };
+  const { link, said, send } = useSendLink(code);
   return (
     <div className="arena-invite flex flex-wrap items-center justify-center gap-x-8 gap-y-4 text-center">
       <div className="min-w-0">

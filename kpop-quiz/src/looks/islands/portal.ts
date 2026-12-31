@@ -19,13 +19,16 @@ const FULL = { transform: 'none', clipPath: 'inset(0px 0px round 0px)' };
 /** What shows that the game (or the tool) is there. */
 const THERE = '[data-testid="game-card"], .fq-game, .fq-screen, .App [data-back]';
 
+/** The page she is leaving (the lobby of Friends Arena is a page of this look too, but she is going there). */
+const OURS = '.isl-page:not(.ar-page)';
+
 export function growInto(id: string, card: Element | null, look: Look) {
   last = { id, look }; if (REDUCED() || !card) return;
   const el = sheet(look), from = card.getBoundingClientRect();
   el.animate([{ ...boxed(from) }, FULL], { duration: 430, easing: 'cubic-bezier(.5, 0, .1, 1)', fill: 'both' });
   const began = performance.now(), leave = () => { if (open === el) open = null; const a = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'ease-out', fill: 'both' }); a.onfinish = () => el.remove(); };
   // Never in the way: it goes as soon as the game shows, and after 4 seconds whatever happens.
-  const wait = () => { const t = performance.now() - began; if (!el.isConnected) return; if (t > 4000 || (t > 460 && document.querySelector(THERE) && !document.querySelector('.isl-page'))) leave(); else requestAnimationFrame(wait); };
+  const wait = () => { const t = performance.now() - began; if (!el.isConnected) return; if (t > 4000 || (t > 460 && document.querySelector(THERE) && !document.querySelector(OURS))) leave(); else requestAnimationFrame(wait); };
   requestAnimationFrame(wait);
 }
 /** She comes back from a game right now: the cards are already there, they don't deal in again. */

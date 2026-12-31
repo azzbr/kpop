@@ -1,8 +1,8 @@
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useGameStore } from '../../store';
+import { DEFAULT_EQUIPPED, useGameStore } from '../../store';
 import { useRoom, SESSION_RESULT, savedRoom } from '../../online/useRoom';
-import type { GameId, GameConfig, RoomApi, JoinResult } from '../../online/useRoom';
+import type { GameId, GameConfig, RoomApi, RoomPlayer, JoinResult } from '../../online/useRoom';
 import { useClub } from '../../online/useClub';
 import type { ClubMember } from '../../online/clubLogic';
 import { safeName } from '../../online/names';
@@ -21,6 +21,9 @@ import { ClassOverlays, TeacherBar, TeacherPanel, TeamDot, CupBoard } from './Cl
 import { GAME_OPTIONS } from './arenaOptions';
 import { arenaGame } from './arenaGames';
 import GamePicker from './GamePicker';
+import type { Hub, HubScreen } from './hub';
+import { LOOKS, useLookId } from '../../looks';
+import { plain } from '../../utils/plain';
 import { MUSIC_EVENT } from '../../utils/appEvents';
 // Each game is its own download, fetched when the host starts it (the hub stays small).
 // They all take { room, config }.
@@ -61,8 +64,6 @@ const EMOJIS = ['🎤', '🎸', '🥁', '🎹', '🎧', '🌟', '💖', '🔥', 
 // Games that can take late joiners and survive a host change (they sync from a snapshot).
 const LATE_JOIN_GAMES: GameId[] = ['quiz_party', 'imposter'];
 
-type HubScreen = 'menu' | 'join' | 'lobby';
-
 const JOIN_ERRORS: Record<Exclude<JoinResult, 'ok'>, string> = {
   not_found: 'Room not found — check the code! 🔍',
   error: 'Could not connect — check your internet and try again!',
@@ -73,6 +74,9 @@ const JOIN_ERRORS: Record<Exclude<JoinResult, 'ok'>, string> = {
 const panel = 'bg-white/10 rounded-3xl p-5 border border-white/20';
 
 const OnlineHub: React.FC = () => {
+  // A look may have a lobby of its own: it gets everything below as `hub`, and only draws it.
+  const lookId = useLookId(), look = lookId && LOOKS[lookId], Stage = look ? look.Arena : undefined;
+  const say = (t: string) => (Stage ? plain(t) : t);
   const setGameState = useGameStore(s => s.setGameState);
   const storeName = useGameStore(s => s.userName);
   const setUserName = useGameStore(s => s.setUserName);
@@ -84,7 +88,11 @@ const OnlineHub: React.FC = () => {
   const [screen, setScreen] = useState<HubScreen>('menu');
   const [name, setName] = useState(() => (teacher ? teacher.name : safeName(storeName)));
   const [editingName, setEditingName] = useState(false);
-  const [emoji, setEmoji] = useState(() => (teacher ? '🍎' : useGameStore.getState().equipped.avatar || '🎤'));
+  const [emoji, setEmoji] = useState(() => {
+    if (teacher) return '🍎';
+    const own = useGameStore.getState().equipped.avatar;
+    return (own === DEFAULT_EQUIPPED.avatar && look && look.avatar?.()) || own || '🎤';
+  });
   const [busy, setBusy] = useState(false);
   const [joinError, setJoinError] = useState('');
   const role = teacher ? ('teacher' as const) : undefined;
@@ -359,6 +367,11 @@ const OnlineHub: React.FC = () => {
     room.send({ t: 'start', game: selGame, config: buildConfig(selGame) });
   };
 
+  // What the host may do with one player.
+  const giveStar = (p: RoomPlayer) => { if (cls.giveStar(p.id)) { playUnlock(); showToast(`⭐ Gold star for ${p.name}!`); } };
+  const makeHost = (p: RoomPlayer) => { playClick(); passed.current = true; room.passHost(p.id); setPicked(null); };
+  const removePlayer = (p: RoomPlayer) => { room.removePlayer(p.id); setPicked(null); setConfirmRemove(null); showToast(`${p.name} has left the room`); };
+
   const playerCount = room.players.length;
   const canStart = (g: GameId) => {
     const def = arenaGame(g)!;
@@ -383,13 +396,13 @@ const OnlineHub: React.FC = () => {
   const banner = (key: string, cls: string, text: string) => (
     <motion.div key={key} initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
       className="fixed inset-x-0 top-0 z-[60] flex justify-center p-3 pointer-events-none">
-      <div className={`rounded-full font-fredoka text-lg px-5 py-2 shadow-xl ${cls}`} role="status">{text}</div>
+      <div className={`fq-note rounded-full font-fredoka text-lg px-5 py-2 shadow-xl ${cls}`} role="status">{say(text)}</div>
     </motion.div>
   );
   // Banners and club requests, shown in the lobby and during games.
   const statusOverlay = (
     <>
-      <ReactionLayer floaters={reactions.floaters} />
+      {(!Stage || playing) && <ReactionLayer floaters={reactions.floaters} />}
       {inRoom && <ClassOverlays cls={cls} teacherName={teacherName} gameTitle={gameTitle} session={session} players={room.players} />}
       <AnimatePresence>
         {room.hostAway && banner('away', 'bg-amber-500 text-stone-900', '⏳ The host is reconnecting… hang on!')}
@@ -399,21 +412,21 @@ const OnlineHub: React.FC = () => {
       <div className="fixed z-[65] inset-x-0 flex flex-col items-center gap-2 px-3 pointer-events-none" style={{ top: 'max(4.5rem, env(safe-area-inset-top))' }}>
         {room.isHost && knocks.map(k => (
           <motion.div key={k.from} initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
-            className="pointer-events-auto flex flex-wrap items-center justify-center gap-2 rounded-3xl bg-white text-stone-900 shadow-2xl px-4 py-3" role="alertdialog" aria-label={`${k.name} wants to join`}>
+            className="fq-ask pointer-events-auto flex flex-wrap items-center justify-center gap-2 rounded-3xl bg-white text-stone-900 shadow-2xl px-4 py-3" role="alertdialog" aria-label={`${k.name} wants to join`}>
             <span className="font-fredoka text-xl">{k.emoji} {k.name} wants to join!</span>
-            <button type="button" className="min-h-[48px] px-4 rounded-full bg-emerald-500 text-white font-fredoka text-lg"
-              onClick={() => { playClick(); room.allowPlayer(k.from); clubApi.answerKnock(k, true); }}>✅ Let in</button>
-            <button type="button" className="min-h-[48px] px-4 rounded-full bg-stone-200 font-fredoka text-lg"
-              onClick={() => { playClick(); clubApi.answerKnock(k, false); }}>❌ Not now</button>
+            <button type="button" className="fq-yes min-h-[48px] px-4 rounded-full bg-emerald-500 text-white font-fredoka text-lg"
+              onClick={() => { playClick(); room.allowPlayer(k.from); clubApi.answerKnock(k, true); }}>{say('✅ Let in')}</button>
+            <button type="button" className="fq-no min-h-[48px] px-4 rounded-full bg-stone-200 font-fredoka text-lg"
+              onClick={() => { playClick(); clubApi.answerKnock(k, false); }}>{say('❌ Not now')}</button>
           </motion.div>
         ))}
         {!inRoom && clubApi.invites.map(i => (
           <motion.div key={i.from} initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
-            className="pointer-events-auto flex flex-wrap items-center justify-center gap-2 rounded-3xl bg-white text-stone-900 shadow-2xl px-4 py-3" role="alertdialog" aria-label={`${i.name} invites you`}>
+            className="fq-ask pointer-events-auto flex flex-wrap items-center justify-center gap-2 rounded-3xl bg-white text-stone-900 shadow-2xl px-4 py-3" role="alertdialog" aria-label={`${i.name} invites you`}>
             <span className="font-fredoka text-xl">{i.emoji} {i.name} invites you{i.game && gameTitle(i.game) ? ` to play ${gameTitle(i.game)}` : ''}!</span>
-            <button type="button" className="min-h-[48px] px-4 rounded-full bg-emerald-500 text-white font-fredoka text-lg"
-              onClick={() => { clubApi.dismissInvite(i); joinCode(i.room).then(err => err && showToast(err)); }}>🚀 Join</button>
-            <button type="button" className="min-h-[48px] px-4 rounded-full bg-stone-200 font-fredoka text-lg"
+            <button type="button" className="fq-yes min-h-[48px] px-4 rounded-full bg-emerald-500 text-white font-fredoka text-lg"
+              onClick={() => { clubApi.dismissInvite(i); joinCode(i.room).then(err => err && showToast(err)); }}>{say('🚀 Join')}</button>
+            <button type="button" className="fq-no min-h-[48px] px-4 rounded-full bg-stone-200 font-fredoka text-lg"
               onClick={() => { playClick(); clubApi.dismissInvite(i); }}>No thanks</button>
           </motion.div>
         ))}
@@ -427,9 +440,10 @@ const OnlineHub: React.FC = () => {
     return (
       <div className="arena-game relative">
         {statusOverlay}
+        {Stage && <i key={activeGame} className="fq-launch" aria-hidden="true" />}
         {/* A bar of its own, so Leave never sits on top of a game's round counter or timer. */}
-        <div className="arena-bar fixed top-0 inset-x-0 z-50 flex items-end justify-between gap-2 px-2 pb-1 bg-indigo-950 text-white" data-testid="arena-bar">
-          <button type="button" aria-label="Music" onClick={() => { playClick(); window.dispatchEvent(new Event(MUSIC_EVENT)); }} className="w-12 h-12 rounded-full bg-white/15 text-2xl">🎵</button>
+        <div className="arena-bar fq-arena-bar fixed top-0 inset-x-0 z-50 flex items-end justify-between gap-2 px-2 pb-1 bg-indigo-950 text-white" data-testid="arena-bar">
+          <button type="button" aria-label="Music" onClick={() => { playClick(); window.dispatchEvent(new Event(MUSIC_EVENT)); }} className="fq-tap w-12 h-12 rounded-full bg-white/15 text-2xl">🎵</button>
           <span className="font-fredoka text-lg text-violet-200 self-center truncate">Room {room.code}</span>
           <button data-back
             onClick={() => {
@@ -438,7 +452,7 @@ const OnlineHub: React.FC = () => {
               setConfirmLeave(true);
               window.setTimeout(() => setConfirmLeave(false), 3000);
             }}
-            className={`min-h-[48px] px-4 rounded-full font-fredoka text-base ${confirmLeave ? 'bg-red-600' : 'bg-white/15'}`}
+            className={`min-h-[48px] px-4 rounded-full font-fredoka text-base ${confirmLeave ? 'fq-sure bg-red-600' : 'bg-white/15'}`}
           >
             {confirmLeave ? 'Tap again to leave' : '✖ Leave'}
           </button>
@@ -455,6 +469,28 @@ const OnlineHub: React.FC = () => {
   }
 
   const needName = !name || editingName;
+  const goBack = screen === 'lobby' ? leaveToMenu : screen === 'join' ? () => { playClick(); setScreen('menu'); } : exitHub;
+  const emojis = Array.from(new Set([useGameStore.getState().equipped.avatar, ...EMOJIS]));
+  const clubProps = {
+    clubs, active: club, setActive: setActiveClub, onJoinClub: (c: (typeof clubs)[number]) => { joinClub(c); setActiveClub(c.code); },
+    onLeaveClub: (code: string) => { leaveClub(code); setActiveClub(null); },
+    members: clubApi.members, connected: clubApi.connected, gameTitle, myRoom: inRoom ? room.code : null, isHost: inRoom && room.isHost, onKnock: knock, onInvite: invite, pending,
+  };
+  const gameProps = { selected: selGame, onSelect: selectGame, options: opts, players: playerCount, canStart, onStart: startGame, onOption: (key: string, value: string) => setOpts(o => ({ ...o, [key]: value })) };
+  const teacherPanel = cls.isTeacherHost && (
+    <TeacherPanel cls={cls} gameTitle={gameTitle} selectedTitle={gameTitle(selGame) ?? 'game'}
+      onQueueSelected={() => cls.queue({ game: selGame, config: buildConfig(selGame) })} />
+  );
+
+  if (Stage) {
+    const hub: Hub = {
+      screen, show: (s) => { setJoinError(''); setScreen(s); }, back: goBack, room, inRoom, busy, error: say(joinError), create: handleCreate, join: async (code) => { const e = await joinCode(code); return e && say(e); },
+      name, teacher: !!teacher, emoji, emojis: Array.from(new Set([...(look?.avatar ? [look.avatar()] : []), emoji, ...emojis])), setEmoji, naming: needName, editName: setEditingName, saveName,
+      makeHost, remove: removePlayer, giveStar, club: clubProps, games: gameProps, gameTitle, waitingFor: waitingFor && !room.isHost ? waitingFor : null, session, reactions, cls,
+      classroom: teacherPanel || (cls.state.n > 0 && <CupBoard cls={cls} />) || null, overlay: statusOverlay,
+    };
+    return <Suspense fallback={<div className="arcade-bg min-h-screen-d" />}><Stage hub={hub} /></Suspense>;
+  }
 
   return (
     <motion.div
@@ -465,7 +501,7 @@ const OnlineHub: React.FC = () => {
       style={{ paddingTop: 'max(1.5rem, env(safe-area-inset-top))', paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}
     >
       <button data-back
-        onClick={screen === 'lobby' ? leaveToMenu : screen === 'join' ? () => { playClick(); setScreen('menu'); } : exitHub}
+        onClick={goBack}
         className="absolute left-4 bg-white/10 hover:bg-white/20 rounded-full px-5 min-h-[48px] font-fredoka text-lg z-20"
         style={{ top: 'max(1rem, env(safe-area-inset-top))' }}
       >
@@ -496,7 +532,7 @@ const OnlineHub: React.FC = () => {
                 <button type="button" onClick={() => { playClick(); setEditingName(true); }} className="min-h-[48px] px-4 rounded-full bg-white/15 font-fredoka text-lg">✏️ Change name</button>
               )}
               <div className="w-full grid grid-cols-6 sm:grid-cols-12 gap-2">
-                {Array.from(new Set([useGameStore.getState().equipped.avatar, ...EMOJIS])).map((e) => (
+                {emojis.map((e) => (
                   <button key={e} type="button" aria-label={`Avatar ${e}`} onClick={() => { playClick(); setEmoji(e); }}
                     className={`min-h-[48px] text-2xl md:text-3xl rounded-2xl transition-all ${emoji === e ? 'bg-amber-400/90 scale-110 shadow-lg' : 'bg-white/10'}`}>
                     {e}
@@ -521,10 +557,7 @@ const OnlineHub: React.FC = () => {
                 <div className="font-nunito text-lg text-cyan-100">Type the code your friend shared!</div>
               </motion.button>
             </div>
-            <ClubPanel clubs={clubs} active={club} setActive={setActiveClub} onJoinClub={(c) => { joinClub(c); setActiveClub(c.code); }}
-              onLeaveClub={(code) => { leaveClub(code); setActiveClub(null); }}
-              members={clubApi.members} connected={clubApi.connected} gameTitle={gameTitle} myRoom={null} isHost={false}
-              onKnock={knock} onInvite={invite} pending={pending} />
+            <ClubPanel {...clubProps} />
           </motion.div>
         )}
 
@@ -588,17 +621,17 @@ const OnlineHub: React.FC = () => {
                     <span className="font-fredoka text-lg mr-2">{p.emoji} {p.name}:</span>
                     {cls.isTeacherHost && (
                       <button type="button" disabled={(cls.starsGiven[p.id] ?? 0) >= GOLD_STAR_MAX}
-                        onClick={() => { if (cls.giveStar(p.id)) { playUnlock(); showToast(`⭐ Gold star for ${p.name}!`); } }}
+                        onClick={() => giveStar(p)}
                         className="min-h-[48px] px-4 rounded-full bg-yellow-400 text-stone-900 font-fredoka text-lg disabled:opacity-40">
                         ⭐ Gold star ({cls.starsGiven[p.id] ?? 0}/{GOLD_STAR_MAX})
                       </button>
                     )}
                     {!teacher && (
-                      <button type="button" onClick={() => { playClick(); passed.current = true; room.passHost(p.id); setPicked(null); }}
+                      <button type="button" onClick={() => makeHost(p)}
                         className="min-h-[48px] px-4 rounded-full bg-amber-400 text-stone-900 font-fredoka text-lg">👑 Make host</button>
                     )}
                     <button type="button" onClick={() => {
-                      if (confirmRemove === p.id) { room.removePlayer(p.id); setPicked(null); setConfirmRemove(null); showToast(`${p.name} has left the room`); return; }
+                      if (confirmRemove === p.id) { removePlayer(p); return; }
                       playClick(); setConfirmRemove(p.id);
                     }} className={`min-h-[48px] px-4 rounded-full font-fredoka text-lg ${confirmRemove === p.id ? 'bg-red-600' : 'bg-white/15'}`}>
                       {confirmRemove === p.id ? 'Tap again to remove' : '🚪 Remove from room'}
@@ -611,10 +644,7 @@ const OnlineHub: React.FC = () => {
             <div className="flex justify-center mb-6"><ReactionBar react={reactions.react} /></div>
             {clubs.length > 0 && (
               <div className="mb-6">
-              <ClubPanel clubs={clubs} active={club} setActive={setActiveClub} onJoinClub={(c) => { joinClub(c); setActiveClub(c.code); }}
-                onLeaveClub={(code) => { leaveClub(code); setActiveClub(null); }}
-                members={clubApi.members} connected={clubApi.connected} gameTitle={gameTitle} myRoom={room.code} isHost={room.isHost}
-                onKnock={knock} onInvite={invite} pending={pending} />
+              <ClubPanel {...clubProps} />
               </div>
             )}
 
@@ -639,15 +669,11 @@ const OnlineHub: React.FC = () => {
               </div>
             )}
 
-            {cls.isTeacherHost && (
-              <TeacherPanel cls={cls} gameTitle={gameTitle} selectedTitle={gameTitle(selGame) ?? 'game'}
-                onQueueSelected={() => cls.queue({ game: selGame, config: buildConfig(selGame) })} />
-            )}
+            {teacherPanel}
             {!cls.isTeacherHost && cls.state.n > 0 && <div className="mb-6"><CupBoard cls={cls} /></div>}
 
             {room.isHost ? (
-              <GamePicker selected={selGame} onSelect={selectGame} options={opts} players={playerCount} canStart={canStart} onStart={startGame}
-                onOption={(key, value) => setOpts(o => ({ ...o, [key]: value }))} />
+              <GamePicker {...gameProps} />
             ) : (
               <div className={`${panel} text-center mb-6`}>
                 <div className="font-fredoka text-xl">⏳ Waiting for the host to start a game…</div>
