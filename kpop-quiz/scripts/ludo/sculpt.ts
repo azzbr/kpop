@@ -50,7 +50,7 @@ export const twin = (f: Sdf): Sdf => (x, y, z) => f(abs(x), y, z);
 export const patch = (on: Sdf, where: Sdf, out = 0.008): Sdf => (x, y, z) => max(on(x, y, z) - out, where(x, y, z), -(on(x, y, z) + 0.03));
 
 // ── a part: one shape in one colour ──
-export interface Part { f: Sdf; color: string; /** The colour of a single point, where one colour isn't enough. */ paint?: (x: number, y: number, z: number, n: V) => string; rough: number; metal?: number; /** Takes the colour of its land. */ coat?: number; /** How strong the fine bumps are, 0–1. */ grain?: number; glow?: number; lo: V; hi: V; cell?: number }
+export interface Part { f: Sdf; color: string; /** The colour of a single point, where one colour isn't enough. */ paint?: (x: number, y: number, z: number, n: V) => string; rough: number; metal?: number; /** Takes the colour of its land. */ coat?: number; /** How strong the fine bumps are, 0–1. */ grain?: number; glow?: number; lo: V; hi: V; cell?: number; /** Which part of a body this is (0–254), for figures that move. */ tag?: number }
 export interface Mesh { pos: Float32Array; nor: Float32Array; col: Uint8Array; light: Uint8Array; mat: Uint8Array; idx: Uint32Array }
 
 /** Surface nets: one point in every cell the surface passes through, pulled onto the surface. */
@@ -129,7 +129,7 @@ export async function sculpt(parts: Part[], o: { world?: Part[]; error?: number;
       if (k === undefined) {
         k = pos.length / 3; name.set(i, k);
         const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], n = slope(p.f, x, y, z), L = lightAt(world, x, y, z, n, o.reach ?? 1.2, o.rays ?? 96), c = p.paint ? rgb(p.paint(x, y, z, n)).map(v => Math.round(v * 255)) : one;
-        pos.push(x, y, z); nor.push(...n); col.push(c[0], c[1], c[2], Math.round((p.glow ?? 0) * 255)); light.push(...L.map(v => Math.round(clamp(sqrt(v)) * 255)), 255);
+        pos.push(x, y, z); nor.push(...n); col.push(c[0], c[1], c[2], Math.round((p.glow ?? 0) * 255)); light.push(...L.map(v => Math.round(clamp(sqrt(v)) * 255)), p.tag ?? 255);
         mat.push(Math.round(p.rough * 255), Math.round((p.metal ?? 0) * 255), Math.round((p.coat ?? 0) * 255), Math.round((p.grain ?? 0) * 255));
       }
       idx.push(k);

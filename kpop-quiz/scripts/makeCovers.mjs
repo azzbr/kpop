@@ -1,12 +1,12 @@
-// Makes the cover of every game for the Islands look: src/looks/islands/posters/<id>.webp, from the
-// scenes in scripts/covers/scenes.ts. Our own shapes, lit like the islands.
+// Makes the cover of every game for the new look: src/looks/islands/posters/<id>.webp, from the
+// scenes in scripts/covers/scenes.ts. Our own shapes. All 46 take about 15 minutes on a computer without a graphics chip.
 //   npx tsx scripts/buildCoverModels.ts && npm run dev      (the models once; the server in another terminal)
-//   node scripts/makeCovers.mjs [http://localhost:5173] [shots=40] [id …]      PW_CHROMIUM=/path/to/chromium if Playwright's own is missing
+//   node scripts/makeCovers.mjs [http://localhost:5173] [shots=32] [id …]      PW_CHROMIUM=/path/to/chromium if Playwright's own is missing
 import fs from 'node:fs';
 import { chromium } from '@playwright/test';
 
 const args = process.argv.slice(2), base = args[0]?.startsWith('http') ? args.shift() : 'http://localhost:5173', out = new URL('../src/looks/islands/posters/', import.meta.url).pathname;
-const shots = Number(args.find(a => a.startsWith('shots='))?.slice(6) ?? 40), only = args.filter(a => !a.includes('='));
+const shots = Number(args.find(a => a.startsWith('shots='))?.slice(6) ?? 32), only = args.filter(a => !a.includes('='));
 fs.mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage(); page.setDefaultTimeout(300000);

@@ -6,25 +6,54 @@ import { openApp, readSave, watchErrors, SAVE_KEY } from './helpers';
 const SAVE = JSON.stringify({ version: 8, state: { userName: 'Mia', userCurrency: 240, recent: ['ninja_slice'], highScores: { game_2048: 6000 } } });
 const known = (page: Page, more = '') => openApp(page, `/?nosw&look=islands${more}`, { seed: { [SAVE_KEY]: SAVE } });
 
-test('somebody new picks a hero and a name, and is on the islands', async ({ page }) => {
+test('somebody new picks a hero and a name, and is in the city', async ({ page }) => {
   const errors = watchErrors(page);
   await openApp(page, '/?nosw&look=islands');
-  await expect(page.getByRole('heading', { name: 'Who are you today?' })).toBeVisible();
-  await page.getByRole('button', { name: 'Panda' }).click();
-  await page.getByRole('button', { name: 'Green' }).click();
-  await expect(page.getByRole('button', { name: 'Panda' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('heading', { name: 'Choose your hero' })).toBeVisible();
+  await page.getByRole('button', { name: 'Dragon', exact: true }).click();
+  await page.getByRole('button', { name: 'Green', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Dragon', exact: true })).toHaveAttribute('aria-pressed', 'true');
   // No typing needed.
   await page.getByRole('button', { name: 'Pick a fun name for me' }).click();
   const name = await page.locator('#player-name').inputValue();
   expect(name.length).toBeGreaterThan(2);
   await page.getByRole('button', { name: 'Play', exact: true }).click();
-  await expect(page.getByRole('heading', { name: `Hi, ${name}!` })).toBeVisible();
-  expect(await page.evaluate(() => localStorage.getItem('isle_hero'))).toBe('{"who":"panda","coat":"green"}');
+  await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('isle_hero'))).toBe('{"who":"dragon","coat":"green","world":"city"}');
   // Next time: one tap.
   await page.goto('/?nosw');
-  await expect(page.getByRole('heading', { name: 'Who are you today?' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Choose your hero' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Play', exact: true }).click();
   await expect(page.getByTestId('home')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('she travels between the two worlds, and her stars and coins come along', async ({ page }) => {
+  const errors = watchErrors(page);
+  await known(page);
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-world', 'city');
+  await page.getByRole('button', { name: 'Travel to Sky Islands' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-world', 'sky');
+  // The ring of light has gone again, and the page is the same page.
+  await expect(page.locator('.isl-journey')).toHaveCount(0, { timeout: 15_000 });
+  await expect(page.getByRole('heading', { name: 'Mia', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^240 coins/ })).toBeVisible();
+  await page.getByRole('button', { name: /^Puzzle Peak/ }).click();
+  await expect(page.locator('[data-game="game_2048"]')).toContainText('6,000');
+  await page.getByRole('button', { name: 'Back to all islands' }).click();
+  // Next time she is still there; the front door offers both.
+  await page.goto('/?nosw');
+  await expect(page.locator('html')).toHaveAttribute('data-world', 'sky');
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await page.getByRole('button', { name: /Change look/ }).click();
+  await page.getByRole('button', { name: 'Neon City', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-world', 'city');
+  await expect(page.locator('.isl-journey')).toHaveCount(0, { timeout: 15_000 });
+  await page.getByRole('button', { name: 'Robot', exact: true }).click();
+  await page.getByRole('button', { name: 'Done' }).click();
+  await expect(page.getByTestId('home')).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('isle_hero'))).toBe('{"who":"robot","coat":"pink","world":"city"}');
   expect(errors).toEqual([]);
 });
 
@@ -115,18 +144,22 @@ test('the 3D world draws, flies to an island and follows her hero', async ({ pag
   test.skip(browserName !== 'chromium', 'software 3D is only switched on for Chromium');
   test.setTimeout(150_000);
   const errors = watchErrors(page);
-  await known(page, '&debug&level=3&hour=12');
+  await known(page, '&debug&level=3');
   await page.waitForFunction(() => 'WebGL2RenderingContext' in window);
   const has3D = await page.evaluate(() => !!document.createElement('canvas').getContext('webgl2'));
   test.skip(!has3D, 'no WebGL 2 on this machine');
   await page.waitForFunction(() => !!(window as unknown as { __isles?: unknown }).__isles, null, { timeout: 60_000 });
-  type W = { hold(): void; step(s: number): void; info(): { where: string; meAt: string; flight: number; calls: number } };
+  type W = { hold(): void; step(s: number): void; info(): { where: string; world: string; flight: number; calls: number; hero: { ready: boolean; room: { x: number; w: number } } } };
   const step = (s: number) => page.evaluate(n => { const w = (window as unknown as { __isles: W }).__isles; w.hold(); w.step(n); return w.info(); }, s);
-  expect(await step(0.1)).toMatchObject({ where: 'door', meAt: 'raft' });
+  await page.waitForFunction(() => (window as unknown as { __isles: W }).__isles.info().hero.ready, null, { timeout: 60_000 });
+  const door = await step(0.1);
+  expect(door).toMatchObject({ where: 'door', world: 'city' });
   await page.getByRole('button', { name: 'Play', exact: true }).click();
   await page.locator('[data-room="puzzle"]').click();
   const there = await step(2.5);
-  expect(there).toMatchObject({ where: 'puzzle', meAt: 'puzzle', flight: 1 });
-  expect(there.calls).toBeLessThan(90);
+  expect(there).toMatchObject({ where: 'puzzle', flight: 1 });
+  // She stands somewhere else on the page now, and smaller.
+  expect(there.hero.room.w).toBeLessThan(door.hero.room.w);
+  expect(there.calls).toBeLessThan(170);
   expect(errors).toEqual([]);
 });

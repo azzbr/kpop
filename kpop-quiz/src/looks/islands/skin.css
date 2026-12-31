@@ -1,94 +1,66 @@
-/* Islands: the font, the 3D layer behind the pages, and the frame round every game and tool.
- * Every rule starts with [data-look="islands"], so nothing here touches the classic look. */
-@font-face {
-  font-family: 'Bagel Fat One';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url('./fonts/bagel-fat-one-latin-ext-400-normal.woff2') format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: 'Bagel Fat One';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url('./fonts/bagel-fat-one-latin-400-normal.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
+/* The two worlds: the fonts, the 3D layer behind the pages, and the frame round every game and tool.
+ * Every rule starts with [data-look="islands"], so nothing here touches the classic look. Which world
+ * she is in is on <html> too (data-world, set by me.ts): the frame wears its colours and letters. */
+@font-face { font-family: 'Chakra Petch'; font-style: normal; font-display: swap; font-weight: 700; src: url('./fonts/chakra-petch-latin-ext-700-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Chakra Petch'; font-style: normal; font-display: swap; font-weight: 700; src: url('./fonts/chakra-petch-latin-700-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Exo 2'; font-style: normal; font-display: swap; font-weight: 600; src: url('./fonts/exo-2-latin-ext-600-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Exo 2'; font-style: normal; font-display: swap; font-weight: 600; src: url('./fonts/exo-2-latin-600-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Exo 2'; font-style: normal; font-display: swap; font-weight: 700; src: url('./fonts/exo-2-latin-ext-700-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Exo 2'; font-style: normal; font-display: swap; font-weight: 700; src: url('./fonts/exo-2-latin-700-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Marcellus'; font-style: normal; font-display: swap; font-weight: 400; src: url('./fonts/marcellus-latin-ext-400-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Marcellus'; font-style: normal; font-display: swap; font-weight: 400; src: url('./fonts/marcellus-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Barlow Condensed'; font-style: normal; font-display: swap; font-weight: 600; src: url('./fonts/barlow-condensed-latin-ext-600-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Barlow Condensed'; font-style: normal; font-display: swap; font-weight: 600; src: url('./fonts/barlow-condensed-latin-600-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Barlow Condensed'; font-style: normal; font-display: swap; font-weight: 700; src: url('./fonts/barlow-condensed-latin-ext-700-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Barlow Condensed'; font-style: normal; font-display: swap; font-weight: 700; src: url('./fonts/barlow-condensed-latin-700-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 
 /* The safe edges of the screen, so frame.ts can read them. */
-:root[data-look="islands"] { --page: #0c93c9; --isl-t: env(safe-area-inset-top, 0px); --isl-b: env(safe-area-inset-bottom, 0px); --isl-l: env(safe-area-inset-left, 0px); --isl-r: env(safe-area-inset-right, 0px); }
+:root[data-look="islands"] { --page: #130d3a; --isl-t: env(safe-area-inset-top, 0px); --isl-b: env(safe-area-inset-bottom, 0px); --isl-l: env(safe-area-inset-left, 0px); --isl-r: env(safe-area-inset-right, 0px);
+  --fr-head: 'Chakra Petch', sans-serif; --fr-w: 700; --fr-solid: #14123a; --fr-line: rgba(132, 146, 255, .5); --fr-lift: rgba(150, 150, 255, .16); --fr-ink: #f4f2ff; --fr-1: #ff4f9f; --fr-2: #d3206f; --fr-go: #fff; --fr-r: 4px; --fr-gold: #ffd24a; }
+:root[data-look="islands"][data-world="sky"] { --page: #3a2a55; --fr-head: 'Marcellus', serif; --fr-w: 400; --fr-solid: #2c2142; --fr-line: rgba(240, 198, 116, .6); --fr-lift: rgba(255, 214, 140, .16); --fr-ink: #fff7e8; --fr-1: #f6c662; --fr-2: #d08c22; --fr-go: #2a1608; --fr-r: 7px; --fr-gold: #ffd27a; }
 [data-look="islands"] .isl-world { position: fixed; inset: 0; z-index: 0; overflow: hidden; opacity: 0; transition: opacity .6s; pointer-events: none; }
 [data-look="islands"] .isl-world canvas { position: absolute; left: 0; top: 0; display: block; }
 
 /* ---- The frame round every screen that isn't this look's own page ---- */
 
-/* Under the sea: the text on it is white, pale violet and yellow, so it stays deep. A theme picked in
- * the Theme Lab wins over it. */
+/* Night in the city, dusk in the sky: the text on it is white, pale violet and yellow, so it stays deep.
+ * A theme picked in the Theme Lab wins over it. */
 :root[data-look="islands"][data-theme="default"],
-:root[data-look="islands"]:not([data-theme]) {
-  --arcade-glow-1: rgba(84, 214, 236, .20);
-  --arcade-glow-2: rgba(38, 150, 214, .22);
-  --arcade-1: #0d5a99;
-  --arcade-2: #0a3f78;
-  --arcade-3: #07264e;
-}
-:root[data-look="islands"] body:has(.isl-page) { background: #0c93c9 !important; }
+:root[data-look="islands"]:not([data-theme]) { --arcade-glow-1: rgba(255, 61, 148, .22); --arcade-glow-2: rgba(58, 130, 255, .22); --arcade-1: #24145f; --arcade-2: #150d42; --arcade-3: #0a0826; }
+:root[data-look="islands"][data-world="sky"][data-theme="default"],
+:root[data-look="islands"][data-world="sky"]:not([data-theme]) { --arcade-glow-1: rgba(255, 160, 90, .28); --arcade-glow-2: rgba(150, 120, 220, .22); --arcade-1: #5a3c74; --arcade-2: #3a2858; --arcade-3: #20163a; }
+:root[data-look="islands"] body:has(.isl-page) { background: var(--page) !important; }
 :root[data-look="islands"][data-theme="default"] .arcade-bg,
-:root[data-look="islands"]:not([data-theme]) .arcade-bg {
-  background-image:
-    radial-gradient(60% 34% at 22% 0%, rgba(120, 226, 244, .32), transparent 70%),
-    linear-gradient(104deg, transparent 18%, rgba(150, 236, 255, .10) 22%, transparent 31%, transparent 42%, rgba(150, 236, 255, .08) 47%, transparent 58%),
-    linear-gradient(#0f66a8, #0a4480 42%, #07264e);
-  background-color: #07264e;
-}
+:root[data-look="islands"]:not([data-theme]) .arcade-bg { background-image: radial-gradient(70% 38% at 18% 0%, var(--arcade-glow-1), transparent 70%), radial-gradient(60% 40% at 90% 8%, var(--arcade-glow-2), transparent 70%), linear-gradient(var(--arcade-1), var(--arcade-2) 45%, var(--arcade-3)); background-color: var(--arcade-3); }
 
 /* The bar of a game and the header of a tool. */
-[data-look="islands"] .fq-game > .fq-bar { background: linear-gradient(rgba(5, 32, 66, .72), rgba(5, 32, 66, .42)); }
-[data-look="islands"] .fq-title { font-family: 'Bagel Fat One', 'Fredoka One', sans-serif; font-weight: 400; }
-[data-look="islands"] .fq-screen .fq-title { font-size: clamp(1.5rem, 4.4vw, 2.4rem); line-height: 1.15; }
-[data-look="islands"] .App [data-back]:not(.isl-round) { background: #fffaf0; color: #12304c; box-shadow: inset 0 2px 0 #fff, 0 4px 0 #b9ccd6; font-weight: 700; }
+[data-look="islands"] .fq-game > .fq-bar { background: linear-gradient(rgba(8, 6, 28, .8), rgba(8, 6, 28, .5)); }
+[data-look="islands"] .fq-title { font-family: var(--fr-head); font-weight: var(--fr-w); }
+[data-look="islands"] .fq-screen .fq-title { font-size: clamp(1.5rem, 4.2vw, 2.3rem); line-height: 1.15; }
+[data-look="islands"] .App [data-back]:not(.isl-round, .isl-go) { background: var(--fr-solid); color: var(--fr-ink); border: 0; border-radius: var(--fr-r); box-shadow: inset 0 0 0 1.5px var(--fr-line); font-weight: 700; }
 [data-look="islands"] .fq-back { padding-inline: 18px; }
-[data-look="islands"] .fq-round { background: rgba(255, 255, 255, .18); min-width: 52px; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .3), 0 4px 0 rgba(3, 22, 48, .55); }
-[data-look="islands"] :is(.fq-back, .fq-round, .fq-play, .fq-quiet, .fq-room) { transition: transform .28s cubic-bezier(.3, 1.5, .5, 1), box-shadow .28s cubic-bezier(.3, 1.5, .5, 1); }
-[data-look="islands"] :is(.fq-back, .fq-round, .fq-quiet, .fq-room):active { transform: translateY(4px); box-shadow: none; transition-duration: .06s; }
-[data-look="islands"] :is(.fq-back, .fq-round, .fq-play, .fq-quiet, .fq-room):focus-visible { outline: 4px solid #ffd75e; outline-offset: 3px; }
+[data-look="islands"] .fq-round { background: var(--fr-lift); border-radius: var(--fr-r); min-width: 52px; box-shadow: inset 0 0 0 1.5px var(--fr-line); }
+[data-look="islands"] :is(.fq-back, .fq-round, .fq-play, .fq-quiet, .fq-room) { transition: transform .18s cubic-bezier(.2, 1.1, .3, 1), filter .18s; }
+[data-look="islands"] :is(.fq-back, .fq-round, .fq-play, .fq-quiet, .fq-room):active { transform: scale(.96); filter: brightness(1.2); transition-duration: .05s; }
+[data-look="islands"] :is(.fq-back, .fq-round, .fq-play, .fq-quiet, .fq-room):focus-visible { outline: 3px solid var(--fr-gold); outline-offset: 3px; }
 
-/* Friends Arena, until it gets its own square on the island: the same water. */
-[data-look="islands"] .App > .from-emerald-900 { background: radial-gradient(60% 30% at 50% 0%, rgba(255, 122, 181, .38), transparent 72%), linear-gradient(#0f66a8, #0a4480 42%, #07264e); }
-[data-look="islands"] .App > .from-emerald-900 :is(h1, .text-amber-300) { font-family: 'Bagel Fat One', 'Fredoka One', sans-serif; font-weight: 400; }
+/* Friends Arena, until it gets its own stage on Party Square: the same evening. */
+[data-look="islands"] .App > .from-emerald-900 { background: radial-gradient(60% 30% at 50% 0%, var(--arcade-glow-1, rgba(255, 61, 148, .3)), transparent 72%), linear-gradient(var(--arcade-1, #24145f), var(--arcade-2, #150d42) 45%, var(--arcade-3, #0a0826)); }
+[data-look="islands"] .App > .from-emerald-900 :is(h1, .text-amber-300) { font-family: var(--fr-head); font-weight: var(--fr-w); }
 
-/* Start, pause and the end of a round: a glazed plate with a white rim. */
-[data-look="islands"] .fq-card {
-  background: radial-gradient(90% 46% at 50% 0%, rgba(90, 210, 236, .5), transparent 72%), linear-gradient(#14569a, #0b2f63);
-  border: 5px solid #fffaf0;
-  border-radius: 40px;
-  box-shadow: 0 8px 0 #c3d5dc, 0 30px 60px rgba(0, 18, 44, .55);
-  padding: 26px;
-}
-[data-look="islands"] .fq-card h2 { font-family: 'Bagel Fat One', 'Fredoka One', sans-serif; font-weight: 400; font-size: 2.2rem; line-height: 1.05; }
-[data-look="islands"] .fq-card > .text-6xl:first-child { filter: drop-shadow(0 8px 8px rgba(0, 18, 44, .4)); }
-[data-look="islands"] .fq-play {
-  background: linear-gradient(#4bd873, #1fae4d);
-  color: #fff;
-  font-family: 'Bagel Fat One', 'Fredoka One', sans-serif;
-  font-weight: 400;
-  min-height: 68px;
-  border-radius: 26px;
-  text-shadow: 0 2px 0 rgba(0, 70, 25, .5);
-  box-shadow: inset 0 3px 0 rgba(255, 255, 255, .5), 0 7px 0 #0e7d33, 0 14px 22px rgba(0, 18, 44, .35);
-}
-[data-look="islands"] .fq-play:active { transform: translateY(7px); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .5), 0 0 0 #0e7d33; transition-duration: .06s; }
-[data-look="islands"] .fq-quiet { background: rgba(255, 255, 255, .16); border-radius: 22px; min-height: 54px; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .22), 0 4px 0 rgba(3, 22, 48, .5); margin-top: 6px; }
-[data-look="islands"] .fq-score { font-family: 'Bagel Fat One', 'Fredoka One', sans-serif; font-weight: 400; font-size: 3.8rem; line-height: 1; text-shadow: 0 4px 0 rgba(3, 22, 48, .5); }
+/* Start, pause and the end of a round. */
+[data-look="islands"] .fq-card { background: radial-gradient(90% 46% at 50% 0%, color-mix(in srgb, var(--fr-1) 26%, transparent), transparent 72%), var(--fr-solid); border: 1.5px solid var(--fr-line); border-radius: calc(var(--fr-r) * 2 + 4px); box-shadow: 0 30px 70px rgba(0, 0, 0, .6), 0 0 60px color-mix(in srgb, var(--fr-1) 20%, transparent); padding: 26px; }
+[data-look="islands"] .fq-card h2 { font-family: var(--fr-head); font-weight: var(--fr-w); font-size: 2.1rem; line-height: 1.08; }
+[data-look="islands"] .fq-play { background: linear-gradient(var(--fr-1), var(--fr-2)); color: var(--fr-go); font-family: var(--fr-head); font-weight: var(--fr-w); min-height: 66px; border-radius: var(--fr-r); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .5), 0 0 26px color-mix(in srgb, var(--fr-1) 40%, transparent); }
+[data-look="islands"] .fq-quiet { background: var(--fr-lift); border-radius: var(--fr-r); min-height: 54px; box-shadow: inset 0 0 0 1.5px var(--fr-line); margin-top: 6px; }
+[data-look="islands"] .fq-score { font-family: var(--fr-head); font-weight: var(--fr-w); font-size: 3.6rem; line-height: 1; }
 
 /* The games inside a menu (Quiz Arena, Duels, Chess Academy). */
-[data-look="islands"] .fq-room { background: linear-gradient(#8a6bff, #6340ec); border: 0; border-radius: 30px; box-shadow: inset 0 3px 0 rgba(255, 255, 255, .4), 0 7px 0 #3f22b4, 0 14px 24px rgba(0, 18, 44, .3); }
-[data-look="islands"] .fq-room:nth-child(4n+2) { background: linear-gradient(#ef4f86, #cc2560); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .4), 0 7px 0 #8e1140, 0 14px 24px rgba(0, 18, 44, .3); }
-[data-look="islands"] .fq-room:nth-child(4n+3) { background: linear-gradient(#1a9b55, #0c7a3d); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .4), 0 7px 0 #065227, 0 14px 24px rgba(0, 18, 44, .3); }
-[data-look="islands"] .fq-room:nth-child(4n) { background: linear-gradient(#2f7de0, #175cb8); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .4), 0 7px 0 #0b3c80, 0 14px 24px rgba(0, 18, 44, .3); }
-[data-look="islands"] .fq-room h2 { font-family: 'Bagel Fat One', 'Fredoka One', sans-serif; font-weight: 400; }
+[data-look="islands"] .fq-room { background: linear-gradient(120deg, #5b34d6, #321a86); border: 1.5px solid var(--fr-line); border-radius: calc(var(--fr-r) + 4px); box-shadow: 0 12px 26px rgba(0, 0, 0, .35); }
+[data-look="islands"] .fq-room:nth-child(4n+2) { background: linear-gradient(120deg, #c4246a, #6d1142); }
+[data-look="islands"] .fq-room:nth-child(4n+3) { background: linear-gradient(120deg, #0f7d4c, #07452b); }
+[data-look="islands"] .fq-room:nth-child(4n) { background: linear-gradient(120deg, #1d5fc2, #0e2f6c); }
+[data-look="islands"] .fq-room h2 { font-family: var(--fr-head); font-weight: var(--fr-w); }
 
 @media (prefers-reduced-motion: reduce) {
   [data-look="islands"] :is(.fq-back, .fq-round, .fq-play, .fq-quiet, .fq-room) { transition: none; }
@@ -96,16 +68,14 @@
 
 /* ---- What floats over this look's own pages ---- */
 
-/* The music button: a shell-white tile in the corner that is free. */
-[data-look="islands"] .isl-page ~ div > button[aria-label^="Music:"] { width: 52px; height: 52px; background: #fffaf0; border: 0; box-shadow: inset 0 2px 0 #fff, 0 4px 0 #cfdde2, 0 8px 16px rgba(4, 50, 90, .28); opacity: 1; backdrop-filter: none; -webkit-backdrop-filter: none; }
-[data-look="islands"] .isl-page ~ div.right-2 { right: calc(env(safe-area-inset-right, 0px) + 20px); top: calc(env(safe-area-inset-top, 0px) + 90px); transform: none; }
+/* The music button: dark glass in the corner that is free. */
+[data-look="islands"] .isl-page ~ div > button[aria-label^="Music:"] { width: 50px; height: 50px; background: var(--fr-solid); color: var(--fr-ink); border: 0; border-radius: var(--fr-r); box-shadow: inset 0 0 0 1.5px var(--fr-line); opacity: 1; backdrop-filter: none; -webkit-backdrop-filter: none; }
+[data-look="islands"] .isl-page ~ div.right-2 { right: calc(env(safe-area-inset-right, 0px) + 22px); top: calc(env(safe-area-inset-top, 0px) + 82px); transform: none; }
 [data-look="islands"] .isl-page.isl-door ~ div.right-2 { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); }
 [data-look="islands"] .isl-page.has-sheet ~ div.right-2 { display: none; }
-[data-look="islands"] .isl-page.in-room.is-up ~ div.right-2 { top: calc(env(safe-area-inset-top, 0px) + 18px); }
-[data-look="islands"] .isl-page.in-room:is(.is-side, .is-flat) ~ div.right-2 { right: auto; left: calc(env(safe-area-inset-left, 0px) + 18px); top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); }
-[data-look="islands"] .isl-page.is-phone ~ div.right-2 { right: 10px; top: calc(env(safe-area-inset-top, 0px) + 108px); }
+[data-look="islands"] .isl-page.in-room:not(.is-phone) ~ div.right-2 { top: calc(env(safe-area-inset-top, 0px) + 18px); }
+[data-look="islands"] .isl-page.is-phone ~ div.right-2 { right: 12px; top: calc(env(safe-area-inset-top, 0px) + 112px); }
 [data-look="islands"] .isl-page.is-phone.isl-door ~ div.right-2 { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 8px); }
-[data-look="islands"] .isl-page.is-phone.in-room ~ div.right-2 { right: 10px; left: auto; top: calc(env(safe-area-inset-top, 0px) + 8px); bottom: auto; }
-[data-look="islands"] .isl-page ~ div > button[aria-label^="Music:"].animate-pulse { animation: none; background: #ffd75e; }
-[data-look="islands"] .isl-page ~ button[aria-label^="Hidden"] { background: rgba(255, 250, 240, .92); border-radius: 50%; }
-[data-look="islands"] .isl-online { background: rgba(255, 250, 240, .92); color: #12304c; font-weight: 800; padding: 9px 16px; border-radius: 99px; }
+[data-look="islands"] .isl-page.is-phone.in-room ~ div.right-2 { top: calc(env(safe-area-inset-top, 0px) + 8px); }
+[data-look="islands"] .isl-page ~ div > button[aria-label^="Music:"].animate-pulse { animation: none; box-shadow: inset 0 0 0 2px var(--fr-gold); }
+[data-look="islands"] .isl-online { background: var(--fr-solid); color: var(--fr-ink); font-weight: 700; padding: 11px 16px; border-radius: var(--fr-r); box-shadow: inset 0 0 0 1.5px var(--fr-line); }

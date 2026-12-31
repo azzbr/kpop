@@ -1,25 +1,29 @@
-// Who she is on the islands: an animal and a colour. Saved on the device (content key, so it travels
-// with 🔁 Move progress).
+// Who she is in the two worlds: a kind of ears, a colour, and the world she is in. Saved on the device
+// (content key, so it travels with 🔁 Move progress).
 import { useSyncExternalStore } from 'react';
+import { WORLDS } from './three/view';
+import type { WorldId } from './three/view';
 
-export const ANIMALS = ['cat', 'fox', 'frog', 'panda', 'monkey', 'unicorn'] as const;
-export type Animal = (typeof ANIMALS)[number];
-export const ANIMAL_NAMES: Record<Animal, string> = { cat: 'Cat', fox: 'Fox', frog: 'Frog', panda: 'Panda', monkey: 'Monkey', unicorn: 'Unicorn' };
-/** Coats to choose from, and the portrait that fits best (public/models/ludo/faces/<animal>-<n>.webp). */
-export const COATS = [{ id: 'pink', name: 'Pink', color: '#ff4f9a', face: 2 }, { id: 'red', name: 'Red', color: '#ff4a3d', face: 2 }, { id: 'yellow', name: 'Yellow', color: '#ffb01f', face: 1 }, { id: 'green', name: 'Green', color: '#2fb95c', face: 3 }, { id: 'blue', name: 'Blue', color: '#3a8bff', face: 0 }, { id: 'violet', name: 'Violet', color: '#8a5cff', face: 0 }] as const;
+export const HEROES = ['cat', 'fox', 'rabbit', 'bear', 'dragon', 'robot'] as const;
+export type Hero = (typeof HEROES)[number];
+export const HERO_NAMES: Record<Hero, string> = { cat: 'Cat', fox: 'Fox', rabbit: 'Rabbit', bear: 'Bear', dragon: 'Dragon', robot: 'Robot' };
+export const COATS = [{ id: 'pink', name: 'Pink', color: '#ff3d8b' }, { id: 'red', name: 'Red', color: '#f0412c' }, { id: 'yellow', name: 'Gold', color: '#f7a81b' }, { id: 'green', name: 'Green', color: '#1fae62' }, { id: 'blue', name: 'Blue', color: '#2a6bf2' }, { id: 'violet', name: 'Violet', color: '#7d4df0' }] as const;
 export type Coat = (typeof COATS)[number]['id'];
-export interface Me { who: Animal; coat: Coat }
+export interface Me { who: Hero; coat: Coat; world: WorldId }
 
 const KEY = 'isle_hero';
-export const readMe = (raw: string | null): Me => { try { const m = JSON.parse(raw ?? '') as Partial<Me>; return { who: ANIMALS.find(a => a === m.who) ?? 'cat', coat: COATS.find(c => c.id === m.coat)?.id ?? 'pink' }; } catch { return { who: 'cat', coat: 'pink' }; } };
+export const readMe = (raw: string | null): Me => { let m: Partial<Me> | null = null; try { m = JSON.parse(raw ?? '') as Partial<Me>; } catch { /* nothing saved, or broken */ } return { who: HEROES.find(a => a === m?.who) ?? 'cat', coat: COATS.find(c => c.id === m?.coat)?.id ?? 'pink', world: WORLDS.find(w => w === m?.world) ?? 'city' }; };
 const stored = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
 let me = readMe(stored());
 const all = new Set<() => void>();
-export function setMe(next: Partial<Me>) { me = { ...me, ...next }; try { localStorage.setItem(KEY, JSON.stringify(me)); } catch { /* storage blocked */ } all.forEach(f => f()); }
+/** The colours and letters of the page follow the world she is in. */
+const tell = () => { if (typeof document !== 'undefined') document.documentElement.dataset.world = me.world; };
+tell();
+export function setMe(next: Partial<Me>) { me = { ...me, ...next }; try { localStorage.setItem(KEY, JSON.stringify(me)); } catch { /* storage blocked */ } tell(); all.forEach(f => f()); }
 export const useMe = () => useSyncExternalStore(f => { all.add(f); return () => all.delete(f); }, () => me);
 export const coatOf = (id: Coat) => COATS.find(c => c.id === id)!;
-export const faceOf = (m: Me) => `/models/ludo/faces/${m.who}-${coatOf(m.coat).face}.webp`;
+export const faceOf = (m: Pick<Me, 'who' | 'world'>) => `/models/islands/pictures/${m.world}-${m.who}-face.webp`;
 
 /** Names for somebody who would rather not type. Not real names, and nobody has to be a boy or a girl. */
-export const FUN_NAMES = ['Comet', 'Pixel', 'Breeze', 'Sunny', 'Rocket', 'Maple', 'Bubbles', 'Ziggy', 'Pepper', 'Coral', 'Biscuit', 'Nova', 'Pebble', 'Sparky', 'Mango', 'Cloudy', 'Tango', 'Peanut', 'Echo', 'Skipper', 'Doodle', 'Banjo', 'Muffin', 'Turbo'];
+export const FUN_NAMES = ['Comet', 'Pixel', 'Breeze', 'Nova', 'Rocket', 'Maple', 'Orbit', 'Ziggy', 'Pepper', 'Coral', 'Flint', 'Indigo', 'Quartz', 'Sparky', 'Mango', 'Jet', 'Tango', 'Vega', 'Echo', 'Skipper', 'Dash', 'Banjo', 'Onyx', 'Turbo'];
 export const funName = (not: string) => { const l = FUN_NAMES.filter(n => n !== not); return l[Math.floor(Math.random() * l.length)]; };

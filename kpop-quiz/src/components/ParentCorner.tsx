@@ -171,7 +171,7 @@ export default function ParentCorner() {
                 <li>Rush Runner's 3D city: drawn with <b>three.js</b> (MIT licence), with runners, cars and buildings by <b>Kay Lousberg</b> (kaylousberg.com, public domain, CC0).</li>
                 <li>The square to scan in Friends Arena: drawn with <b>uqr</b> by Anthony Fu, after Project Nayuki (MIT licence).</li>
                 <li>Flight Compass: made by our family. Its globe uses <b>d3-geo</b>, <b>d3-array</b> and <b>topojson-client</b> by Mike Bostock (ISC licence), with map and city data from <b>Natural Earth</b> (public domain).</li>
-                <li>Fonts: <b>Fredoka One</b>, <b>Nunito</b>, <b>Oswald</b>, <b>Grandstander</b>, <b>Bungee</b>, <b>Figtree</b>, <b>Titan One</b>, <b>Lexend</b> and <b>Bagel Fat One</b> (SIL Open Font Licence).</li>
+                <li>Fonts: <b>Fredoka One</b>, <b>Nunito</b>, <b>Oswald</b>, <b>Grandstander</b>, <b>Bungee</b>, <b>Figtree</b>, <b>Titan One</b>, <b>Lexend</b>, <b>Chakra Petch</b>, <b>Exo 2</b>, <b>Marcellus</b> and <b>Barlow Condensed</b> (SIL Open Font Licence).</li>
               </ul>
               <p className="font-nunito text-sm text-violet-300 mt-2">The full licence texts come with the app in <b>licenses.txt</b>. Everything else — games, pictures, levels and pieces — was made for Fun Quest.</p>
             </section>

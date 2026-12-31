@@ -16,8 +16,8 @@ function serviceWorker(): Plugin {
     generateBundle(_options, bundle) {
       // Fonts too, so they are stored at install and after every update (the app works offline).
       // Plus Blockly's few media files (Robo Quest), which it would otherwise fetch from blockly.com.
-      // And the 3D models of Rush Runner and Ludo, so they work in the car too. The islands (2.8 MB with the pictures
-      // of the games) join them once that look is offered to everybody (`ready: true`); until then nobody downloads them unasked.
+      // And the 3D models of Rush Runner and Ludo, so they work in the car too. The two worlds of the new look (2.7 MB with the
+      // covers of the games) join them once that look is offered to everybody (`ready: true`); until then nobody downloads them unasked.
       const islands = /^\s*ready: true/m.test(readFileSync(new URL('./src/looks/islands/look.ts', import.meta.url), 'utf8'));
       const plain = ['blockly-media', 'models/rush', 'models/ludo', 'models/ludo/faces', ...(islands ? ['models/islands', 'models/islands/pictures'] : [])].flatMap(dir => {
         const at = new URL(`./public/${dir}/`, import.meta.url);

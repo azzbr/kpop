@@ -1,7 +1,0 @@
-// node style.cjs <module> <fn> <out.png> [json args…]
-const { chromium } = require('/home/claude/kpop/kpop-quiz/node_modules/@playwright/test'); const fs = require('fs');
-(async () => { const [mod, models, ...jobs] = process.argv.slice(2); const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }).catch(() => chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }));
-  const p = await b.newPage(); p.setDefaultTimeout(560000); p.on('pageerror', e => console.error('PAGE', e.message)); p.on('console', m => m.type() === 'error' && !/404/.test(m.text()) && console.error(m.text().slice(0, 1500)));
-  await p.goto('http://localhost:4320/licenses.txt'); await p.evaluate(async ([m, l]) => { window.S = await import(`/scripts/style/${m}.ts`); await window.S.open(l); }, [mod, models.split(',').filter(Boolean)]);
-  for (const j of jobs) { const [fn, out, ...a] = JSON.parse(j), t = Date.now(); const r = await p.evaluate(([f, x]) => window.S[f](...x), [fn, a]); const url = r.url ?? r; fs.writeFileSync(out, Buffer.from(url.split(',')[1], 'base64')); if (r.info) fs.writeFileSync(out.replace('.png', '.json'), JSON.stringify(r.info)); console.log(out, Math.round((Date.now() - t) / 1000) + 's'); }
-  await b.close(); })();

@@ -41,6 +41,12 @@ attribute vec2 aHead;
 vec3 headTurn(vec3 v, float k, float pivot) { v.y -= pivot; float a = aHead.x * k, b = aHead.y * k; v.yz = vec2(cos(b) * v.y - sin(b) * v.z, sin(b) * v.y + cos(b) * v.z); v.xz = vec2(cos(a) * v.x + sin(a) * v.z, cos(a) * v.z - sin(a) * v.x); v.y += pivot; return v; }
 float headPart(vec3 v) { return smoothstep(0.6, 0.72, v.y) * smoothstep(-0.5, -0.3, v.z); }
 `;
+/** The shadow of a figure that is posed. */
+export function poseShadow(pose: NonNullable<Dress['pose']>) {
+  const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, pose.uniforms); s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec4 aLight;\n${pose.code}`).replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed = pose(transformed, position, floor(aLight.a * 255.0 + 0.5), 1.0);'); };
+  return m;
+}
 /** The same turn for the shadow it throws. */
 export function headShadow() {
   const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
@@ -71,7 +77,9 @@ vec3 bumpy(vec3 n, vec3 p, float k) {
 `;
 export interface Dress { shared: Shared; bump?: number; bumpScale?: number; bounce?: number; clearcoat?: number; coat?: THREE.Color; sheen?: number; /** Other bumps than the shared ones, and how much they darken and lighten the colour. */ bumps?: THREE.Texture; grit?: number;
   /** Figures: the head can turn (needs an aHead attribute). */ heads?: boolean;
+  /** Figures whose parts carry tags (Part.tag): shader code with `vec3 pose(vec3 v, vec3 at, float tag, float place)`, which moves a point (place = 1) or turns a direction (0). The tag is `vTag` in `paint` and `glow`. */ pose?: { code: string; uniforms: Record<string, { value: unknown }> };
   /** Lines of shader for things that move: change `diffuseColor`, `gOwn` (which way the surface looks, on the model) or add to `totalEmissiveRadiance`. */ paint?: string; glow?: string; key?: string }
+const kindOf = (v: unknown) => (typeof v === 'number' ? 'float' : v instanceof THREE.Vector4 ? 'vec4' : v instanceof THREE.Vector2 ? 'vec2' : 'vec3');
 /** One material for everything that was sculpted; what it looks like comes from the model itself. */
 export function dressed(o: Dress): THREE.MeshStandardMaterial {
   const m = o.clearcoat ? new THREE.MeshPhysicalMaterial({ roughness: 1, metalness: 1, clearcoat: o.clearcoat, clearcoatRoughness: 0.12 }) : new THREE.MeshStandardMaterial({ roughness: 1, metalness: 1 });
@@ -79,7 +87,7 @@ export function dressed(o: Dress): THREE.MeshStandardMaterial {
   m.userData.coat = coat.value; // change it with .set()
   m.customProgramCacheKey = () => `ludo/${o.key ?? ''}/${o.sheen ?? 0}/${o.bounce ?? 0}`;
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { uBumps: o.bumps ? { value: o.bumps } : o.shared.bumps, uGround: o.shared.ground, uArea: o.shared.area, uTime: o.shared.time, uCoat: coat, uBump: { value: o.bump ?? 0.5 }, uBounce: { value: o.bounce ?? 0 } });
+    Object.assign(s.uniforms, { uBumps: o.bumps ? { value: o.bumps } : o.shared.bumps, uGround: o.shared.ground, uArea: o.shared.area, uTime: o.shared.time, uCoat: coat, uBump: { value: o.bump ?? 0.5 }, uBounce: { value: o.bounce ?? 0 }, ...o.pose?.uniforms });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${VERT_HEAD}`).replace('#include <begin_vertex>', `#include <begin_vertex>
       vTint = aTint; vLight = aLight.rgb * aLight.rgb; vMat = aMat; vOwn = position; vOwnN = normal.xyz;
       #ifdef USE_INSTANCING
@@ -88,7 +96,8 @@ export function dressed(o: Dress): THREE.MeshStandardMaterial {
         vCoat = uCoat; vPlace = (modelMatrix * vec4(position, 1.0)).xyz;
       #endif`);
     if (o.heads) s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${HEADS}`).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal = headTurn(objectNormal, headPart(position), 0.0);').replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed = headTurn(transformed, headPart(position), 0.66);');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${FRAG_HEAD}`)
+    if (o.pose) s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying float vTag;\n${o.pose.code}`).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvTag = floor(aLight.a * 255.0 + 0.5); objectNormal = pose(objectNormal, position, vTag, 0.0);').replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed = pose(transformed, position, vTag, 1.0);');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${o.pose ? `varying float vTag;\n${Object.entries(o.pose.uniforms).map(([k, v]) => `uniform ${kindOf(v.value)} ${k};`).join('\n')}\n` : ''}${FRAG_HEAD}`)
       .replace('#include <color_fragment>', `
       diffuseColor.rgb = toLinear(vTint.rgb) * mix(vec3(1.0), vCoat, vMat.b);
       vec3 ownN = normalize(vOwnN); gOwn = bumpy(ownN, vOwn * ${(o.bumpScale ?? 2.6).toFixed(2)}, uBump * vMat.a);
@@ -103,7 +112,7 @@ export function dressed(o: Dress): THREE.MeshStandardMaterial {
         vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition), qx = dFdx(vOwn), qy = dFdy(vOwn);
         float tx = dot(qx, t), ty = dot(qy, t), bx = dot(qx, b), by = dot(qy, b), det = tx * by - ty * bx;
         if (abs(det) > 1e-12) { vec3 T = normalize((px * by - py * bx) * sign(det)), B = normalize((py * tx - px * ty) * sign(det)); normal = normalize(up * dot(own, was) + T * dot(own, t) + B * dot(own, b)); } }`)
-      .replace('#include <emissivemap_fragment>', `totalEmissiveRadiance += toLinear(vTint.rgb) * vTint.a * 2.2;\n${o.glow ?? ''}`)
+      .replace('#include <emissivemap_fragment>', `totalEmissiveRadiance += toLinear(vTint.rgb) * mix(vec3(1.0), vCoat, vMat.b) * vTint.a * 2.2;\n${o.glow ?? ''}`)
       .replace('#include <aomap_fragment>', `
       reflectedLight.indirectDiffuse *= vLight * 1.12;
       { float shade = dot(vLight, vec3(0.333)); shade *= mix(1.0, 0.0, step(0.99, vMat.r)); /* roughest = ink: no shine at all */ reflectedLight.indirectSpecular *= clamp(pow(clamp(shade + 0.35 * step(vMat.r, 0.99), 0.0, 1.0), 2.0), 0.0, 1.0);

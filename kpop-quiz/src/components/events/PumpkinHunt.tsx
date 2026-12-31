@@ -1,6 +1,6 @@
 // Seasonal item hunt overlay (Halloween pumpkins, winter snowflakes…). Mounted once in App with
 // the current screen. The rules (which screens, where, daily cap, rewards) live in src/events/events.ts.
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useGameStore } from '../../store';
@@ -10,6 +10,7 @@ import { useSafeTimeout } from '../../utils/useSafeTimeout';
 import { activeEvent, claimRewards, foundCount, huntItemFor } from '../../events/events';
 import type { EventReward, HuntSpot, SeasonEvent } from '../../events/events';
 import ConfettiBurst from '../ConfettiBurst';
+import { freeSpot } from './freeSpot';
 
 const EMPTY: string[] = [];
 const SIZE = 56; // tap target (≥ 48 px)
@@ -18,6 +19,26 @@ function spotStyle(spot: HuntSpot): CSSProperties {
   return spot.anchor === 'left'
     ? { left: 'calc(env(safe-area-inset-left) + 6px)', top: `${spot.pct}%` }
     : { left: `${spot.pct}%`, bottom: 'calc(env(safe-area-inset-bottom) + 10px)' };
+}
+
+/** Moves the item along its edge until it doesn't lie on a button: she must always be able to press Back. */
+function useFreeSpot(id: string | undefined) {
+  const ref = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    const look = () => {
+      const el = ref.current; if (!el) return;
+      el.style.translate = 'none';
+      const home = { x: el.offsetLeft, y: el.offsetTop, w: SIZE, h: SIZE };
+      const busy = [...document.querySelectorAll('button, a[href], input, select, textarea')].filter(b => b !== el).map(b => b.getBoundingClientRect()).filter(r => r.width && r.bottom > 0 && r.top < innerHeight).map(r => ({ x: r.left, y: r.top, w: r.width, h: r.height }));
+      const [dx, dy] = freeSpot(home, busy, innerWidth, innerHeight, el.dataset.anchor === 'left' ? 'y' : 'x');
+      el.style.translate = `${dx}px ${dy}px`;
+    };
+    look();
+    const t = window.setInterval(look, 700);
+    window.addEventListener('resize', look);
+    return () => { window.clearInterval(t); window.removeEventListener('resize', look); };
+  }, [id]);
+  return ref;
 }
 
 interface Pop { id: string; spot: HuntSpot; found: number }
@@ -29,9 +50,10 @@ export default function PumpkinHunt({ screen }: { screen: string }) {
   const [pop, setPop] = useState<Pop | null>(null);
   const [won, setWon] = useState<{ event: SeasonEvent; rewards: EventReward[] } | null>(null);
   const later = useSafeTimeout();
+  const item = event ? huntItemFor(event, screen, date, collected) : null;
+  const place = useFreeSpot(item?.id && `${screen}/${item.id}`);
 
   if (!event) return null;
-  const item = huntItemFor(event, screen, date, collected);
 
   const collect = () => {
     if (!item) return;
@@ -60,6 +82,8 @@ export default function PumpkinHunt({ screen }: { screen: string }) {
       {item && (
         <motion.button
           key={item.id}
+          ref={place}
+          data-anchor={item.spot.anchor}
           type="button"
           aria-label={`Hidden ${event.itemName}! Tap to collect it`}
           onClick={collect}
