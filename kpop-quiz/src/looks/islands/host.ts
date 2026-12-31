@@ -12,7 +12,7 @@ import type { Room, Where, WorldId } from './three/view';
 import type { World } from './three/world';
 
 /** These draw in 3D too: two worlds at once would be too much for an iPad. */
-const HEAVY = ['ludo', 'kpop_rush'];
+const HEAVY = ['ludo', 'kpop_rush', 'billiards', 'online_hub']; // Friends Arena has Ludo inside
 let layer: HTMLDivElement | null = null, world: World | null = null, coming = false, live = false, holders = 0, rest = 0, failed = 0, ready: WorldId | null = null;
 interface Want { frame: Frame; where: Where; room: Room; me: Me }
 let want: Want | null = null, shown: Want | null = null;
