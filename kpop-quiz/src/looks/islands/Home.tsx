@@ -28,6 +28,8 @@ import { growInto, returning, shrinkBack } from './portal';
 import { posterOf } from './posters';
 import { boxOf } from './three/view';
 
+/** Letters in the longer line when a name is broken into two as evenly as it goes. */
+const widest = (t: string) => { const w = t.split(' '); return Math.min(...w.map((_, i) => Math.max(w.slice(0, i).join(' ').length, w.slice(i).join(' ').length)).slice(w.length > 1 ? 1 : 0)); };
 const nth = (i: number, more?: CSSProperties) => ({ '--i': i, ...more }) as CSSProperties;
 const tone = (id: string) => { const p = PLACES[(id in PLACES ? id : 'arcade') as keyof typeof PLACES]; return { '--c': p.color, '--d': p.deep } as CSSProperties; };
 /** Where the cards of each island were scrolled to, so Back finds the same card. */
@@ -103,7 +105,7 @@ function Sea({ home, frame, start, setSheet, enter }: Tools & { enter: (s: HomeS
 
       <section className="isl-dock" aria-label="For you">
         <button type="button" className="isl-quick is-look p" style={nth(0)} onClick={() => { playClick(); setSheet('look'); }}><span className="isl-ic"><Shirt /></span><span><strong>{HERO_NAMES[me.who]}</strong><small>Change look</small></span></button>
-        {carry && <button type="button" className="isl-quick is-go p" style={nth(1, tone(carry.category))} onClick={e => start(carry, e.currentTarget)}><Pic game={carry} /><span><small>{home.recent.length ? 'Carry on' : 'Try this'}</small><strong>{short(carry.title)}</strong></span><Play /></button>}
+        {carry && <button type="button" className="isl-quick is-go p" style={nth(1, tone(carry.category))} onClick={e => start(carry, e.currentTarget)}><Pic game={carry} /><span><small>{home.recent.length ? 'Carry on' : 'Try this'}</small><strong style={{ '--n': widest(short(carry.title)) } as CSSProperties}>{short(carry.title)}</strong></span><Play /></button>}
         <button type="button" className="isl-quick p" data-testid="home-daily" style={nth(2, { '--k': 'var(--blue)' } as CSSProperties)} onClick={e => { growInto(daily.game.id, e.currentTarget, { picture: posterOf(daily.game.id), color: PLACES[daily.game.category].color, title: short(daily.game.title) }); daily.open(); }}><span className="isl-ic">{daily.done ? <Check /> : <Target />}</span><span><small>{daily.done ? 'Challenge done' : <>Today · +{daily.reward.coins} coins</>}</small><strong>{daily.done ? 'New one tomorrow' : daily.label}</strong></span></button>
         {weekly && <button type="button" className="isl-quick p" data-testid="weekly-card" style={nth(3, { '--k': 'var(--gold)' } as CSSProperties)} onClick={e => start(weekly, e.currentTarget)}><span className="isl-ic"><Bolt /></span><span><small>2× XP this week</small><strong>{short(weekly.title)}</strong></span></button>}
         <button type="button" className="isl-quick p" style={nth(4, { '--k': 'var(--green)' } as CSSProperties)} onClick={() => { playClick(); setSheet('friends'); }}><span className="isl-ic"><Friends /></span><span><small>Make or join</small><strong>Play with friends</strong></span></button>
