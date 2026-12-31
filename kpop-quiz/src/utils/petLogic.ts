@@ -128,7 +128,7 @@ export const GAME_LABELS: Record<string, string> = {
   paper_clash: 'Paper Clash 🗺️', snake_arena: 'Snake Arena 🐍', game_2048: '2048 🔢', block_blast: 'Cube Crunch 🧱',
   word_guess: 'Word Guess 🟩', quiz_arena: 'Quiz Arena ❓', quiz_party: 'Quiz Party 🎉', real_or_fake: 'Real or Fake 🤔',
   emoji_guess: 'Emoji Guess 🕵️', would_you_rather: 'Would You Rather 🤷', rush_3d: 'Rush Runner 🏃', kpop_rush: 'classic Rush Runner 🦖',
-  ninja_slice: 'Ninja Slice 🥷', stack_lab: 'Stack Lab 🏗️', tiny_town: 'Tiny Town 🏘️', word_garden: 'Word Garden 🌱', cloud_cafe: 'Cloud Café 🧋', pocket_golf: 'Pocket Golf ⛳', ludo: 'Ludo 🎲', robo_quest: 'Robo Quest 🤖', flight_compass: 'Flight Compass ✈️',
+  ninja_slice: 'Ninja Slice 🥷', stack_lab: 'Stack Lab 🏗️', tiny_town: 'Tiny Town 🏘️', word_garden: 'Word Garden 🌱', cloud_cafe: 'Cloud Café 🧋', pocket_golf: 'Pocket Golf ⛳', ludo: 'Ludo 🎲', billiards: 'Billiards 🎱', robo_quest: 'Robo Quest 🤖', flight_compass: 'Flight Compass ✈️',
   chess_puzzles: 'Chess puzzles ♟️', sparkle_match: 'Gem Match 💎', tower_defense: 'Tower Defense 🏰',
   heads_up: 'Forehead Frenzy 🙆', imposter: 'Imposter 🎭',
 };

@@ -38,6 +38,7 @@ const CHALLENGES: DailyChallenge[] = [
   { gameId: 'cloud_cafe', screen: 'cloud_cafe', icon: '🧋', label: 'Score 500 in Cloud Café', target: 500, since: '2027-01-02' },
   { gameId: 'word_garden', screen: 'word_garden', icon: '🌱', label: 'Finish a Word Garden level without hints', target: 300, since: '2027-01-02' },
   { gameId: 'ludo', screen: 'ludo', icon: '🎲', label: 'Win Ludo against three others', target: 300, since: '2027-01-04' },
+  { gameId: 'billiards', screen: 'billiards', icon: '🎱', label: 'Win a game of Billiards against the computer', target: 240, since: '2027-01-06' },
 ];
 
 export const DAILY_REWARD = { xp: 100, coins: 50 };

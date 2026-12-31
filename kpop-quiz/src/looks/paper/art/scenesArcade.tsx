@@ -81,6 +81,17 @@ export const arcade: Record<string, ReactNode> = {
     <Pen d="M164 146V78M158 78h12M158 112h12M160 95h8M160 129h8" w={2.6} o={0.55} />
     <Cut d="M24 154q0-30 16-30t16 30z" f={P.leaf} z={2} /><Cut d={star(40, 116, 9)} f="#fff" z={2} />
   </>,
+  billiards: <>
+    {bg(P.wood)}
+    <Cut d={box(14, 12, 212, 126, 14)} f={P.blue} z={-4} />
+    {([[18, 16], [120, 12], [222, 16], [18, 134], [120, 138], [222, 134]] as const).map(([x, y]) => <path key={`${x}/${y}`} d={dot(x, y, 14)} fill={INK} />)}
+    <Strip d="M-6 146 78 96" f={P.sand} w={8} />
+    <Cut d={dot(96, 84, 15)} f="#fff" z={5} /><path d={dot(92, 80, 3)} fill={P.red} />
+    <Cut d={dot(150, 56, 15)} f={P.mustard} z={4} /><path d={dot(150, 56, 7)} fill="#fff" /><Pen d="M150 52v8" f={INK} w={3} />
+    <Cut d={dot(176, 84, 15)} f={INK} z={4} /><path d={dot(176, 84, 7)} fill="#fff" /><Pen d="M176 81v.1M176 87v.1" f={INK} w={4} />
+    <Cut d={dot(142, 104, 15)} f={P.red} z={4} /><path d={dot(142, 104, 7)} fill="#fff" /><Pen d="M139 101l6 6" f={INK} w={3} />
+    <Pen d="M112 76 132 64" f="#fff" w={3.4} dash="1 9" />
+  </>,
   pocket_golf: <>
     {bg(P.lime)}
     <Cut d="M-6 156V104q60-26 124-8t128-16v76z" f={P.green} z={-2} />

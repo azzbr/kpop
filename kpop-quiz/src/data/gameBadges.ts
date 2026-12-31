@@ -177,6 +177,10 @@ export const GAME_BADGES: GameBadge[] = [
   plays('pg_first', 'pocket_golf', 'First Tee', '⛳', 1, 'Finish your first Pocket Golf course'),
   best('pg_600', 'pocket_golf', 'Par Star', '🏌️', 600, 'Score 600 on a Pocket Golf course'),
   best('pg_900', 'pocket_golf', 'Putt Master', '🎯', 900, 'Score 900 on a Pocket Golf course'),
+  // 🎱 Billiards — 140 for all your balls + 100 / 200 / 320 for the win
+  plays('bil_first', 'billiards', 'Chalk It Up', '🎱', 1, 'Finish your first game of Billiards'),
+  best('bil_240', 'billiards', 'Table Boss', '🔵', 240, 'Win a game of Billiards against the computer'),
+  best('bil_460', 'billiards', 'Pool Legend', '👑', 460, 'Beat Legend at Billiards'),
   // 🎲 Ludo — 100 for everybody behind you + 10 a bump; a family game is 200
   plays('ludo_first', 'ludo', 'First Throw', '🎲', 1, 'Finish your first game of Ludo'),
   best('ludo_300', 'ludo', 'Home Run', '🏡', 300, 'Win Ludo against three others'),
