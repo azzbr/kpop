@@ -83,8 +83,10 @@ export class World {
     // At the front door the world behind the hero is a little soft.
     const door = this.where === 'door' ? smooth(this.flight) : 1 - Math.min(1, this.flight * 2), at = this.stand.info().room; this.lens.focus.set((at.x + at.w / 2) / w, 1 - (at.y + at.h * 0.5) / h, this.where === 'door' || (this.flight < 0.5 && door > 0 && this.goal === this.plan.home && this.from !== this.plan.home && this.flightTime === 1.5) ? 0.8 * door : 0); this.lens.band.set(-0.3, 1.3);
     this.gl.info.reset(); r.before?.(this.gl, c, this.level); this.stand.sparks.show(); this.lens.shoot(r.scene, c, still ? 0 : this.time, { scene: this.stand.scene, camera: this.stand.aim(w, h, this.drag) });
-    if (this.seen++ === 1) { if (this.gl.info.programs?.some(q => (q as unknown as { diagnostics?: { runnable: boolean } }).diagnostics?.runnable === false)) { this.onLost(); return; } this.onReady(); }
+    if (this.seen++ === 1) { if (this.gl.info.programs?.some(q => (q as unknown as { diagnostics?: { runnable: boolean } }).diagnostics?.runnable === false) || this.blank()) { this.onLost(); return; } this.onReady(); }
   }
+  /** Everybody gets this page: a chip that says all is well and still draws nothing must not leave her in the dark. One line of the picture, looked at once. */
+  private blank() { const c = this.gl.getContext(), W = c.drawingBufferWidth, line = new Uint8Array(W * 4); c.readPixels(0, Math.round(c.drawingBufferHeight * 0.7), W, 1, c.RGBA, c.UNSIGNED_BYTE, line); return !line.some((v, i) => i % 4 < 3 && v > 12); }
   private tune(raw: number) {
     if (PINNED || raw > 1.5 || this.seen < 14) return;
     const last = this.level >= LEVELS.length - 1, busy = this.flight < 1 || this.time < this.busyTill; this.slow = clamp(this.slow + (raw > (last ? 1 / 15 : 1 / 42) ? Math.min(raw, 0.5) * (busy ? 1 : 0.6) : -raw * 1.2), 0, 9); if (this.slow < (last ? 3 : 1.5)) return; this.slow = 0;
