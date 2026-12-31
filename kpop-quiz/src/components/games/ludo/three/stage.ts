@@ -15,6 +15,7 @@ import type { BoardParts, Models, Pictures } from './board';
 import { PAD_TOP, clamp01 } from './hills';
 import { Lens } from './lens';
 import { dressed, headShadow, loadModels, newShared } from './models';
+import { Pace, safely } from './pace';
 import { Sparks } from './sparks';
 import { paint, room } from './surfaces';
 
@@ -51,7 +52,7 @@ export class LudoStage extends LudoShow {
   private time = 0; private last = 0; private began = 0; private fired = 0; private odd = false; private slow = 0; private seen = 0; private level = PINNED ? clamp(Number(ASKED) || 0, 0, 3) : 0; private dpr = 0; private w = 0; private h = 0;
   private view: View | null = null; private laid = ''; private lookUp = 0.3; private flown = 0; private tall: number[][] = []; private way: number[][] = [];
   private was = { p: new THREE.Vector3(), q: new THREE.Quaternion() }; private env: THREE.Texture | null = null;
-  private gone = false; private onLost: () => void;
+  private gone = false; private onLost: () => void; private pace = new Pace();
   /** Nothing in the scene has moved since the last picture of the shadows. */
   private stillFor = 0;
 
@@ -161,7 +162,8 @@ export class LudoStage extends LudoShow {
     const here = new Set(g.players.map(p => p.corner)); this.trays.forEach((t, n) => { t.rim.visible = t.felt.visible = here.has(n); });
   }
 
-  draw(words: Ctx, lay: TableLayout, dpr: number, now: number, rate: number) {
+  draw(words: Ctx, lay: TableLayout, dpr: number, now: number, rate: number) { safely(this.gl, () => this.picture(words, lay, dpr, now, rate), () => this.onLost()); }
+  private picture(words: Ctx, lay: TableLayout, dpr: number, now: number, rate: number) {
     const raw = this.last ? (now - this.last) / 1000 : 0, dt = Math.min(0.05, raw); this.last = now; this.time += dt; const T = this.time, calm = REDUCED(), v = this.view ?? this.look(lay.w, lay.h, false);
     this.step(dt, rate); this.sparks.step(dt); this.words.step(dt); this.shake.step(dt); this.shared.time.value = calm ? 0 : T;
     const g = this.game, live = this.busy || this.options.length > 0 || this.held || !!this.party || T - this.began < 1.8 || this.sparks.count > 0;
@@ -187,6 +189,7 @@ export class LudoStage extends LudoShow {
   }
   /** About a second and a half of slow pictures: one step down. Still far too slow on the last step: the drawn board. */
   private tune(raw: number) {
+    if (!PINNED && this.seen > 2 && this.pace.hopeless(raw)) { this.onLost(); return; }
     if (PINNED || raw > 1.5 || this.seen < 12) return;
     const last = this.level >= LEVELS.length - 1; this.slow = clamp(this.slow + (raw > (last ? 1 / 15 : 1 / 42) ? Math.min(raw, 0.5) : -raw * 1.2), 0, 9); if (this.slow < (last ? 3 : 1.5)) return;
     if (last) { this.slow = 0; this.onLost(); return; }

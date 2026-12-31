@@ -34,6 +34,8 @@ export function useGameLoop({ tickHz, update, draw, running, onHidden }: GameLoo
     let acc = 0;
 
     const frame = (now: number) => {
+      // First of all, so one picture that goes wrong never stops the game for good.
+      raf = requestAnimationFrame(frame);
       // Cap the catch-up after a long frame or a background tab so the game never "jumps".
       const dt = Math.min(now - last, 250);
       last = now;
@@ -48,7 +50,6 @@ export function useGameLoop({ tickHz, update, draw, running, onHidden }: GameLoo
         acc = 0;
       }
       drawRef.current(runningRef.current ? acc / stepMs : 1);
-      raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
 

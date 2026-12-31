@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { Lens } from '../../../components/games/ludo/three/lens';
 import { newShared } from '../../../components/games/ludo/three/models';
+import { Pace, safely } from '../../../components/games/ludo/three/pace';
 import { paint } from '../../../components/games/ludo/three/surfaces';
 import { REDUCED, clamp } from '../../../components/games/art/kit';
 import type { Me } from '../me';
@@ -25,6 +26,8 @@ const TURN: Record<'door' | 'sea' | 'isle', number> = { door: 0.24, sea: 0.4, is
 
 export class World {
   readonly canvas: HTMLCanvasElement; onLost: () => void = () => {}; onReady: () => void = () => {};
+  /** This device will never be quick enough: no second try. */
+  tooSlow = false; private pace = new Pace();
   private gl: THREE.WebGLRenderer; private lens: Lens; private shared = newShared(); private camera = new THREE.PerspectiveCamera(32, 1, 2, 9000); private realm: Realm | null = null; private world: WorldId = 'city'; private stand: Stand;
   private plan: Plan = planFor(1194, 834, 'side', 'city'); private room: Room = { x: 0, y: 0, w: 1194, h: 834 }; private where: Where = 'sea'; private eye: Eye = this.plan.home; private from: Eye = this.eye; private goal: Eye = this.eye; private flight = 1; private flightTime = 1;
   private time = 4; private last = 0; private raf = 0; private seen = 0; private slow = 0; private level = PINNED ? clamp(Number(ASKED) || 0, 0, 3) : 0; private dpr = 0; private w = 0; private h = 0; private odd = 0; private busyTill = 0; private pending = 0; private held = false; private gone = false; private drag = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -69,7 +72,7 @@ export class World {
     if (this.held || this.gone || !this.realm || !this.stand.ready) return; const raw = this.last ? (now - this.last) / 1000 : 0; this.last = now;
     // Nothing going on: every second picture is enough for water and clouds, and every third when nobody has touched anything for a while. Saves the battery.
     const live = this.flight < 1 || this.stand.busy || this.time < this.busyTill; this.odd++; this.pending += Math.min(0.1, raw); if (!live && this.odd % (this.time - this.busyTill > 25 ? 3 : 2) && this.seen > 4) return;
-    this.tune(raw); this.move(Math.min(0.066, this.pending)); this.pending = 0; this.shoot();
+    safely(this.gl, () => { this.tune(raw); if (this.gone) return; this.move(Math.min(0.066, this.pending)); this.pending = 0; this.shoot(); }, () => this.onLost());
   }
   private move(dt: number) {
     const still = REDUCED(), T = (this.time += dt); this.shared.time.value = still ? 0 : T;
@@ -88,8 +91,9 @@ export class World {
   /** Everybody gets this page: a chip that says all is well and still draws nothing must not leave her in the dark. One line of the picture, looked at once. */
   private blank() { const c = this.gl.getContext(), W = c.drawingBufferWidth, line = new Uint8Array(W * 4); c.readPixels(0, Math.round(c.drawingBufferHeight * 0.7), W, 1, c.RGBA, c.UNSIGNED_BYTE, line); return !line.some((v, i) => i % 4 < 3 && v > 12); }
   private tune(raw: number) {
+    if (!PINNED && this.seen > 2 && this.pace.hopeless(raw)) { this.tooSlow = true; this.onLost(); return; }
     if (PINNED || raw > 1.5 || this.seen < 14) return;
     const last = this.level >= LEVELS.length - 1, busy = this.flight < 1 || this.time < this.busyTill; this.slow = clamp(this.slow + (raw > (last ? 1 / 15 : 1 / 42) ? Math.min(raw, 0.5) * (busy ? 1 : 0.6) : -raw * 1.2), 0, 9); if (this.slow < (last ? 3 : 1.5)) return; this.slow = 0;
-    if (last) { this.onLost(); return; } this.seen = 4; this.level++; this.dpr = 0; this.lens.fancy = LEVELS[this.level].fancy;
+    if (last) { this.tooSlow = true; this.onLost(); return; } this.seen = 4; this.level++; this.dpr = 0; this.lens.fancy = LEVELS[this.level].fancy;
   }
 }

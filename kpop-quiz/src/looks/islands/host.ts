@@ -27,16 +27,16 @@ export const farAway = () => live && shown?.where === 'door';
 function drop(again: boolean) { const w = world; world = null; shown = null; ready = null; say(false); try { w?.dispose(); } catch { /* the chip is gone already */ } w?.canvas.remove(); if (again && failed++ < 2) window.setTimeout(() => { if (holders) void build(); }, 600); if (!again) failed = 9; }
 async function build() {
   if (world || coming || flatOnly() || failed > 2) return;
-  coming = true;
+  coming = true; let canvas: HTMLCanvasElement | null = null;
   try {
     const m = await import('./three/world'); if (!holders || !want || world) return;
-    const canvas = document.createElement('canvas'); layer!.append(canvas); const w = (world = new m.World(canvas));
+    canvas = document.createElement('canvas'); layer!.append(canvas); const w = (world = new m.World(canvas));
     w.onReady = () => say(true);
-    // A chip that is too slow keeps the drawn version; one that was only taken away gets another try.
-    w.onLost = () => drop(w.info().level < 3);
+    // A chip that is too slow keeps the drawn version for this visit; one that was only taken away gets another try.
+    w.onLost = () => { if (world !== w) return; if (w.tooSlow) failed = 9; drop(!w.tooSlow); };
     if (new URLSearchParams(location.search).has('debug')) (window as unknown as { __isles: World }).__isles = w;
     const me = want.me; await w.enter(me.world, me); if (world !== w) return; ready = me.world; apply(); w.start();
-  } catch { if (world) drop(true); else failed++; } finally { coming = false; }
+  } catch { if (world) drop(true); else { failed++; canvas?.remove(); } } finally { coming = false; }
 }
 function apply() {
   if (!world || !want || !ready) return;
@@ -44,7 +44,7 @@ function apply() {
   if (a.me.world !== ready) { travel(w, a); return; }
   const sized = !b || b.frame !== a.frame, stand = standFor(a.frame, a.where); shown = a;
   if (sized) { w.canvas.style.width = `${a.frame.w}px`; w.canvas.style.height = `${a.frame.h}px`; w.size(a.frame.plan, a.room, stand); }
-  if (b && b.me !== a.me && b.me.world === a.me.world) void w.wear(a.me);
+  if (b && b.me !== a.me && b.me.world === a.me.world) w.wear(a.me).catch(() => { if (world === w) drop(true); });
   if (!b || b.where !== a.where || (sized && b.room !== a.room)) w.go(a.where, a.room, stand, !b || (sized && b.where === a.where));
 }
 /** To the other world. The page covers the screen with light while it is built (Journey.tsx). */

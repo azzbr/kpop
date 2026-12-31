@@ -28,9 +28,11 @@ test('turn the cue, pull, let go: a ball goes in, she has a kind and goes again'
   expect(await run(page, 'return g.match.phase')).toBe('aim');
   await page.mouse.down(); await page.mouse.move(px, bar.y + 40 + bar.height * 0.22, { steps: 5 }); await page.mouse.up();
   expect(await run(page, 'return g.match.phase')).toBe('roll');
+  // (Messages go by themselves after a few seconds: start looking before the balls lie still.)
+  const told = page.getByRole('status').filter({ hasText: 'You have the full colours!' }).waitFor({ timeout: 20_000 });
   await run(page, REST);
+  await told;
   expect(await run(page, 'return g.match.balls.find(b => b.n === 1).down')).toBe(true);
-  await expect(page.getByRole('status').filter({ hasText: 'You have the full colours!' })).toBeVisible();
   await expect(page.getByTestId('plate-0')).toHaveAttribute('data-turn', 'true');
   expect(errors).toEqual([]);
 });
@@ -39,8 +41,9 @@ test('the computer plays, the black ball last wins, and a game waits until she c
   const errors = watchErrors(page);
   await open(page); await begin(page);
   // Nothing touched: a foul, and the computer may put the white ball anywhere. It plays by itself.
+  const foul = page.getByRole('status').filter({ hasText: 'no ball was touched' }).waitFor({ timeout: 20_000 });
   await run(page, 'g.put({ 0: [0, 20], 1: [-8, 0], 2: [9, 4], 12: [5, -8], 13: [-4, -14], 8: [0, -22] }, { first: "full" }); g.aim(0); g.hit(0.12); ' + REST);
-  await expect(page.getByRole('status').filter({ hasText: 'no ball was touched' })).toBeVisible();
+  await foul;
   await expect.poll(() => run<number>(page, 'if (g.match.shots[1] < 1) g.step(200); return g.match.shots[1]')).toBeGreaterThan(0);
   await run(page, 'for (let i = 0; i < 60 && !(g.match.turn === 0 && g.match.phase !== "roll"); i++) g.step(120)');
   // She leaves; the game is still on the table.
@@ -76,5 +79,26 @@ test('the 3D table draws', async ({ page, browserName }) => {
   await begin(page); await run(page, 'g.hit(0.9); g.step(40)');
   await expect.poll(() => run<number>(page, 'return g.info().calls')).toBeGreaterThan(30);
   expect(await run<number>(page, 'return g.info().calls')).toBeLessThan(130);
+  expect(errors).toEqual([]);
+});
+
+test('a graphics chip that breaks in the middle of a game: the drawn table takes over and the game goes on', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'software 3D is only switched on for Chromium');
+  test.setTimeout(120_000);
+  await page.addInitScript(() => {
+    const p = WebGL2RenderingContext.prototype, draw = p.drawElements, lost = p.isContextLost; let broken = false;
+    (window as unknown as { __break: () => void }).__break = () => { broken = true; };
+    p.drawElements = function (this: WebGL2RenderingContext, ...a: Parameters<typeof draw>) { if (broken) throw new TypeError('gone'); draw.apply(this, a); } as typeof draw;
+    p.isContextLost = function (this: WebGL2RenderingContext) { return broken || lost.call(this); };
+  });
+  const errors = watchErrors(page);
+  await open(page, '&level=3'); await page.getByRole('button', { name: '▶ Start' }).click();
+  await expect.poll(() => run(page, 'return g.status + g.ready'), { timeout: 60_000 }).toBe('playingtrue');
+  await page.evaluate(() => (window as unknown as { __break: () => void }).__break());
+  // The loop is still going: the balls roll by themselves on the drawn table.
+  await expect.poll(() => run(page, 'return g.ready'), { timeout: 20_000 }).toBe(true);
+  await run(page, 'g.put({ 0: [0, 20], 1: [0, 0], 2: [9, 4], 12: [5, -8], 13: [-4, -14], 8: [0, -22] }); g.aim(-Math.PI / 2); g.hit(0.5)');
+  await expect.poll(() => run<number>(page, 'return g.match.balls.find(b => b.n === 0).y'), { timeout: 20_000 }).toBeLessThan(10);
+  await expect.poll(() => page.evaluate(() => { const c = document.querySelector<HTMLCanvasElement>('[data-testid="billiards-table"] canvas')!; return !!c.getContext('2d'); })).toBe(true);
   expect(errors).toEqual([]);
 });

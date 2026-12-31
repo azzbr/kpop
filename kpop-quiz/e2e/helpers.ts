@@ -16,6 +16,13 @@ export const SAVE_KEY = 'funquest-save';
 export async function openApp(page: Page, path = '/', opts: { seed?: Record<string, string>; clear?: boolean; look?: null } = {}) {
   const { clear = true } = opts;
   const seed = { ...(opts.look === null ? {} : { look: 'classic' }), ...opts.seed };
+  // The test machines have no graphics chip. Every page here says so at once, instead of being timed (which came out
+  // differently from run to run in Safari's engine): the drawn versions show. ?level=… still asks for 3D.
+  await page.context().addInitScript(() => {
+    const p = window.WebGL2RenderingContext?.prototype as (WebGL2RenderingContext & { __told?: boolean }) | undefined; if (!p || p.__told) return;
+    const ask = p.getParameter; p.__told = true;
+    p.getParameter = function (this: WebGL2RenderingContext, k: number) { return k === 0x9246 ? 'software (test machine)' : ask.call(this, k); };
+  });
   await page.addInitScript(({ seed, clear }) => {
     try {
       if (sessionStorage.getItem('__e2e_init')) return;

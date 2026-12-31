@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { clamp } from '../art/kit';
 import { Lens } from '../ludo/three/lens';
+import { Pace, safely } from '../ludo/three/pace';
 import { paint } from '../ludo/three/surfaces';
 import { BAULK, HALF_L, HALF_W, POCKETS, SPOT, WALLS } from './poolPhysics';
 import { CLOTHS, ballSkin } from './poolShow';
@@ -31,9 +32,10 @@ export class PoolStage implements PoolPicture {
   private balls: Record<number, THREE.Mesh> = {}; private sun = new THREE.DirectionalLight('#ffe9cc', 1.7); private hemi = new THREE.HemisphereLight('#8f86c8', '#123', 0.3); private side = new THREE.DirectionalLight('#ff5fb4', 0.35);
   private U = { uBalls: { value: Array.from({ length: 16 }, () => new THREE.Vector4(0, 0, 0, 0)) }, uCloth: { value: new THREE.Color() }, uGlow: { value: new THREE.Color() }, uBump: { value: null as THREE.Texture | null }, uHand: { value: 0 }, uTime: { value: 0 } };
   private cue = new THREE.Group(); private cueRing: THREE.MeshStandardMaterial; private lines: THREE.Mesh[] = []; private ghost: THREE.Mesh; private rings: THREE.InstancedMesh; private hand: THREE.Mesh; private strip: THREE.MeshBasicMaterial;
-  private cloth: Cloth | null = null; private key = ''; private w = 0; private h = 0; private dpr = 0; private level = PINNED ? clamp(Number(ASKED) || 0, 0, 3) : 0; private slow = 0; private seen = 0; private last = 0; private gone = false; private ray = new THREE.Raycaster(); private flat = new THREE.Plane(new THREE.Vector3(0, 1, 0), -1); private tmp = new THREE.Object3D(); private aimed = 0; private skins: THREE.Texture[] = [];
+  private cloth: Cloth | null = null; private key = ''; private w = 0; private h = 0; private dpr = 0; private level = PINNED ? clamp(Number(ASKED) || 0, 0, 3) : 0; private slow = 0; private seen = 0; private pace = new Pace(); private onLost: () => void; private last = 0; private gone = false; private ray = new THREE.Raycaster(); private flat = new THREE.Plane(new THREE.Vector3(0, 1, 0), -1); private tmp = new THREE.Object3D(); private aimed = 0; private skins: THREE.Texture[] = [];
 
   constructor(canvas: HTMLCanvasElement, onLost: () => void) {
+    this.onLost = onLost;
     const gl = this.gl = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false }); canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (!this.gone) onLost(); }, { once: true });
     gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap; gl.info.autoReset = false; this.lens = new Lens(gl); this.lens.grain = 0.01; this.lens.focus.z = 0; this.lens.band.set(-1, 2); this.lens.fancy = LEVELS[this.level].fancy;
     const { scene, sun, U } = this, bumps = paint(gl, 'soil', 1024), wood = paint(gl, 'wood', 1024); U.uBump.value = bumps.normal; scene.background = new THREE.Color('#0a0716');
@@ -112,7 +114,8 @@ export class PoolStage implements PoolPicture {
   on(x: number, y: number): [number, number] { const p = new THREE.Vector3(x, 1, y).project(this.camera); return [(p.x * 0.5 + 0.5) * this.w, (0.5 - p.y * 0.5) * this.h]; }
   private line(i: number, x: number, y: number, a: number, len: number, wide: number, color: [number, number, number, number], dash = false, fade = 0) { const m = this.lines[i]; m.visible = len > 0.05; if (!m.visible) return; m.position.set(x + (Math.cos(a) * len) / 2, 0.02 + i * 0.004, y + (Math.sin(a) * len) / 2); m.rotation.y = -a; m.scale.set(len, 1, wide); const u = (m.material as THREE.ShaderMaterial).uniforms; u.uC.value.set(...color); u.uL.value.set(len, dash ? 1 : 0, fade, 0); }
 
-  draw(v: View, show: PoolShow) {
+  draw(v: View, show: PoolShow) { safely(this.gl, () => this.picture(v, show), () => this.onLost()); }
+  private picture(v: View, show: PoolShow) {
     const { room: r } = v; if (!r.w || this.gone) return; const now = performance.now(), raw = this.last ? (now - this.last) / 1000 : 0; this.last = now; this.tune(raw); this.dress(v.cloth);
     const L = LEVELS[this.level], d = Math.min(r.dpr, L.dpr); if (r.w !== this.w || r.h !== this.h || d !== this.dpr) { this.w = r.w; this.h = r.h; this.dpr = d; this.gl.setPixelRatio(d); this.gl.setSize(r.w, r.h, false); this.lens.size(Math.round(r.w * d), Math.round(r.h * d), L.samples); } this.fit(v);
     const { U } = this; U.uTime.value = v.calm ? 0 : v.time; U.uHand.value = v.hand === 'line' ? 1 : v.hand === 'all' ? 2 : 0; let k = 0, i = 0; for (const n in this.balls) this.balls[n].visible = false; for (const b of U.uBalls.value) b.w = 0;
@@ -132,7 +135,9 @@ export class PoolStage implements PoolPicture {
     const j = v.calm ? 0 : show.shake * 0.35, c = this.camera, was = c.position.x; c.position.x += Math.sin(v.time * 95) * j; c.updateMatrixWorld(); this.gl.info.reset(); this.lens.shoot(this.scene, c, v.calm ? 0 : v.time); c.position.x = was; c.updateMatrixWorld(); this.seen++;
   }
   private tune(raw: number) {
-    if (PINNED || raw > 1.5 || this.seen < 14) return; const last = this.level >= LEVELS.length - 1; this.slow = clamp(this.slow + (raw > 1 / 42 ? Math.min(raw, 0.5) : -raw * 1.2), 0, 9); if (last || this.slow < 1.5) return;
+    if (!PINNED && this.seen > 2 && this.pace.hopeless(raw)) { this.onLost(); return; }
+    if (PINNED || raw > 1.5 || this.seen < 14) return; const last = this.level >= LEVELS.length - 1; this.slow = clamp(this.slow + (raw > (last ? 1 / 15 : 1 / 42) ? Math.min(raw, 0.5) : -raw * 1.2), 0, 9); if (this.slow < (last ? 3 : 1.5)) return;
+    if (last) { this.slow = 0; this.onLost(); return; } // still far too slow: the drawn table
     this.slow = 0; this.seen = 4; this.level++; const L = LEVELS[this.level]; this.dpr = 0; this.lens.fancy = L.fancy; if (this.sun.shadow.mapSize.x !== L.sun) { this.sun.shadow.mapSize.setScalar(L.sun); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; }
   }
   info() { return { level: this.level, calls: this.gl.info.render.calls, triangles: this.gl.info.render.triangles, angle: this.aimed }; }

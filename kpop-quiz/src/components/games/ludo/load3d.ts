@@ -7,11 +7,11 @@ let coming: Promise<(canvas: HTMLCanvasElement, onLost: () => void) => LudoShow>
 /** A computer without a graphics chip can draw the table, but only one picture a second. Some browsers don't say so, so a quick sum is timed too: a few thousandths of a second on any iPad, half a second or more without a chip. */
 function noChip(): boolean {
   try {
-    const gl = document.createElement('canvas').getContext('webgl2'); if (!gl) return true;
+    const gl = document.createElement('canvas').getContext('webgl2'); if (!gl || gl.isContextLost()) return true;
     const info = gl.getExtension('WEBGL_debug_renderer_info'), name = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '', slow = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name) || sum(gl) > 70;
     gl.getExtension('WEBGL_lose_context')?.loseContext();
     return slow;
-  } catch { return false; }
+  } catch { return true; } // a chip that can't even do a sum
 }
 function sum(gl: WebGL2RenderingContext): number {
   gl.canvas.width = gl.canvas.height = 512; const p = gl.createProgram()!;

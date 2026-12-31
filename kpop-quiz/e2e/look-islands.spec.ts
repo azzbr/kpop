@@ -165,3 +165,29 @@ test('the 3D world draws, flies to an island and follows her hero', async ({ pag
   expect(there.calls).toBeLessThan(170);
   expect(errors).toEqual([]);
 });
+
+// A graphics chip can be taken away at any moment. Safari then hands out nothing instead of a shader, which used to
+// throw in the middle of a picture (seen once in a test run).
+const chipBreaks = (page: Page, after: number) => page.addInitScript(n => {
+  const p = WebGL2RenderingContext.prototype, make = p.createShader; let left = n;
+  p.createShader = function (this: WebGL2RenderingContext, t: number) { return left-- > 0 ? make.call(this, t) : null; };
+  const lost = p.isContextLost; p.isContextLost = function (this: WebGL2RenderingContext) { return left < 0 || lost.call(this); };
+}, after);
+for (const after of [0, 14, 60]) {
+  test(`a graphics chip that breaks after ${after} shaders leaves her with the drawn page`, async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'software 3D is only switched on for Chromium');
+    test.setTimeout(120_000);
+    await chipBreaks(page, after);
+    const errors = watchErrors(page);
+    await known(page, '&level=3');
+    await page.getByRole('button', { name: 'Play', exact: true }).click();
+    await page.getByRole('button', { name: /^Puzzle Peak/ }).click();
+    await expect(page.locator('[data-game="game_2048"]')).toBeVisible();
+    await page.getByRole('button', { name: 'Back to all islands' }).click();
+    await page.getByRole('button', { name: 'Travel to Sky Islands' }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-world', 'sky');
+    await expect(page.locator('.isl-journey')).toHaveCount(0, { timeout: 20_000 });
+    await expect(page.locator('.isl-world canvas')).toHaveCount(0, { timeout: 20_000 });
+    expect(errors).toEqual([]);
+  });
+}
