@@ -16,8 +16,8 @@
 
 /* The safe edges of the screen, so frame.ts can read them. */
 :root[data-look="islands"] { --page: #130d3a; --isl-t: env(safe-area-inset-top, 0px); --isl-b: env(safe-area-inset-bottom, 0px); --isl-l: env(safe-area-inset-left, 0px); --isl-r: env(safe-area-inset-right, 0px);
-  --fr-head: 'Chakra Petch', sans-serif; --fr-w: 700; --fr-solid: #14123a; --fr-line: rgba(132, 146, 255, .5); --fr-lift: rgba(150, 150, 255, .16); --fr-ink: #f4f2ff; --fr-1: #ff4f9f; --fr-2: #d3206f; --fr-go: #fff; --fr-r: 4px; --fr-gold: #ffd24a; }
-:root[data-look="islands"][data-world="sky"] { --page: #3a2a55; --fr-head: 'Marcellus', serif; --fr-w: 400; --fr-solid: #2c2142; --fr-line: rgba(240, 198, 116, .6); --fr-lift: rgba(255, 214, 140, .16); --fr-ink: #fff7e8; --fr-1: #f6c662; --fr-2: #d08c22; --fr-go: #2a1608; --fr-r: 7px; --fr-gold: #ffd27a; }
+  --fr-head: 'Chakra Petch', sans-serif; --fr-text: 'Exo 2', sans-serif; --fr-w: 700; --fr-solid: #14123a; --fr-line: rgba(132, 146, 255, .5); --fr-lift: rgba(150, 150, 255, .16); --fr-ink: #f4f2ff; --fr-1: #ff4f9f; --fr-2: #d3206f; --fr-go: #fff; --fr-r: 4px; --fr-gold: #ffd24a; }
+:root[data-look="islands"][data-world="sky"] { --page: #3a2a55; --fr-head: 'Marcellus', serif; --fr-text: 'Barlow Condensed', sans-serif; --fr-w: 400; --fr-solid: #2c2142; --fr-line: rgba(240, 198, 116, .6); --fr-lift: rgba(255, 214, 140, .16); --fr-ink: #fff7e8; --fr-1: #f6c662; --fr-2: #d08c22; --fr-go: #2a1608; --fr-r: 7px; --fr-gold: #ffd27a; }
 [data-look="islands"] .isl-world { position: fixed; inset: 0; z-index: 0; overflow: hidden; opacity: 0; transition: opacity .6s; pointer-events: none; }
 [data-look="islands"] .isl-world canvas { position: absolute; left: 0; top: 0; display: block; }
 
@@ -37,16 +37,30 @@
 [data-look="islands"] .fq-game > .fq-bar { background: linear-gradient(rgba(8, 6, 28, .8), rgba(8, 6, 28, .5)); }
 [data-look="islands"] .fq-title { font-family: var(--fr-head); font-weight: var(--fr-w); }
 [data-look="islands"] .fq-screen .fq-title { font-size: clamp(1.5rem, 4.2vw, 2.3rem); line-height: 1.15; }
-[data-look="islands"] .App [data-back]:not(.isl-round, .isl-go) { background: var(--fr-solid); color: var(--fr-ink); border: 0; border-radius: var(--fr-r); box-shadow: inset 0 0 0 1.5px var(--fr-line); font-weight: 700; }
+[data-look="islands"] .App [data-back]:not(.isl-round, .isl-go, .p) { background: var(--fr-solid); color: var(--fr-ink); border: 0; border-radius: var(--fr-r); box-shadow: inset 0 0 0 1.5px var(--fr-line); font-weight: 700; }
 [data-look="islands"] .fq-back { padding-inline: 18px; }
 [data-look="islands"] .fq-round { background: var(--fr-lift); border-radius: var(--fr-r); min-width: 52px; box-shadow: inset 0 0 0 1.5px var(--fr-line); }
 [data-look="islands"] :is(.fq-back, .fq-round, .fq-play, .fq-quiet, .fq-room) { transition: transform .18s cubic-bezier(.2, 1.1, .3, 1), filter .18s; }
 [data-look="islands"] :is(.fq-back, .fq-round, .fq-play, .fq-quiet, .fq-room):active { transform: scale(.96); filter: brightness(1.2); transition-duration: .05s; }
 [data-look="islands"] :is(.fq-back, .fq-round, .fq-play, .fq-quiet, .fq-room):focus-visible { outline: 3px solid var(--fr-gold); outline-offset: 3px; }
 
-/* Friends Arena, until it gets its own stage on Party Square: the same evening. */
-[data-look="islands"] .App > .from-emerald-900 { background: radial-gradient(60% 30% at 50% 0%, var(--arcade-glow-1, rgba(255, 61, 148, .3)), transparent 72%), linear-gradient(var(--arcade-1, #24145f), var(--arcade-2, #150d42) 45%, var(--arcade-3, #0a0826)); }
-[data-look="islands"] .App > .from-emerald-900 :is(h1, .text-amber-300) { font-family: var(--fr-head); font-weight: var(--fr-w); }
+/* Friends Arena: what floats over the lobby and its games, for everybody (the lobby itself is in arena/). */
+[data-look="islands"] .fq-note { background: var(--fr-solid); color: var(--fr-ink); border-radius: var(--fr-r); box-shadow: inset 0 0 0 1.5px var(--fr-gold), 0 12px 34px rgba(0, 0, 0, .55); font-family: var(--fr-head); font-weight: var(--fr-w); }
+[data-look="islands"] .fq-ask { background: var(--fr-solid); color: var(--fr-ink); border-radius: calc(var(--fr-r) + 4px); padding: 14px 18px; gap: 10px; box-shadow: inset 0 0 0 1.5px var(--fr-gold), 0 18px 44px rgba(0, 0, 0, .65); }
+[data-look="islands"] .fq-ask > span { font-family: var(--fr-head); font-weight: var(--fr-w); }
+[data-look="islands"] :is(.fq-yes, .fq-no) { min-height: 50px; padding: 0 20px; border-radius: var(--fr-r); font-family: var(--fr-head); font-weight: var(--fr-w); }
+[data-look="islands"] .fq-yes { background: linear-gradient(var(--fr-1), var(--fr-2)); color: var(--fr-go); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .5); }
+[data-look="islands"] .fq-no { background: var(--fr-lift); color: var(--fr-ink); box-shadow: inset 0 0 0 1.5px var(--fr-line); }
+[data-look="islands"] .fq-arena-bar { background: linear-gradient(#0b0826, #17123d); box-shadow: inset 0 -1.5px 0 var(--fr-line); }
+[data-look="islands"][data-world="sky"] .fq-arena-bar { background: linear-gradient(#1c1430, #2f2347); }
+[data-look="islands"] .fq-arena-bar > span { font-family: var(--fr-head); font-weight: var(--fr-w); color: var(--fr-ink); }
+[data-look="islands"] .App .fq-arena-bar [data-back].fq-sure { background: #b3202f; }
+[data-look="islands"] .fq-tap { background: var(--fr-solid); color: var(--fr-ink); border-radius: var(--fr-r); box-shadow: inset 0 0 0 1.5px var(--fr-line); }
+[data-look="islands"] .fq-reacts { background: var(--fr-solid); border-radius: var(--fr-r); box-shadow: inset 0 0 0 1.5px var(--fr-line); }
+[data-look="islands"] .fq-reacts button { background: var(--fr-lift); border-radius: var(--fr-r); }
+/* START: a flash of the world's light, and the game is there. */
+[data-look="islands"] .fq-launch { position: fixed; inset: 0; z-index: 88; pointer-events: none; background: radial-gradient(circle at 50% 60%, #fff, var(--fr-1) 38%, var(--fr-solid) 82%); animation: islands-launch .75s cubic-bezier(.3, 0, .2, 1) both; }
+@keyframes islands-launch { from { opacity: 1; clip-path: circle(140% at 50% 60%); } 35% { opacity: .92; } to { opacity: 0; clip-path: circle(140% at 50% 60%); transform: scale(1.5); } }
 
 /* Start, pause and the end of a round. */
 [data-look="islands"] .fq-card { background: radial-gradient(90% 46% at 50% 0%, color-mix(in srgb, var(--fr-1) 26%, transparent), transparent 72%), var(--fr-solid); border: 1.5px solid var(--fr-line); border-radius: calc(var(--fr-r) * 2 + 4px); box-shadow: 0 30px 70px rgba(0, 0, 0, .6), 0 0 60px color-mix(in srgb, var(--fr-1) 20%, transparent); padding: 26px; }
@@ -63,6 +77,7 @@
 [data-look="islands"] .fq-room h2 { font-family: var(--fr-head); font-weight: var(--fr-w); }
 
 @media (prefers-reduced-motion: reduce) {
+  [data-look="islands"] .fq-launch { display: none; }
   [data-look="islands"] :is(.fq-back, .fq-round, .fq-play, .fq-quiet, .fq-room) { transition: none; }
 }
 
@@ -79,3 +94,8 @@
 [data-look="islands"] .isl-page.is-phone.in-room ~ div.right-2 { top: calc(env(safe-area-inset-top, 0px) + 8px); }
 [data-look="islands"] .isl-page ~ div > button[aria-label^="Music:"].animate-pulse { animation: none; box-shadow: inset 0 0 0 2px var(--fr-gold); }
 [data-look="islands"] .isl-online { background: var(--fr-solid); color: var(--fr-ink); font-weight: 700; padding: 11px 16px; border-radius: var(--fr-r); box-shadow: inset 0 0 0 1.5px var(--fr-line); }
+[data-look="islands"] .isl-online { font-family: var(--fr-text); } [data-look="islands"] .isl-online .fq-emoji { display: none; }
+[data-look="islands"] .isl-page.ar-page:is(.is-side, .is-up) ~ div.right-2 { right: calc(env(safe-area-inset-right, 0px) + 22px); top: calc(env(safe-area-inset-top, 0px) + 18px); }
+[data-look="islands"] .isl-page.ar-page:is(.is-phone, .is-flat) ~ div.right-2 { right: calc(env(safe-area-inset-right, 0px) + 12px); top: calc(env(safe-area-inset-top, 0px) + 8px); }
+/* Snow in winter: softer over the lobby, where there is a code to read and a square to scan. */
+[data-look="islands"] .isl-page.ar-page.is-lobby ~ .winter-snow { opacity: .4; }

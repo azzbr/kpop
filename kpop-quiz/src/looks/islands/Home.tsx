@@ -14,6 +14,7 @@ import { askForRoom, setInvite } from '../../online/invite';
 import { getLevel, useGameStore, xpToNextLevel } from '../../store';
 import { localDateKey } from '../../utils/dates';
 import { playClick, playNote, playPop } from '../../utils/sounds';
+import CodeSheet from './CodeSheet';
 import Flat from './Flat';
 import { useFrame } from './frame';
 import type { Frame } from './frame';
@@ -26,7 +27,6 @@ import { ORDER, PLACES, short, thumbOf } from './places';
 import { growInto, returning, shrinkBack } from './portal';
 import { posterOf } from './posters';
 import { boxOf } from './three/view';
-import { CodeSheet } from './Welcome';
 
 const nth = (i: number, more?: CSSProperties) => ({ '--i': i, ...more }) as CSSProperties;
 const tone = (id: string) => { const p = PLACES[(id in PLACES ? id : 'arcade') as keyof typeof PLACES]; return { '--c': p.color, '--d': p.deep } as CSSProperties; };

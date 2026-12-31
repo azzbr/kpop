@@ -9,7 +9,7 @@ export const REACT = 'react';
 export const REACTIONS = ['🎉', '😂', '👏', '😮', '❤️', '🔥'];
 const GAP_MS = 1000;
 
-export interface Floater { key: number; e: string; x: number; who?: string }
+export interface Floater { key: number; e: string; x: number; who?: string; /** The player who sent it. */ from: string }
 
 interface Room { myId: string; players: { id: string; emoji: string }[]; send: (m: GameMsg) => void; onMessage: (h: (m: GameMsg) => void) => () => void }
 
@@ -28,7 +28,7 @@ export function useReactions(room: Room) {
     last.current.set(`in${m.from}`, now);
     const key = ++seq.current;
     const who = playersRef.current.find(p => p.id === m.from)?.emoji;
-    setFloaters(f => [...f.slice(-14), { key, e: m.e as string, x: 8 + Math.random() * 84, who }]);
+    setFloaters(f => [...f.slice(-14), { key, e: m.e as string, x: 8 + Math.random() * 84, who, from: m.from as string }]);
     window.setTimeout(() => setFloaters(f => f.filter(x => x.key !== key)), 2600);
   }), [onMessage]);
 

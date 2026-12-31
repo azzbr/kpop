@@ -26,7 +26,7 @@ export function ReactionLayer({ floaters }: { floaters: Floater[] }) {
 export function ReactionBar({ react, compact }: { react: (e: string) => boolean; compact?: boolean }) {
   const [open, setOpen] = useState(!compact);
   const row = (
-    <div className="flex gap-1.5 rounded-full bg-black/40 p-1.5 backdrop-blur" role="group" aria-label="Reactions">
+    <div className="fq-reacts flex gap-1.5 rounded-full bg-black/40 p-1.5 backdrop-blur" role="group" aria-label="Reactions">
       {REACTIONS.map(e => (
         <button key={e} type="button" aria-label={`React ${e}`} onPointerDown={(ev) => { ev.preventDefault(); react(e); }}
           className="w-12 h-12 rounded-full bg-white/10 text-2xl active:scale-90 transition-transform">{e}</button>
@@ -37,7 +37,7 @@ export function ReactionBar({ react, compact }: { react: (e: string) => boolean;
   return (
     <div className="fixed z-50 flex items-center gap-2" style={{ left: 'max(8px, env(safe-area-inset-left))', bottom: 'max(8px, env(safe-area-inset-bottom))' }}>
       <button type="button" aria-label={open ? 'Close reactions' : 'Reactions'} onClick={() => setOpen(o => !o)}
-        className="w-12 h-12 rounded-full bg-black/50 text-2xl shadow-lg">{open ? '✖' : '😀'}</button>
+        className="fq-tap w-12 h-12 rounded-full bg-black/50 text-2xl shadow-lg">{open ? '✖' : '😀'}</button>
       {open && row}
     </div>
   );
