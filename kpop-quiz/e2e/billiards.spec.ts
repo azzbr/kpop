@@ -7,7 +7,7 @@ const open = async (page: Page, more = '&flat') => { await openApp(page, `/?debu
 const run = <T,>(page: Page, body: string) => page.evaluate(`(() => { const g = window.__billiards; ${body} })()`) as Promise<T>;
 /** Lets the balls roll until they lie still, and not a moment longer. */
 const REST = 'for (let i = 0; i < 400 && g.match.phase === "roll"; i++) g.step(5);';
-const begin = async (page: Page) => { await page.getByRole('button', { name: '▶ Start' }).click(); await expect.poll(() => run(page, 'return g.status + g.ready')).toBe('playingtrue'); await run(page, 'g.hold()'); };
+const begin = async (page: Page) => { await page.getByRole('button', { name: '▶ Start' }).click(); await expect.poll(() => run(page, 'return g.status + g.ready')).toBe('playingtrue'); await run(page, 'g.hold()'); await expect(page.getByTestId('game-card')).toHaveCount(0); };
 
 test('turn the cue, pull, let go: a ball goes in, she has a kind and goes again', async ({ page }) => {
   const errors = watchErrors(page);
