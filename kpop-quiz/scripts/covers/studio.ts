@@ -14,6 +14,7 @@ import type { Mood } from '../../src/looks/islands/three/hero';
 import { geoEquirectangular, geoGraticule10, geoInterpolate, geoPath } from 'd3-geo';
 // @ts-expect-error no types here either
 import { feature } from 'topojson-client';
+import { ballSkin } from '../../src/components/games/billiards/poolShow';
 import letters from './letters.json';
 import world from '../../src/components/games/flightCompass/data/world110.json';
 
@@ -64,6 +65,8 @@ export const earth = (r: number) => {
   // Three.js begins its map at -x; turned so that `onEarth` and the picture agree.
   q.rotation.y = TURN; const all = new THREE.Group(); all.add(q); return all;
 };
+/** A ball from the billiards table, its number to the front. */
+export const poolBall = (n: number) => { const t = new THREE.CanvasTexture(ballSkin(n, 1024)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return mesh(new THREE.SphereGeometry(1, 64, 48), new THREE.MeshPhysicalMaterial({ map: t, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.6 })); };
 /** Something that shines by itself. */
 export const neon = (color: THREE.ColorRepresentation, k = 2) => skin(color, { glow: k, rough: 0.4 });
 export const steel = (color: THREE.ColorRepresentation = '#aab4c8', rough = 0.24) => skin(color, { metal: 0.92, rough, coat: 0.3 });
