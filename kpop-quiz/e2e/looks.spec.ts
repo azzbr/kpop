@@ -143,6 +143,7 @@ test('a look stays on after a restart, and classic comes back', async ({ page })
   await expect(page.locator('#player-name')).toBeVisible();
   await expect(page.locator('html[data-look]')).toHaveCount(0);
   await page.goto('/?nosw');
+  await expect(page.locator('#player-name')).toBeVisible();
   await expect(page.locator('html[data-look]')).toHaveCount(0);
 });
 
@@ -159,7 +160,7 @@ test('a grown-up picks a look in the Grown-ups corner, and picks classic again',
     await page.locator('[data-back]').first().click();
     await expect(page.getByTestId('home')).toBeVisible();
   };
-  for (const [name, id] of [[/Paper Town/, 'paper'], [/Night Market/, 'market'], [/Big Shapes/, 'shapes']] as const) {
+  for (const [name, id] of [[/Paper Town/, 'paper'], [/Night Market/, 'market'], [/Big Shapes/, 'shapes'], [/Two Worlds/, 'islands']] as const) {
     await pick(name);
     await expect(page.locator(`html[data-look="${id}"]`)).toHaveCount(1);
   }

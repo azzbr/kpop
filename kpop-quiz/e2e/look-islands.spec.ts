@@ -8,7 +8,9 @@ const known = (page: Page, more = '') => openApp(page, `/?nosw&look=islands${mor
 
 test('somebody new picks a hero and a name, and is in the city', async ({ page }) => {
   const errors = watchErrors(page);
-  await openApp(page, '/?nosw&look=islands');
+  // Nobody chose a look on this device: this is the one everybody gets.
+  await openApp(page, '/?nosw', { look: null });
+  await expect(page.locator('html[data-look="islands"]')).toHaveCount(1);
   await expect(page.getByRole('heading', { name: 'Choose your hero' })).toBeVisible();
   await page.getByRole('button', { name: 'Dragon', exact: true }).click();
   await page.getByRole('button', { name: 'Green', exact: true }).click();

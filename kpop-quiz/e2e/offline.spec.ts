@@ -44,3 +44,23 @@ test('the fonts come with the app, are stored for offline use, and still load of
   await expect.poll(() => loadedFonts(offline)).toEqual(expect.arrayContaining(['Fredoka One', 'Nunito']));
   await context.setOffline(false);
 });
+
+test('the front door, the home page and the pictures of the games are there without internet', async ({ page, context, browserName }) => {
+  test.skip(browserName === 'webkit', 'Playwright drives service workers in Chromium only');
+  // A new device, the look everybody gets.
+  await openApp(page, '/', { look: null });
+  await expect(page.locator('html[data-look="islands"]')).toHaveCount(1);
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller), { timeout: 30_000 }).toBe(true);
+  await context.setOffline(true);
+  const offline = await context.newPage(), missing: string[] = [];
+  offline.on('requestfailed', r => { if (!/supabase/.test(r.url())) missing.push(r.url()); });
+  await offline.goto('/');
+  await offline.locator('#player-name').fill('Mia');
+  await offline.getByRole('button', { name: 'Play', exact: true }).click();
+  await offline.getByRole('button', { name: /^Arcade Harbour/ }).click();
+  const cover = offline.locator('[data-game="billiards"] img').first();
+  await expect(cover).toBeVisible();
+  await expect.poll(() => cover.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
+  expect(missing).toEqual([]);
+  await context.setOffline(false);
+});

@@ -8,9 +8,14 @@ export const SAVE_KEY = 'funquest-save';
  * Opens the app with a clean localStorage (plus optional seeded keys). The reset runs before any
  * app script, only on the tab's first load — later reloads keep what the app saved.
  * Pass `clear: false` for extra pages in the same browser context (they share localStorage).
+ *
+ * The games are tested from the classic page (its grid is quick to find a game in). Give `look: null` for a
+ * device where nobody chose a look, or put ?look=… in the path. Each look has its own spec, and
+ * looks.spec.ts opens every game from every look.
  */
-export async function openApp(page: Page, path = '/', opts: { seed?: Record<string, string>; clear?: boolean } = {}) {
-  const { seed = {}, clear = true } = opts;
+export async function openApp(page: Page, path = '/', opts: { seed?: Record<string, string>; clear?: boolean; look?: null } = {}) {
+  const { clear = true } = opts;
+  const seed = { ...(opts.look === null ? {} : { look: 'classic' }), ...opts.seed };
   await page.addInitScript(({ seed, clear }) => {
     try {
       if (sessionStorage.getItem('__e2e_init')) return;

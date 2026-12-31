@@ -1,6 +1,6 @@
-// The looks of the site. Classic is the one everybody has; the others are switched on with
-// ?look=paper | market | shapes | islands (?look=classic goes back), or in the Grown-ups corner once they are
-// ready. Each look is a folder of its own: see design/looks/README.md.
+// The looks of the site. Two Worlds (islands) is the one everybody has; the others are switched on with
+// ?look=paper | market | shapes | classic, or in the Grown-ups corner. Each look is a folder of its own
+// (design/looks/README.md); classic is the page the site had before (components/WelcomeScreen, GameModeSelection).
 import { useLayoutEffect, useSyncExternalStore } from 'react';
 import { LOOK_KEY, startLook } from './lookRules';
 import type { LookId } from './lookRules';
@@ -12,9 +12,7 @@ import islands from './islands/look';
 
 export const LOOKS: Record<LookId, Look> = { paper, market, shapes, islands };
 
-const save = (id: LookId | null) => {
-  try { if (id) localStorage.setItem(LOOK_KEY, id); else localStorage.removeItem(LOOK_KEY); } catch { /* storage blocked */ }
-};
+const save = (id: LookId | null) => { try { localStorage.setItem(LOOK_KEY, id ?? 'classic'); } catch { /* storage blocked */ } };
 const read = () => { try { return localStorage.getItem(LOOK_KEY); } catch { return null; } };
 
 const first = startLook(location.search, read());

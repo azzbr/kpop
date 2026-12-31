@@ -1,16 +1,15 @@
-// "🎨 Look" in the Grown-ups corner. Only finished looks are offered; with none, there is nothing to pick.
+// "🎨 Look" in the Grown-ups corner. The one everybody starts with comes first, then the finished others.
 import { playClick } from '../utils/sounds';
 import { LOOKS, setLook, useLookId } from './index';
-import { LOOK_IDS } from './lookRules';
+import { DEFAULT_LOOK, LOOK_IDS } from './lookRules';
 import type { LookId } from './lookRules';
 
-const CLASSIC = { name: 'Classic', tagline: 'The arcade as it was', swatch: ['#312e81', '#d946ef', '#38bdf8'] };
+const CLASSIC = { name: 'Classic', tagline: 'The arcade as it was before', swatch: ['#312e81', '#d946ef', '#38bdf8'] };
 
 export default function LookPicker() {
   const now = useLookId();
-  const ready = LOOK_IDS.filter(id => LOOKS[id].ready || id === now);
-  if (!ready.length) return null;
-  const choices: (LookId | null)[] = [null, ...ready];
+  const others = LOOK_IDS.filter(id => id !== DEFAULT_LOOK && (LOOKS[id].ready || id === now));
+  const choices: (LookId | null)[] = [DEFAULT_LOOK, null, ...others];
   return (
     <section className="rounded-3xl bg-white/10 p-5">
       <h2 className="font-fredoka text-2xl mb-1">🎨 Look</h2>

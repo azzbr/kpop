@@ -7,10 +7,14 @@ const all = (id: string) => (readdirSync(new URL(`${id}/`, here), { recursive: t
 const read = (id: string, f: string) => readFileSync(new URL(`${id}/${f}`, here), 'utf8');
 
 describe('which look is on', () => {
-  it('is the classic one unless a look was chosen', () => {
-    expect(startLook('', null)).toEqual({ look: null, save: false });
+  it('is Two Worlds unless another one was chosen', () => {
+    expect(startLook('', null)).toEqual({ look: 'islands', save: false });
     expect(startLook('', 'market')).toEqual({ look: 'market', save: false });
-    expect(startLook('?fps', 'a look that is gone')).toEqual({ look: null, save: false });
+    expect(startLook('?fps', 'a look that is gone')).toEqual({ look: 'islands', save: false });
+  });
+  it('stays the classic one for somebody who chose that', () => {
+    expect(startLook('', 'classic')).toEqual({ look: null, save: false });
+    expect(startLook('?look=nonsense', 'classic')).toEqual({ look: null, save: false });
   });
   it('can be switched in the address, and stays on', () => {
     expect(startLook('?look=paper', null)).toEqual({ look: 'paper', save: true });
