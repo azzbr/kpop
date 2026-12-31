@@ -142,7 +142,7 @@ export default function Billiards() {
   return (
     <GameShell
       gameId="billiards" title="Billiards" icon="🎱" xpScale={10} status={status} score={end?.score ?? 0} round={round} celebrateEnd={L.two || m.winner === 0} overTitle={end?.title} overStats={end?.stats}
-      startLabel={kept ? '▶ Carry on' : '▶ Start'} onStart={start} onPause={pause} onResume={() => setStatus('playing')}
+      swipeGame startLabel={kept ? '▶ Carry on' : '▶ Start'} onStart={start} onPause={pause} onResume={() => setStatus('playing')}
       overExtra={end && <button onClick={() => { playClick(); setStatus('ready'); }} className="mb-3 min-h-[48px] w-full rounded-full bg-white/15 font-fredoka text-lg">🎱 Change the game</button>}
       readyContent={kept ? <KeptGame k={kept} me={me} onNew={() => { playClick(); keep(KEPT, null); setKept(null); }} /> : <Menu s={setup} onChange={change} />}
     >

@@ -57,14 +57,17 @@ interface GameShellProps {
   children: ReactNode;
 }
 
-/** The dimmed layer behind a card. While it fades away it can let fingers through to the game. */
+/**
+ * The dimmed layer behind a card, over everything a game puts on its board (Word Garden's round buttons used
+ * to shine through). While it fades away it can let fingers through to the game.
+ */
 function CardLayer({ letThrough, children }: { letThrough: boolean; children: ReactNode }) {
   const leaving = !useIsPresent();
   return (
     <motion.div
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
       data-testid="game-card"
-      className={`absolute inset-0 bg-black/55 flex justify-center p-4 overflow-y-auto ${leaving && letThrough ? 'pointer-events-none' : ''}`}
+      className={`absolute inset-0 z-30 bg-black/55 flex justify-center p-4 overflow-y-auto ${leaving && letThrough ? 'pointer-events-none' : ''}`}
     >
       {children}
     </motion.div>
