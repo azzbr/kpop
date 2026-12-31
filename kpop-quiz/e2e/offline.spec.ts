@@ -53,7 +53,8 @@ test('the front door, the home page and the pictures of the games are there with
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller), { timeout: 30_000 }).toBe(true);
   await context.setOffline(true);
   const offline = await context.newPage(), missing: string[] = [];
-  offline.on('requestfailed', r => { if (!/supabase/.test(r.url())) missing.push(r.url()); });
+  // (A song is stored when it is played for the first time, so on a new device there is none yet.)
+  offline.on('requestfailed', r => { if (!/supabase|\/musickpop\//.test(r.url())) missing.push(r.url()); });
   await offline.goto('/');
   await offline.locator('#player-name').fill('Mia');
   await offline.getByRole('button', { name: 'Play', exact: true }).click();
